@@ -250,11 +250,9 @@ fn every_example_gives_identical_output() {
         eprintln!("no examples at {}; skipping", src.display());
         return;
     }
-    let mut order = run_order(&src);
     // FLORS_EXAMPLES_ONLY narrows the run to examples whose name contains it.
-    if let Ok(only) = std::env::var("FLORS_EXAMPLES_ONLY") {
-        order.retain(|(ex, _)| ex.contains(&only));
-    }
+    let only = std::env::var("FLORS_EXAMPLES_ONLY").ok();
+    let order = narrow(run_order(&src), only.as_deref()).unwrap_or_else(|e| panic!("{e}"));
     let work = std::env::temp_dir().join("flors_examples");
     std::fs::create_dir_all(&work).unwrap();
     let queue = Arc::new(Mutex::new(order.into_iter().collect::<VecDeque<_>>()));
@@ -300,6 +298,33 @@ fn every_example_gives_identical_output() {
     let allow_skip = std::env::var("FLORS_ALLOW_SKIP").is_ok_and(|v| v == "1");
     let failed = failures(&bad, allow_skip);
     assert!(failed.is_empty(), "{} examples failed", failed.len());
+}
+
+/// Examples of `order` whose name contains `only` (all of them when None). Err when none is
+/// left: a run that checks no example would pass.
+fn narrow(
+    order: Vec<(String, Vec<String>)>,
+    only: Option<&str>,
+) -> Result<Vec<(String, Vec<String>)>, String> {
+    let left: Vec<_> = order
+        .into_iter()
+        .filter(|(e, _)| only.is_none_or(|o| e.contains(o)))
+        .collect();
+    match left.is_empty() {
+        true => Err(format!("no example to check (filter {only:?})")),
+        false => Ok(left),
+    }
+}
+
+#[test]
+fn a_filter_matching_no_example_fails() {
+    let order = vec![(
+        "ex-gwf-twri01".to_string(),
+        vec!["ex-gwf-twri01".to_string()],
+    )];
+    assert_eq!(narrow(order.clone(), Some("twri")).map(|o| o.len()), Ok(1));
+    assert!(narrow(order, Some("ex-gwf-twri01x")).is_err());
+    assert!(narrow(Vec::new(), None).is_err());
 }
 
 /// The lines of `bad` that fail the run. A skipped example compared nothing, so it fails too

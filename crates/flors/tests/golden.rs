@@ -124,10 +124,7 @@ fn every_example_against_flopy_and_the_original() {
         return;
     };
     let only = std::env::var("FLORS_GOLDEN_ONLY").ok();
-    let order: Vec<_> = order
-        .into_iter()
-        .filter(|(e, _)| only.as_ref().is_none_or(|o| e.contains(o.as_str())))
-        .collect();
+    let order = mf6::narrow(order, only.as_deref()).unwrap_or_else(|e| panic!("{e}"));
     let all = run_all(Arc::new(ctx), order);
     for o in &all {
         o.notes
@@ -171,6 +168,20 @@ fn fnv_matches_known_values() {
     // NaN payloads hash alike; -0.0 and 0.0 do not.
     assert_eq!(fnv::float_word(f64::NAN), fnv::float_word(-f64::NAN));
     assert_ne!(fnv::float_word(0.0), fnv::float_word(-0.0));
+}
+
+#[test]
+fn a_filter_matching_no_example_fails() {
+    let order = vec![(
+        "ex-gwf-twri01".to_string(),
+        vec!["ex-gwf-twri01".to_string()],
+    )];
+    assert_eq!(
+        mf6::narrow(order.clone(), Some("twri")).map(|o| o.len()),
+        Ok(1)
+    );
+    assert!(mf6::narrow(order, Some("ex-gwf-twri01x")).is_err());
+    assert!(mf6::narrow(Vec::new(), None).is_err());
 }
 
 #[test]

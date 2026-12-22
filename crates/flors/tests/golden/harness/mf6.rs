@@ -132,6 +132,22 @@ pub fn run_order(root: &Path) -> Vec<(String, Vec<String>)> {
     out
 }
 
+/// Examples of `order` whose name contains `only` (all of them when None). Err when none is
+/// left: a run that checks no example would pass.
+pub fn narrow(
+    order: Vec<(String, Vec<String>)>,
+    only: Option<&str>,
+) -> Result<Vec<(String, Vec<String>)>, String> {
+    let left: Vec<_> = order
+        .into_iter()
+        .filter(|(e, _)| only.is_none_or(|o| e.contains(o)))
+        .collect();
+    match left.is_empty() {
+        true => Err(format!("no example to check (filter {only:?})")),
+        false => Ok(left),
+    }
+}
+
 /// A scratch folder for one example, emptied first.
 pub fn scratch(name: &str) -> PathBuf {
     let d = std::env::temp_dir().join("flors_golden_rs").join(name);
