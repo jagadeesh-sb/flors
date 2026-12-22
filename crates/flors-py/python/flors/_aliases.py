@@ -26,6 +26,7 @@ _LAYOUT = {
         "UcnFile": UcnFile,
     },
     "utils.gridintersect": {"GridIntersect": GridIntersect},
+    "utils.observationfile": {"CsvFile": CsvFile, "Mf6Obs": Mf6Obs},
     "discretization": {
         "StructuredGrid": StructuredGrid,
         "UnstructuredGrid": UnstructuredGrid,
