@@ -7,7 +7,10 @@ switches by changing its imports. What is not wrapped yet is listed in the READM
 from ._budgetfile import CellBudgetFile
 from ._flors import __version__
 from ._grdfile import MfGrdFile
+from ._grids import StructuredGrid
+from ._grids_poly import UnstructuredGrid, VertexGrid
 from ._headfile import HeadFile, UcnFile
+from ._intersect import GridIntersect
 from ._textfiles import CsvFile, Mf6ListBudget, Mf6Obs
 
 ListBudget = Mf6ListBudget
@@ -16,12 +19,16 @@ ObsFile = Mf6Obs
 __all__ = [
     "CellBudgetFile",
     "CsvFile",
+    "GridIntersect",
     "HeadFile",
     "ListBudget",
     "Mf6ListBudget",
     "Mf6Obs",
     "MfGrdFile",
     "ObsFile",
+    "StructuredGrid",
     "UcnFile",
+    "UnstructuredGrid",
+    "VertexGrid",
     "__version__",
 ]

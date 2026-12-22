@@ -4,9 +4,12 @@
 mod budget;
 mod err;
 mod grb;
+mod grid;
 mod heads;
+mod intersect;
 mod raw;
 mod text;
+mod ugrid;
 
 use pyo3::prelude::*;
 
@@ -17,6 +20,11 @@ fn _flors(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_class::<grb::GrbFile>()?;
     m.add_class::<text::ListBudget>()?;
     m.add_class::<text::ObsFile>()?;
+    m.add_class::<grid::StructuredGrid>()?;
+    m.add_class::<grid::VertexGrid>()?;
+    m.add_class::<ugrid::UnstructuredGrid>()?;
+    m.add_class::<intersect::GridIntersect>()?;
+    m.add_function(wrap_pyfunction!(grid::georef_coords, m)?)?;
     m.add_function(wrap_pyfunction!(raw::head_texts, m)?)?;
     m.add_function(wrap_pyfunction!(raw::budget_texts, m)?)?;
     m.add("__version__", env!("CARGO_PKG_VERSION"))?;
