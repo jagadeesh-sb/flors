@@ -1,0 +1,15 @@
+//! flors: build, write, run and read MODFLOW 6 models from Rust.
+//!
+//! Every package is described by the official MODFLOW 6 definition files embedded in the
+//! library, so all 130 components can be written and every variable name is checked
+//! against its definition before anything reaches disk.
+pub mod dfn;
+pub mod output;
+pub mod package;
+pub mod sim;
+pub mod value;
+
+pub use output::{read_heads, Record};
+pub use package::{Error, Package};
+pub use sim::{Model, Simulation};
+pub use value::{Array, Tok, Value};

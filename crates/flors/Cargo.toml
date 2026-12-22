@@ -1,0 +1,10 @@
+[package]
+name = "flors"
+description = "MODFLOW 6 model building, writing, running and reading in Rust, driven by the MODFLOW 6 definition files"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+
+[dev-dependencies]
