@@ -40,10 +40,12 @@ println!("output files: {}", out.files().join(", "));
 
 let heads = out.head()?;
 let last = heads.get_data_last()?;
+// ... print the head range
 
 let cbc = out.budget_file()?;
 println!("budget terms: {}", cbc.record_names().join(", "));
 let flows = cbc.get_data(&Selection::text("FLOW-JA-FACE"))?;
+// ... print the size of the last FLOW-JA-FACE record
 for rec in cbc.get_data(&Selection::text("WEL"))? {
     if let BudgetData::List(l) = rec {
         let total: f64 = l.q.iter().sum();
@@ -53,10 +55,13 @@ for rec in cbc.get_data(&Selection::text("WEL"))? {
 
 let grb = GrbFile::open(ws.join(format!("{name}.dis.grb")))?;
 let list = out.list_budget()?;
-let v = list.incremental("PERCENT_DISCREPANCY").ok_or("term missing")?;
+for term in ["TOTAL_IN", "TOTAL_OUT", "PERCENT_DISCREPANCY"] {
+    let v = list.incremental(term).ok_or("term missing")?;
+    println!("listing budget {term}, last step: {}", v[v.len() - 1]);
+}
 ```
 
-(Some lines are left out here.) Run with `cargo run --release --example read_outputs` on
+Lines marked `// ...` are left out here. Run with `cargo run --release --example read_outputs` on
 22 Dec 2026, with MODFLOW 6.8.2, it printed:
 
 ```text

@@ -50,7 +50,8 @@ sim.tdis
     )?;
 sim.add_solution("ims", &["m"])?
     .set("complexity", "moderate")?
-    .set("outer_dvclose", 1e-6)?;
+    .set("outer_dvclose", 1e-6)?
+    // ... the other solver settings
 
 let m = sim.add_model("gwf", "m")?;
 m.add("dis")?
@@ -58,6 +59,8 @@ m.add("dis")?
     .set("nrow", nrow as i64)?
     .set("ncol", ncol as i64)?
     .set("delr", Array::Const(2000.0 / ncol as f64))?
+    .set("delc", Array::Const(1000.0 / nrow as f64))?
+    .set("top", Array::Const(0.0))?
     .set("botm", Array::Const(-30.0))?;
 m.add("npf")?
     .set("icelltype", Array::ConstInt(0))?
@@ -67,12 +70,15 @@ m.add("npf")?
 let well = vec![vec![Tok::Cell(vec![0, 5, 12]), Tok::Num(-0.005)]];
 m.add("wel")?
     .set_in(1, "stress_period_data", Value::Rows(well))?;
+// ... IC, CHD, RCHA and OC are added the same way
 
 sim.write()?;
-sim.run(&mf6)?;
+if !sim.run(&mf6)? {
+    return Err(format!("MODFLOW 6 did not finish normally; see {}", ws.display()).into());
+}
 ```
 
-(Some lines of the example are left out here.) It prints
+Lines marked `// ...` are left out here. It prints
 `head in the well cell (layer 1, row 6, column 13): -4.609678444852525`, the head FloPy
 3.12.0 gives for the same model.
 
