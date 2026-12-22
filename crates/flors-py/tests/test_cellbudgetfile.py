@@ -92,3 +92,17 @@ def test_planted_flow_change_is_caught(runs, scratch):
     assert_same(
         flors.CellBudgetFile(bad).get_record(0), flopy.utils.CellBudgetFile(bad).get_record(0)
     )
+
+
+@pytest.mark.parametrize(("case", "name"), files("budgets"))
+def test_record_numbers_count_from_the_end_and_check_range(runs, case, name):
+    """idx=-1 is the last record, as in FloPy; a record past the end raises IndexError."""
+    a, b = _pair(runs, case, name)
+    assert_same(a.get_record(-1), b.get_record(-1))
+    assert_same(a.get_data(idx=-1), b.get_data(idx=-1))
+    assert_same(a.get_data(idx=[-1, 0]), b.get_data(idx=[-1, 0]))
+    for f in (a, b):
+        with pytest.raises(IndexError):
+            f.get_data(idx=len(a))
+        with pytest.raises(IndexError):
+            f.get_record(-len(a) - 1)

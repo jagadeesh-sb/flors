@@ -74,3 +74,17 @@ def test_planted_value_change_is_caught(runs, scratch):
     with pytest.raises(AssertionError):
         assert_same(flors.HeadFile(bad).get_alldata(), flopy.utils.HeadFile(src).get_alldata())
     assert_same(flors.HeadFile(bad).get_alldata(), flopy.utils.HeadFile(bad).get_alldata())
+
+
+@pytest.mark.parametrize(("case", "name", "text"), files("heads"))
+def test_negative_and_bad_indices_behave_like_flopy(runs, case, name, text):
+    """idx=-1 reads the last record; bad record and cell numbers raise FloPy's types."""
+    a, b = _pair(runs, case, name, text)
+    assert_same(a.get_data(idx=-1), b.get_data(idx=-1))
+    for f in (a, b):
+        with pytest.raises(IndexError):
+            f.get_data(idx=len(a))
+        with pytest.raises(ValueError, match="out of range"):
+            f.get_ts((0, 0, -1))
+        with pytest.raises(ValueError, match="out of range"):
+            f.get_ts((a.nlay, 0, 0))
