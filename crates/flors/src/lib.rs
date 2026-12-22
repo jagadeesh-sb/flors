@@ -1,7 +1,8 @@
 //! flors: build, write, run and read MODFLOW 6 models from Rust.
 //!
 //! Every package is described by the official MODFLOW 6 definition files embedded in the
-//! library, so all 130 components can be written and every variable name is checked
+//! library (130 files; `common.dfn` holds shared text, not a component), so every component
+//! they define can be written and every variable name is checked
 //! against its definition before anything reaches disk.
 pub mod dfn;
 pub mod grid;
