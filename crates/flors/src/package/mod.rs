@@ -3,6 +3,7 @@ mod access;
 mod data;
 mod error;
 mod keyed;
+mod required;
 mod write;
 
 pub use data::PeriodRows;

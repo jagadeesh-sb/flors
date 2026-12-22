@@ -178,7 +178,13 @@ impl Simulation {
     }
 
     /// Write every input file into the workspace, and copy the data files packages name.
+    /// Refused, with nothing written, when a package lacks a required variable
+    /// ([`Package::missing_required`]).
     pub fn write(&self) -> Result<(), Error> {
+        // Refuse before any file lands, so a failed write leaves no half simulation.
+        for p in self.packages() {
+            p.check_required()?;
+        }
         std::fs::create_dir_all(&self.ws)?;
         self.sim_name_file()?.write(&self.ws)?;
         self.tdis.write(&self.ws)?;
