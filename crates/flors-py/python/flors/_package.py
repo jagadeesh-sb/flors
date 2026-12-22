@@ -23,6 +23,20 @@ def _shift(name, value, step):
     return value + step
 
 
+# Settings whose first value is a one-based id: SFR's DIVERSION names its diversion.
+_SETTING_IDS = {"diversion": "idv"}
+
+
+def _shift_row(bases, row, step):
+    """Shift every id in one row; ``bases`` names the member of each entry."""
+    out = [_shift(b, v, step) for b, v in zip(bases, row)]
+    for i in range(len(out) - 1):
+        word = row[i].lower() if isinstance(row[i], str) else None
+        if word in _SETTING_IDS and bases[i + 1] == bases[i]:
+            out[i + 1] = _shift(_SETTING_IDS[word], out[i + 1], step)
+    return out
+
+
 def _column(values):
     if all(isinstance(v, float) for v in values):
         return float
@@ -88,9 +102,10 @@ class MFData:
     def _names(self, width):
         """(field names, member each field belongs to), named as FloPy names them: PXDP
         repeated NSEG-1 times gives pxdp1, pxdp2, ...; a last member that repeats, such as
-        the vertex list of cell2d, gives icvert_0, icvert_1, ... up to the widest row."""
+        the vertex list of cell2d, gives icvert_0, icvert_1, ... up to the widest row; a
+        keystring such as mawsetting gives mawsetting, mawsetting_data, mawsetting_data_1."""
         names, bases = [], []
-        for m, shape, _, _ in self._members:
+        for m, shape, kind, _ in self._members:
             if m == "aux":
                 aux = list(self._p._aux_names())
                 names += aux
@@ -98,27 +113,51 @@ class MFData:
                 continue
             count = self._repeat(shape)
             new = [m] if count is None else [f"{m}{k + 1}" for k in range(count)]
+            if kind == "keystring":
+                new = [m, f"{m}_data"]
             names += new
             bases += [m] * len(new)
         if names and len(names) < width:
-            last = names.pop()
             extra = width - len(names)
-            names += [f"{last}_{k}" for k in range(extra)]
-            bases = bases[:-1] + [last] * extra
+            if self._members[-1][2] == "keystring":
+                names += [f"{names[-1]}_{k + 1}" for k in range(extra)]
+                bases += [bases[-1]] * extra
+            else:
+                last = names.pop()
+                names += [f"{last}_{k}" for k in range(extra + 1)]
+                bases = bases[:-1] + [last] * (extra + 1)
         return names, bases
+
+    def _keywords(self):
+        """Words every row repeats, such as SAVE or HEAD FILEOUT: FloPy gives them no
+        column, so they leave on reading and come back on writing."""
+        return {m for m, _, kind, optional in self._members if kind == "keyword" and not optional}
+
+    def _file_row(self, row):
+        """A row in FloPy's columns as the file's entries: ids one-based, keywords back."""
+        vals = iter(v.item() if isinstance(v, np.generic) else v for v in tuple(row))
+        words = self._keywords()
+        bases = self._names(len(tuple(row)) + len(words))[1]
+        out = [b.upper() if b in words else next(vals, None) for b in bases]
+        return [v for v in _shift_row(bases, out, 1) if v is not None]
 
     def _records(self, rows):
         width = max(len(r) for r in rows) if rows else 0
         has_names = any(m[0] == "boundname" for m in self._members)
-        if has_names and self._p._native("get", "boundnames", None, 0):
-            # FloPy keeps a boundname column whenever BOUNDNAMES is on, named or not.
+        named = has_names and self._p._native("get", "boundnames", None, 0)
+        if named or (self._members and self._members[-1][2] == "keystring"):
+            # FloPy keeps a boundname column whenever BOUNDNAMES is on, named or not, and
+            # the data column of a last keystring even when no row fills it.
             width = max(width, len(self._names(0)[0]))
         names, bases = self._names(width)
         if len(names) < width:
             return rows
         names, bases = names[:width], bases[:width]
-        cols = list(zip(*[tuple(r) + (None,) * (width - len(r)) for r in rows]))
-        cols = [[_shift(b, v, -1) for v in c] for b, c in zip(bases, cols)]
+        padded = [list(r) + [None] * (width - len(r)) for r in rows]
+        cols = list(zip(*[_shift_row(bases, r[:width], -1) for r in padded])) or [()] * width
+        words = self._keywords()
+        keep = [i for i, b in enumerate(bases) if b not in words]
+        names, cols = [names[i] for i in keep], [cols[i] for i in keep]
         rec = np.recarray(len(rows), dtype=[(n, _column(c)) for n, c in zip(names, cols)])
         for n, c in zip(names, cols):
             rec[n] = c
@@ -158,12 +197,9 @@ class MFData:
             ints = self._kind == "integer"
             self._p._native("set_array", self.name, values.ravel().tolist(), ints, kper)
         elif self._kind in ("recarray", "record") or isinstance(data, (list, np.ndarray)):
-            rows = []
-            for r in data if not isinstance(data, tuple) else [data]:
-                vals = [v.item() if isinstance(v, np.generic) else v for v in tuple(r)]
-                bases = self._names(len(vals))[1]
-                vals = [_shift(b, v, 1) for b, v in zip(bases + [None] * len(vals), vals)]
-                rows.append([v for v in vals if v is not None])
+            if isinstance(data, (str, tuple)):
+                data = [data if isinstance(data, tuple) else (data,)]
+            rows = [self._file_row(r) for r in data]
             self._p._native("set_rows", self.name, rows, kper)
         else:
             self._p._native("set_scalar", self.name, data)

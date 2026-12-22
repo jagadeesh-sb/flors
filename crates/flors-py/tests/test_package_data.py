@@ -95,3 +95,54 @@ def test_flopy_mover_rows_write_the_file_rows(scratch):
     name = "ex-gwf-lak-p02.mvr"
     written = _section(_write(a, scratch, name), "period 1")
     assert written == _section(EXAMPLES / "ex-gwf-lak-p02" / name, "period 1")
+
+
+@pytest.mark.parametrize("name", ["saverecord", "head_filerecord", "budget_filerecord"])
+def test_output_control_records_match_flopy(name):
+    """FloPy gives no column to the words every row repeats (SAVE, HEAD FILEOUT)."""
+    a, b = _pair("ex-gwf-sfr-p01")
+    got, want = getattr(a.get_model().oc, name).get_data(), getattr(b.get_model().oc, name)
+    want = want.get_data()
+    if name == "saverecord":
+        got, want = got[0], want[0]
+    assert_rows(got, want)
+
+
+def test_flopy_output_control_rows_write_a_valid_file(scratch):
+    a, _ = _pair("ex-gwf-sfr-p01")
+    oc = a.get_model().oc
+    oc.saverecord.set_data([("HEAD", "ALL"), ("BUDGET", "FREQUENCY", 2)], key=0)
+    oc.head_filerecord.set_data([("heads.hds",)])
+    path = _write(a, scratch, "ex-gwf-sfr-p01.oc")
+    assert _section(path, "period 1") == [
+        ["save", "head", "all"],
+        ["save", "budget", "frequency", 2.0],
+    ]
+    assert ["head", "fileout", "heads.hds"] in _section(path, "options")
+
+
+@pytest.mark.parametrize(
+    "example, ftype",
+    [("ex-gwf-maw-p01a", "maw"), ("ex-gwf-sfr-p01", "sfr"), ("ex-gwf-lak-p02", "lak")],
+)
+def test_keystring_period_rows_match_flopy(example, ftype):
+    """A setting column is named mawsetting, then mawsetting_data, as in FloPy."""
+    a, b = _pair(example)
+    got = a.get_model().get_package(ftype).perioddata.get_data()
+    want = b.get_model().get_package(ftype).perioddata.get_data()
+    assert list(got) == list(want)
+    for k in want:
+        assert_rows(got[k], want[k])
+
+
+def test_flopy_sfr_settings_write_the_file_rows(scratch):
+    """DIVERSION names its diversion from one in the file, from zero in FloPy."""
+    a, b = _pair("ex-gwf-sfr-p01")
+    want = b.get_model().sfr.perioddata.get_data()[0].tolist()
+    rows = [
+        tuple(int(v) if isinstance(v, float) and v.is_integer() else v for v in r) for r in want
+    ]
+    a.get_model().sfr.perioddata.set_data({0: rows})
+    name = "ex-gwf-sfr-p01.sfr"
+    written = _section(_write(a, scratch, name), "period 1")
+    assert written == _section(EXAMPLES / "ex-gwf-sfr-p01" / name, "period 1")
