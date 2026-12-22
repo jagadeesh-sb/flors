@@ -1,0 +1,134 @@
+    Finished `release` profile [optimized] target(s) in 0.12s
+     Running tests\golden.rs (target\release\deps\golden-68a8c78cc0d76e6b.exe)
+
+running 1 test
+ex-gwe-danckwerts            original 9/9 files same, max diff 0 | FloPy ok: 9/9 files, 41/41 series same, max diff 0 [cached FloPy run] | input 1902 exact, 0 rounded, 0 differ, 0 unpaired
+ex-gwe-barends               original 4/4 files same, max diff 0 | FloPy ok: 4/4 files, 9/9 series same, max diff 0 [cached FloPy run] | input 1966 exact, 0 rounded, 0 differ, 0 unpaired
+ex-gwe-bhe                   original 5/5 files same, max diff 0 | FloPy ok: 5/5 files, 27/27 series same, max diff 0 [cached FloPy run] | input 1260 exact, 0 rounded, 0 differ, 0 unpaired
+ex-gwe-ates                  original 4/4 files same, max diff 0 | FloPy ok: 4/4 files, 7/7 series same, max diff 0 [cached FloPy run] | input 144033 exact, 0 rounded, 0 differ, 0 unpaired
+ex-gwe-vsc                   original 12/12 files same, max diff 0 | FloPy ok: 12/12 files, 58/58 series same, max diff 0 [cached FloPy run] | input 8011 exact, 0 rounded, 0 differ, 0 unpaired
+ex-gwf-advtidal              original 6/6 files same, max diff 0 | FloPy ok: 6/6 files, 31/31 series same, max diff 0 [cached FloPy run] | input 3264 exact, 0 rounded, 0 differ, 0 unpaired
+ex-gwf-bcf2ss-p01a           original 3/3 files same, max diff 0 | FloPy ok: 3/3 files, 22/22 series same, max diff 0 [cached FloPy run] | input 255 exact, 0 rounded, 0 differ, 0 unpaired
+ex-gwf-bcf2ss-p02a           original 3/3 files same, max diff 0 | FloPy ok: 3/3 files, 22/22 series same, max diff 0 [cached FloPy run] | input 101 exact, 0 rounded, 0 differ, 0 unpaired
+ex-gwf-bump-p01a             original 3/3 files same, max diff 0 | FloPy ok: 3/3 files, 20/20 series same, max diff 0 [cached FloPy run] | input 3030 exact, 0 rounded, 0 differ, 0 unpaired
+ex-gwf-bump-p01b             original 3/3 files same, max diff 0 | FloPy ok: 3/3 files, 20/20 series same, max diff 0 [cached FloPy run] | input 3034 exact, 0 rounded, 0 differ, 0 unpaired
+ex-gwf-bump-p01c             original 3/3 files same, max diff 0 | FloPy ok: 3/3 files, 20/20 series same, max diff 0 [cached FloPy run] | input 3030 exact, 0 rounded, 0 differ, 0 unpaired
+ex-gwf-capture               original 1/1 files same, max diff 0 | FloPy ok: 1/1 files, 16/16 series same, max diff 0 [cached FloPy run] | input 2727 exact, 0 rounded, 0 differ, 0 unpaired
+ex-gwf-csub-p01              original 2/2 files same, max diff 0 | FloPy ok: 2/2 files, 17/17 series same, max diff 0 [cached FloPy run] | input 333 exact, 0 rounded, 0 differ, 0 unpaired
+ex-gwf-csub-p02a             original 3/3 files same, max diff 0 | FloPy ok: 3/3 files, 18/18 series same, max diff 0 [cached FloPy run] | input 61 exact, 0 rounded, 0 differ, 0 unpaired
+ex-gwf-csub-p02b             original 3/3 files same, max diff 0 | FloPy ok: 3/3 files, 18/18 series same, max diff 0 [cached FloPy run] | input 62 exact, 0 rounded, 0 differ, 0 unpaired
+ex-gwe-geotherm              original 4/4 files same, max diff 0 | FloPy ok: 4/4 files, 8/8 series same, max diff 0 [cached FloPy run] | input 491248 exact, 0 rounded, 0 differ, 1 unpaired
+ex-gwe-prt                   original 11/11 files same, max diff 0 | FloPy ok: 11/11 files, 28/28 series same, max diff 0 [cached FloPy run] | input 84532 exact, 0 rounded, 0 differ, 0 unpaired
+ex-gwf-csub-p02c             original 42/42 files same, max diff 0 | FloPy ok: 42/42 files, 252/252 series same, max diff 0 [cached FloPy run] | input 861 exact, 0 rounded, 0 differ, 0 unpaired
+test every_example_against_flopy_and_the_original has been running for over 60 seconds
+ex-gwe-radial-slow           original 5/5 files same, max diff 0 | FloPy ok: 5/5 files, 28/28 series same, max diff 0 [cached FloPy run] | input 521885 exact, 0 rounded, 0 differ, 0 unpaired
+ex-gwf-curve-90              original 3/3 files same, max diff 0 | FloPy ok: 3/3 files, 26/26 series same, max diff 0 [cached FloPy run] | input 3987 exact, 0 rounded, 0 differ, 0 unpaired
+ex-gwf-curvilin              original 3/3 files same, max diff 0 | FloPy ok: 3/3 files, 26/26 series same, max diff 0 [cached FloPy run] | input 11571 exact, 0 rounded, 0 differ, 0 unpaired
+ex-gwf-csub-p04              original 5/5 files same, max diff 0 | FloPy ok: 5/5 files, 30/30 series same, max diff 0 [cached FloPy run] | input 11479 exact, 0 rounded, 0 differ, 0 unpaired
+ex-gwf-disvmesh              original 3/3 files same, max diff 0 | FloPy ok: 3/3 files, 25/25 series same, max diff 0 [cached FloPy run] | input 69357 exact, 0 rounded, 0 differ, 0 unpaired
+ex-gwf-csub-p03a             original 3/3 files same, max diff 0 | FloPy ok: 3/3 files, 18/18 series same, max diff 0 [cached FloPy run] | input 25561 exact, 0 rounded, 0 differ, 0 unpaired
+ex-gwf-fhb                   original 5/5 files same, max diff 0 | FloPy ok: 5/5 files, 24/24 series same, max diff 0 [cached FloPy run] | input 61 exact, 0 rounded, 0 differ, 0 unpaired
+ex-gwf-hanic                 original 3/3 files same, max diff 0 | FloPy ok: 3/3 files, 21/21 series same, max diff 0 [cached FloPy run] | input 829 exact, 0 rounded, 0 differ, 0 unpaired
+ex-gwf-hanir                 original 3/3 files same, max diff 0 | FloPy ok: 3/3 files, 21/21 series same, max diff 0 [cached FloPy run] | input 829 exact, 0 rounded, 0 differ, 0 unpaired
+ex-gwf-hanix                 original 3/3 files same, max diff 0 | FloPy ok: 3/3 files, 21/21 series same, max diff 0 [cached FloPy run] | input 829 exact, 0 rounded, 0 differ, 0 unpaired
+ex-gwf-drn-p01a              original 2/2 files same, max diff 0 | FloPy ok: 2/2 files, 17/17 series same, max diff 0 [cached FloPy run] | input 15714 exact, 0 rounded, 0 differ, 0 unpaired
+ex-gwf-csub-p03b             original 3/3 files same, max diff 0 | FloPy ok: 3/3 files, 18/18 series same, max diff 0 [cached FloPy run] | input 25562 exact, 0 rounded, 0 differ, 0 unpaired
+ex-gwf-drn-p01b              original 2/2 files same, max diff 0 | FloPy ok: 2/2 files, 17/17 series same, max diff 0 [cached FloPy run] | input 14668 exact, 0 rounded, 0 differ, 0 unpaired
+ex-gwf-lgr                   original 8/8 files same, max diff 0 | FloPy ok: 8/8 files, 60/60 series same, max diff 0 [cached FloPy run] | input 13649 exact, 0 rounded, 0 differ, 0 unpaired
+ex-gwf-lgrv-gc               original 3/3 files same, max diff 0 | FloPy ok: 3/3 files, 21/21 series same, max diff 0 [cached FloPy run] | input 57261 exact, 0 rounded, 0 differ, 0 unpaired
+ex-gwf-lak-p01               original 5/5 files same, max diff 0 | FloPy ok: 5/5 files, 27/27 series same, max diff 0 [cached FloPy run] | input 3010 exact, 0 rounded, 0 differ, 0 unpaired
+ex-gwf-lak-p02               original 5/5 files same, max diff 0 | FloPy ok: 5/5 files, 28/28 series same, max diff 0 [cached FloPy run] | input 5363 exact, 0 rounded, 0 differ, 0 unpaired
+ex-gwf-maw-collector         original 11/11 files same, max diff 0 | FloPy ok: 11/11 files, 64/64 series same, max diff 0 [cached FloPy run] | input 3716 exact, 0 rounded, 0 differ, 0 unpaired
+ex-gwf-maw-p01a              original 2/2 files same, max diff 0 | FloPy ok: 2/2 files, 17/17 series same, max diff 0 [cached FloPy run] | input 20458 exact, 0 rounded, 0 differ, 0 unpaired
+ex-gwf-maw-p01b              original 2/2 files same, max diff 0 | FloPy ok: 2/2 files, 17/17 series same, max diff 0 [cached FloPy run] | input 20458 exact, 0 rounded, 0 differ, 0 unpaired
+ex-gwf-maw-p02               original 2/2 files same, max diff 0 | FloPy ok: 2/2 files, 17/17 series same, max diff 0 [cached FloPy run] | input 20462 exact, 0 rounded, 0 differ, 0 unpaired
+ex-gwf-maw-p03a              original 2/2 files same, max diff 0 | FloPy ok: 2/2 files, 17/17 series same, max diff 0 [cached FloPy run] | input 67 exact, 0 rounded, 0 differ, 0 unpaired
+ex-gwf-maw-p03b              original 4/4 files same, max diff 0 | FloPy ok: 4/4 files, 23/23 series same, max diff 0 [cached FloPy run] | input 23457 exact, 0 rounded, 0 differ, 0 unpaired
+ex-gwf-maw-p03c              original 4/4 files same, max diff 0 | FloPy ok: 4/4 files, 22/22 series same, max diff 0 [cached FloPy run] | input 40817 exact, 0 rounded, 0 differ, 0 unpaired
+ex-gwf-lgrv-lgr              original 6/6 files same, max diff 0 | FloPy ok: 6/6 files, 42/42 series same, max diff 0 [cached FloPy run] | input 509921 exact, 0 rounded, 0 differ, 0 unpaired
+ex-gwf-nwt-p02b              original 2/2 files same, max diff 0 | FloPy ok: 2/2 files, 17/17 series same, max diff 0 [cached FloPy run] | input 1687 exact, 0 rounded, 0 differ, 0 unpaired
+ex-gwf-nwt-p03a              original 2/2 files same, max diff 0 | FloPy ok: 2/2 files, 17/17 series same, max diff 0 [cached FloPy run] | input 19231 exact, 0 rounded, 0 differ, 0 unpaired
+ex-gwf-nwt-p03b              original 2/2 files same, max diff 0 | FloPy ok: 2/2 files, 17/17 series same, max diff 0 [cached FloPy run] | input 19231 exact, 0 rounded, 0 differ, 0 unpaired
+ex-gwf-rad-disu              original 4/4 files same, max diff 0 | FloPy ok: 4/4 files, 22/22 series same, max diff 0 [cached FloPy run] | input 20027 exact, 0 rounded, 0 differ, 0 unpaired
+ex-gwf-nwt-p02a              original 2/2 files same, max diff 0 | FloPy ok: 2/2 files, 17/17 series same, max diff 0 [cached FloPy run] | input 1670 exact, 0 rounded, 0 differ, 0 unpaired
+ex-gwf-sfr-p01               original 4/4 files same, max diff 0 | FloPy ok: 4/4 files, 27/27 series same, max diff 0 [cached FloPy run] | input 1780 exact, 0 rounded, 0 differ, 0 unpaired
+ex-gwf-sfr-p01b              original 16/16 files same, max diff 0 | FloPy ok: 16/16 files, 84/84 series same, max diff 0 [cached FloPy run] | input 25055 exact, 0 rounded, 0 differ, 0 unpaired
+ex-gwf-sfr-pindersauera      original 2/2 files same, max diff 0 | FloPy ok: 2/2 files, 17/17 series same, max diff 0 [cached FloPy run] | input 3797 exact, 0 rounded, 0 differ, 0 unpaired
+ex-gwf-sfr-pindersauerb      original 2/2 files same, max diff 0 | FloPy ok: 2/2 files, 17/17 series same, max diff 0 [cached FloPy run] | input 3797 exact, 0 rounded, 0 differ, 0 unpaired
+ex-gwf-spbc                  original 3/3 files same, max diff 0 | FloPy ok: 3/3 files, 20/20 series same, max diff 0 [cached FloPy run] | input 2132 exact, 0 rounded, 0 differ, 0 unpaired
+ex-gwf-toth                  original 3/3 files same, max diff 0 | FloPy ok: 3/3 files, 20/20 series same, max diff 0 [cached FloPy run] | input 617 exact, 0 rounded, 0 differ, 0 unpaired
+ex-gwf-lgrv-gr               original 3/3 files same, max diff 0 | FloPy ok: 3/3 files, 21/21 series same, max diff 0 [cached FloPy run] | input 1373301 exact, 0 rounded, 0 differ, 0 unpaired
+ex-gwf-u1disv                original 3/3 files same, max diff 0 | FloPy ok: 3/3 files, 25/25 series same, max diff 0 [cached FloPy run] | input 1739 exact, 0 rounded, 0 differ, 0 unpaired
+ex-gwf-twri01                original 3/3 files same, max diff 0 | FloPy ok: 3/3 files, 23/23 series same, max diff 0 [cached FloPy run] | input 269 exact, 0 rounded, 0 differ, 0 unpaired
+ex-gwf-u1disv-x              original 3/3 files same, max diff 0 | FloPy ok: 3/3 files, 25/25 series same, max diff 0 [cached FloPy run] | input 1739 exact, 0 rounded, 0 differ, 0 unpaired
+ex-gwf-u1gwfgwf-s1           original 6/6 files same, max diff 0 | FloPy ok: 6/6 files, 42/42 series same, max diff 0 [cached FloPy run] | input 436 exact, 0 rounded, 0 differ, 0 unpaired
+ex-gwf-u1gwfgwf-s2           original 6/6 files same, max diff 0 | FloPy ok: 6/6 files, 42/42 series same, max diff 0 [cached FloPy run] | input 436 exact, 0 rounded, 0 differ, 0 unpaired
+ex-gwf-u1gwfgwf-s4           original 6/6 files same, max diff 0 | FloPy ok: 6/6 files, 42/42 series same, max diff 0 [cached FloPy run] | input 437 exact, 0 rounded, 0 differ, 0 unpaired
+ex-gwf-u1gwfgwf-s3           original 6/6 files same, max diff 0 | FloPy ok: 6/6 files, 42/42 series same, max diff 0 [cached FloPy run] | input 437 exact, 0 rounded, 0 differ, 0 unpaired
+ex-gwf-zaidel                original 2/2 files same, max diff 0 | FloPy ok: 2/2 files, 17/17 series same, max diff 0 [cached FloPy run] | input 227 exact, 0 rounded, 0 differ, 0 unpaired
+ex-gwf-whirl                 original 3/3 files same, max diff 0 | FloPy ok: 3/3 files, 20/20 series same, max diff 0 [cached FloPy run] | input 843 exact, 0 rounded, 0 differ, 0 unpaired
+ex-gwf-hwell                 original 8/8 files same, max diff 0 | FloPy ok: 8/8 files, 42/42 series same, max diff 0 [cached FloPy run] | input 1912 exact, 0 rounded, 0 differ, 0 unpaired
+ex-gwt-adv-schemes           original 93/93 files same, max diff 0 | FloPy ok: 93/93 files, 261/261 series same, max diff 0 [cached FloPy run] | input 1253497 exact, 0 rounded, 0 differ, 0 unpaired
+ex-gwt-gwtgwt-p10            original 10/10 files same, max diff 0 | FloPy ok: 10/10 files, 54/54 series same, max diff 0 [cached FloPy run] | input 62805 exact, 0 rounded, 0 differ, 0 unpaired
+ex-gwt-henry-a               original 5/5 files same, max diff 0 | FloPy ok: 5/5 files, 22/22 series same, max diff 0 [cached FloPy run] | input 567 exact, 0 rounded, 0 differ, 0 unpaired
+ex-gwt-hecht-mendez-b        original 5/5 files same, max diff 0 | FloPy ok: 5/5 files, 28/28 series same, max diff 0 [cached FloPy run] | input 278053 exact, 0 rounded, 0 differ, 0 unpaired
+ex-gwt-henry-b               original 5/5 files same, max diff 0 | FloPy ok: 5/5 files, 22/22 series same, max diff 0 [cached FloPy run] | input 567 exact, 0 rounded, 0 differ, 0 unpaired
+ex-gwt-moc3d-p01a            original 6/6 files same, max diff 0 | FloPy ok: 6/6 files, 27/27 series same, max diff 0 [cached FloPy run] | input 47 exact, 0 rounded, 0 differ, 0 unpaired
+ex-gwt-moc3d-p01b            original 6/6 files same, max diff 0 | FloPy ok: 6/6 files, 27/27 series same, max diff 0 [cached FloPy run] | input 47 exact, 0 rounded, 0 differ, 0 unpaired
+ex-gwt-moc3d-p01c            original 6/6 files same, max diff 0 | FloPy ok: 6/6 files, 28/28 series same, max diff 0 [cached FloPy run] | input 49 exact, 0 rounded, 0 differ, 0 unpaired
+ex-gwt-moc3d-p01d            original 6/6 files same, max diff 0 | FloPy ok: 6/6 files, 28/28 series same, max diff 0 [cached FloPy run] | input 49 exact, 0 rounded, 0 differ, 0 unpaired
+ex-gwt-moc3d-p02             original 6/6 files same, max diff 0 | FloPy ok: 6/6 files, 28/28 series same, max diff 0 [cached FloPy run] | input 3963 exact, 0 rounded, 0 differ, 0 unpaired
+ex-gwt-moc3d-p02tg           original 6/6 files same, max diff 0 | FloPy ok: 6/6 files, 32/32 series same, max diff 0 [cached FloPy run] | input 16590 exact, 0 rounded, 0 differ, 0 unpaired
+ex-gwt-mt3dms-p01a           original 5/5 files same, max diff 0 | FloPy ok: 5/5 files, 25/25 series same, max diff 0 [cached FloPy run] | input 361 exact, 0 rounded, 0 differ, 0 unpaired
+ex-gwt-mt3dms-p01b           original 5/5 files same, max diff 0 | FloPy ok: 5/5 files, 25/25 series same, max diff 0 [cached FloPy run] | input 364 exact, 0 rounded, 0 differ, 0 unpaired
+ex-gwt-mt3dms-p01c           original 5/5 files same, max diff 0 | FloPy ok: 5/5 files, 26/26 series same, max diff 0 [cached FloPy run] | input 366 exact, 0 rounded, 0 differ, 0 unpaired
+ex-gwt-mt3dms-p01d           original 5/5 files same, max diff 0 | FloPy ok: 5/5 files, 28/28 series same, max diff 0 [cached FloPy run] | input 369 exact, 0 rounded, 0 differ, 0 unpaired
+ex-gwt-keating               original 10/10 files same, max diff 0 | FloPy ok: 10/10 files, 24/24 series same, max diff 0 [cached FloPy run] | input 32893 exact, 0 rounded, 0 differ, 0 unpaired
+ex-gwt-mt3dms-p02a           original 6/6 files same, max diff 0 | FloPy ok: 6/6 files, 28/28 series same, max diff 0 [cached FloPy run] | input 65 exact, 0 rounded, 0 differ, 0 unpaired
+ex-gwt-mt3dms-p02b           original 6/6 files same, max diff 0 | FloPy ok: 6/6 files, 28/28 series same, max diff 0 [cached FloPy run] | input 65 exact, 0 rounded, 0 differ, 0 unpaired
+ex-gwt-mt3dms-p02c           original 6/6 files same, max diff 0 | FloPy ok: 6/6 files, 27/27 series same, max diff 0 [cached FloPy run] | input 62 exact, 0 rounded, 0 differ, 0 unpaired
+ex-gwt-mt3dms-p02d           original 6/6 files same, max diff 0 | FloPy ok: 6/6 files, 28/28 series same, max diff 0 [cached FloPy run] | input 65 exact, 0 rounded, 0 differ, 0 unpaired
+ex-gwt-mt3dms-p02e           original 6/6 files same, max diff 0 | FloPy ok: 6/6 files, 28/28 series same, max diff 0 [cached FloPy run] | input 65 exact, 0 rounded, 0 differ, 0 unpaired
+ex-gwt-mt3dms-p03            original 5/5 files same, max diff 0 | FloPy ok: 5/5 files, 27/27 series same, max diff 0 [cached FloPy run] | input 3168 exact, 0 rounded, 0 differ, 0 unpaired
+ex-gwt-mt3dms-p02f           original 6/6 files same, max diff 0 | FloPy ok: 6/6 files, 28/28 series same, max diff 0 [cached FloPy run] | input 65 exact, 0 rounded, 0 differ, 0 unpaired
+ex-gwt-mt3dms-p04a           original 5/5 files same, max diff 0 | FloPy ok: 5/5 files, 26/26 series same, max diff 0 [cached FloPy run] | input 21643 exact, 0 rounded, 0 differ, 0 unpaired
+ex-gwt-hecht-mendez-c        original 5/5 files same, max diff 0 | FloPy ok: 5/5 files, 28/28 series same, max diff 0 [cached FloPy run] | input 278053 exact, 0 rounded, 0 differ, 0 unpaired
+ex-gwt-mt3dms-p04b           original 5/5 files same, max diff 0 | FloPy ok: 5/5 files, 26/26 series same, max diff 0 [cached FloPy run] | input 21643 exact, 0 rounded, 0 differ, 0 unpaired
+ex-gwt-mt3dms-p05            original 5/5 files same, max diff 0 | FloPy ok: 5/5 files, 27/27 series same, max diff 0 [cached FloPy run] | input 2466 exact, 0 rounded, 0 differ, 0 unpaired
+ex-gwt-mt3dms-p07            original 5/5 files same, max diff 0 | FloPy ok: 5/5 files, 25/25 series same, max diff 0 [cached FloPy run] | input 8830 exact, 0 rounded, 0 differ, 0 unpaired
+ex-gwf-sagehen               original 6/6 files same, max diff 0 | FloPy ok: 6/6 files, 52/52 series same, max diff 0 [cached FloPy run] | input 10904402 exact, 0 rounded, 0 differ, 0 unpaired
+ex-gwt-mt3dms-p06            original 6/6 files same, max diff 0 | FloPy ok: 6/6 files, 27/27 series same, max diff 0 [cached FloPy run] | input 3430 exact, 0 rounded, 0 differ, 0 unpaired
+ex-gwt-mt3dms-p09            original 5/5 files same, max diff 0 | FloPy ok: 5/5 files, 26/26 series same, max diff 0 [cached FloPy run] | input 1475 exact, 0 rounded, 0 differ, 0 unpaired
+ex-gwt-mt3dsupp631           original 4/4 files same, max diff 0 | FloPy ok: 4/4 files, 23/23 series same, max diff 0 [cached FloPy run] | input 60 exact, 0 rounded, 0 differ, 0 unpaired
+ex-gwt-mt3dsupp632a          original 4/4 files same, max diff 0 | FloPy ok: 4/4 files, 23/23 series same, max diff 0 [cached FloPy run] | input 78 exact, 0 rounded, 0 differ, 0 unpaired
+ex-gwt-mt3dsupp632b          original 4/4 files same, max diff 0 | FloPy ok: 4/4 files, 23/23 series same, max diff 0 [cached FloPy run] | input 78 exact, 0 rounded, 0 differ, 0 unpaired
+ex-gwt-mt3dsupp632c          original 4/4 files same, max diff 0 | FloPy ok: 4/4 files, 23/23 series same, max diff 0 [cached FloPy run] | input 74 exact, 0 rounded, 0 differ, 0 unpaired
+ex-gwt-mt3dsupp82            original 10/10 files same, max diff 0 | FloPy ok: 10/10 files, 34/34 series same, max diff 0 [cached FloPy run] | input 461 exact, 0 rounded, 0 differ, 0 unpaired
+ex-gwt-mt3dms-p04c           original 5/5 files same, max diff 0 | FloPy ok: 5/5 files, 26/26 series same, max diff 0 [cached FloPy run] | input 21643 exact, 0 rounded, 0 differ, 0 unpaired
+ex-gwt-mt3dms-p08            original 5/5 files same, max diff 0 | FloPy ok: 5/5 files, 27/27 series same, max diff 0 [cached FloPy run] | input 4404 exact, 0 rounded, 0 differ, 0 unpaired
+ex-gwt-prudic2004t2          original 17/17 files same, max diff 0 | FloPy ok: 17/17 files, 87/87 series same, max diff 0 [cached FloPy run] | input 29724 exact, 0 rounded, 0 differ, 0 unpaired
+ex-gwt-stallman              original 5/5 files same, max diff 0 | FloPy ok: 5/5 files, 21/21 series same, max diff 0 [cached FloPy run] | input 9402 exact, 0 rounded, 0 differ, 0 unpaired
+ex-gwt-saltlake              original 5/5 files same, max diff 0 | FloPy ok: 5/5 files, 23/23 series same, max diff 0 [cached FloPy run] | input 1141 exact, 0 rounded, 0 differ, 0 unpaired
+ex-gwt-uzt-2d-a              original 8/8 files same, max diff 0 | FloPy ok: 8/8 files, 30/30 series same, max diff 0 [cached FloPy run] | input 15152 exact, 0 rounded, 0 differ, 0 unpaired
+ex-gwt-uzt-2d-b              original 8/8 files same, max diff 0 | FloPy ok: 8/8 files, 30/30 series same, max diff 0 [cached FloPy run] | input 17549 exact, 0 rounded, 0 differ, 0 unpaired
+ex-prt-mp7-p01               original 7/7 files same, max diff 0 | FloPy ok: 7/7 files, 23/23 series same, max diff 0 [cached FloPy run] | input 28167 exact, 0 rounded, 0 differ, 0 unpaired
+ex-prt-mp7-p03               original 5/5 files same, max diff 0 | FloPy ok: 5/5 files, 26/26 series same, max diff 0 [cached FloPy run] | input 1925 exact, 0 rounded, 0 differ, 0 unpaired
+ex-gwt-mt3dms-p10            original 5/5 files same, max diff 0 | FloPy ok: 5/5 files, 28/28 series same, max diff 0 [cached FloPy run] | input 23797 exact, 0 rounded, 0 differ, 0 unpaired
+ex-gwt-synthetic-valley      original 8/8 files same, max diff 0 | FloPy ok: 8/8 files, 51/51 series same, max diff 0 [cached FloPy run] | input 382353 exact, 0 rounded, 0 differ, 0 unpaired
+ex-gwt-rotate                original 5/5 files same, max diff 0 | FloPy ok: 5/5 files, 20/20 series same, max diff 0 [cached FloPy run] | input 24203 exact, 0 rounded, 0 differ, 0 unpaired
+NOTE    ex-gwe-geotherm: 1 known input items unpaired: ["gwe-geotherm.oc: block period [Int(100)] not in FloPy's input"]
+examples checked: 113
+flors equals the original run bit for bit: 113 of 113 examples (685 of 685 files)
+largest difference from the original: 0
+FloPy loads, writes and runs 113 of 113 examples (reference status ok)
+FloPy's run equals the original in every output byte (per the references): 113 of 113
+flors equals FloPy bit for bit: 113 of 113 examples (685 of 685 files, 3531 of 3531 series)
+largest difference from FloPy: 0
+FloPy differences from the cached FloPy run in 113 examples, from the reference in 0
+series hashes checked against FloPy's readings: 7062
+input parity in 113 examples: 17107776 numbers exact, 0 equal after FloPy's 8-decimal rounding, 0 differ; 0 words differ; 1 items unpaired
+flors timings written to D:\Inbox\Research\Smart-Bhujal\Research-Papers\flors\.claude\worktrees\wf_7f32407b-bb4-1\bench\results\runs\r2\flors.json
+test every_example_against_flopy_and_the_original ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 7 filtered out; finished in 651.12s
+

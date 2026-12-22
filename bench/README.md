@@ -1,89 +1,99 @@
-# Golden runs and timings: flors against FloPy
+# Benchmarks: flors against FloPy
 
-This folder holds the timing data from the golden runs: FloPy 3.12.0 and flors 0.1.0
-each load, write, run (MODFLOW 6.8.2) and read all 113 official MODFLOW 6 examples.
-The same runs check that flors gives the same results as FloPy and as the untouched
-input; the checks are in `crates/flors/tests/golden.rs` and `scripts/golden.py`.
+The scripts here time FloPy 3.12.0 and flors 0.1.0 on the 113 official MODFLOW
+6.8.2 examples and in a calibration loop, and draw the charts in `docs/images/`.
+The write-up is in [docs/performance.md](../docs/performance.md) and
+[docs/validation.md](../docs/validation.md).
 
-## What was found on 22 Dec 2026
+## Numbers of 22 and 23 December 2026
 
-Counts copied from the run output of that day:
+Three repeats, 23:35 on 22 December to 00:58 on 23 December (India time), on a
+laptop with a 13th Gen Intel Core i7-13620H (16 logical CPUs), 23.6 GiB RAM and
+Windows 11. Python 3.12.10, numpy 1.26.4, FloPy 3.12.0, MODFLOW 6.8.2, rustc
+1.99.0 (release build), flors at commit 1b6f78e. No other mf6, cargo or rustc
+process ran during the repeats (`results/runs/r*/meta.json`).
 
-- FloPy loads 113 of 113 examples, writes 113, runs 113 (`bench/results/flopy_failures.json`
-  lists no failures).
-- FloPy's run equals the original run in every output byte in 113 of 113 examples.
-- flors equals the original run bit for bit in 113 of 113 examples (685 of 685 output files).
-  Largest difference: 0.
-- flors equals FloPy bit for bit in 113 of 113 examples (685 of 685 files, 3531 of 3531
-  series). Largest difference: 0.
-- Input parity: flors loaded FloPy's written input of all 113 examples and compared every
-  number with the original's: 17,107,776 numbers exact, 0 equal only after FloPy's
-  8-decimal rounding, 0 different. One item had no partner: `ex-gwe-geotherm` has OC
-  period blocks 51 and 100 with NPER 50, and FloPy does not write period 100 (or the
-  empty period 51). MODFLOW 6 never reaches those periods, so the outputs are the same.
+Seconds summed over the 113 examples, fastest of the three repeats, printed by
+`python bench/scripts/summarize.py`:
 
-Why no rounding shows: the example inputs were themselves written by FloPy (version
-3.10.0.dev5 in their headers, 2704 of the 3305 files), so their numbers are already at
-FloPy's 8 decimals and another FloPy round trip does not change them. Input with more
-digits would show rounding; the planted test `input_parity_catches_a_changed_number`
-checks that the count picks it up.
+| Step | FloPy | flors | Faster |
+|---|---:|---:|---:|
+| Load | 142.3 | 9.63 | 14.8x |
+| Write | 123.6 | 7.53 | 16.4x |
+| Read every output file | 127.3 | 23.52 | 5.4x |
+| MODFLOW 6 runs (same program both sides) | 1916.3 | 1871.4 | 1.0x |
+| Whole cycle: load, write, run, read | 2314.4 | 1912.7 | 1.2x |
 
-## Timings, 22 Dec 2026
+Import in a fresh Python process, median of 30: FloPy 1.572 s, flors 0.209 s,
+numpy alone 0.199 s.
 
-Machine: Intel Core i7-13620H (16 logical CPUs), 23.6 GB RAM, Windows 11. Python 3.12.10,
-numpy 1.26.4, FloPy 3.12.0, rustc 1.99.0 (release build). Four examples ran at a time on
-both sides. The machine was shared with other jobs running MODFLOW 6 during both runs, so
-single timings are noisy; the MODFLOW row below shows how noisy, since MODFLOW runs the
-same input on both sides and should take the same time.
+Calibration loop on `ex-gwf-twri01`, 50 runs of change, write, run, read, whole
+process timed, fastest repeat: FloPy 11.89 s, flors from Python 7.04 s, flors
+from Rust 4.84 s, MODFLOW 6 alone 4.49 s. MODFLOW 6 took 57%, 79% and 77% of
+the three tools' totals.
 
-Seconds, summed over the 113 examples, with the median of the per-example ratio
-(FloPy time divided by flors time) and its range:
-
-| step | FloPy total | flors total | median ratio | min | max |
-|---|---:|---:|---:|---:|---:|
-| load | 292.0 | 23.38 | 54.0 | 2.0 | 2151.7 |
-| write | 293.4 | 17.02 | 6.1 | 0.6 | 1063.3 |
-| load + write | 585.5 | 40.40 | 14.2 | 1.7 | 1216.2 |
-| read outputs | 330.2 | 51.91 | 25.9 | 1.4 | 1164.5 |
-| MODFLOW 6 run | 4653.9 | 4979.5 | 0.8 | 0.2 | 4.2 |
-
-On top of these, every FloPy job pays `import flopy` in a fresh process. Timed inside the
-113 jobs (`import_s` in `bench/results/flopy_times.json`), that import took a median of
-4.19 s, from 2.06 s to 20.67 s. A separate test after the jobs, 5 cold starts in a row
-(`cold_import_s`), gave a median of 7.37 s. flors has no import step.
-
-What each step covers:
-
-- load: FloPy `MFSimulation.load`; flors `load_simulation`, per simulation folder.
-- write: FloPy `write_simulation` with `write_headers=False`; flors `Simulation::write`.
-- read outputs: open every output file, decode every record and hash its values. FloPy uses
-  its readers (HeadFile, CellBudgetFile, MfGrdFile, Mf6Obs) with a numba hash; flors uses
-  its own readers with the same hash in Rust.
-- MODFLOW 6 run: wall time of `mf6.exe` on the written copy.
-
-These are the only speed numbers measured for the golden runs. The Python import and
-head-file read timings are in `crates/flors-py/README.md`
-(`crates/flors-py/results/python_times.json`). Larger or different models, other machines
-or an idle machine were not measured.
+The golden test, run in each repeat, printed the same agreement counts every
+time: flors equals the original run bit for bit in 113 of 113 examples (685 of
+685 files), equals FloPy in 3531 of 3531 series, and 17,107,776 input numbers
+are exact with 0 different.
 
 ## Rerun
 
+From the repository root, with the flors Python package installed (see
+`crates/flors-py/README.md`) and psutil, numba and matplotlib available:
+
 ```sh
 set FLORS_MF6=D:\Inbox\Research\output\modflow-tutorials\_mf6\mf6.8.2_win64\bin\mf6.exe
-python scripts/golden.py
-set FLORS_BENCH_OUT=bench/results/flors_times.json
-cargo test --release --test golden -- --nocapture
+python scripts/golden.py                     # once: references and the golden cache
+cargo build --release --manifest-path bench/calib-rs/Cargo.toml --target-dir target
+python bench/scripts/repeat.py --run r1
+python bench/scripts/repeat.py --run r2 --flors-first
+python bench/scripts/repeat.py --run r3
 python bench/scripts/summarize.py
+python bench/scripts/plot.py
 ```
 
-- `scripts/golden.py` writes the references (`crates/flors/tests/golden/*.json`, 1.0 MB),
-  `bench/results/flopy_times.json` and `bench/results/flopy_failures.json`. `--only NAME`
-  reruns some examples; `--jobs` sets how many run at a time (default 4).
-- The runs are cached in `FLORS_GOLDEN_CACHE` (default `%LOCALAPPDATA%\flors\golden-cache`,
-  12 GB for all examples), keyed by example and a hash of its input files. The original
-  runs once per input; FloPy's run is replaced on each `golden.py` run.
-- `FLORS_GOLDEN_ONLY=NAME` narrows the Rust test to examples whose name contains NAME.
-- `bench/scripts/summarize.py` writes `bench/results/summary.json`, with every example's
-  times on both sides, for charts.
-- One full pass of `golden.py` took 2378 s on 22 Dec, with the originals already cached
-  (`wall_s` in `bench/results/flopy_times.json`). The Rust test's wall time was not saved.
+Each repeat took about 26 minutes on the machine above: 14 minutes for FloPy,
+11 minutes for flors (most of both is MODFLOW 6), and about a minute for the
+imports and the calibration loop. `--flors-first` swaps the order of the two
+long steps, so a machine that slows down over time does not favour one side.
+
+`repeat.py` needs the golden references and the cache that `scripts/golden.py`
+makes (12 GB for all examples, in `%LOCALAPPDATA%\flors\golden-cache` unless
+`FLORS_GOLDEN_CACHE` is set), because its flors step is the golden test. It
+reads the cache, adds to it only an original run that is missing, and does not
+touch the references.
+
+## What each script does
+
+| Script | Purpose |
+|---|---|
+| `scripts/repeat.py` | One timed repeat: waits for a quiet machine, then runs the four steps below and writes `results/runs/<run>/` |
+| `scripts/machine.py` | Counts mf6, cargo, rustc and python processes and CPU use; waits up to 20 minutes for a quiet machine |
+| `scripts/cold_import.py` | numpy, flors and FloPy imported in fresh processes, in turn: `import.json` |
+| `scripts/time_flopy.py` | FloPy loads, writes, runs and reads every example, one fresh process each: `flopy.json` |
+| `cargo test --release --test golden` | flors does the same and checks the results (`FLORS_BENCH_OUT`): `flors.json`, `golden.log` |
+| `scripts/calib_loop.py` | The calibration loop with FloPy, flors from Python, flors from Rust and MODFLOW 6 alone: `calib.json` |
+| `calib-rs/` | The Rust side of the calibration loop, a small crate that uses flors by path |
+| `scripts/summarize.py` | Min and median over the repeats: `results/summary.json` |
+| `scripts/plot.py`, `scripts/plot_style.py` | The four charts and `docs/images/summary.json`; stops if two labels overlap |
+
+## Results files
+
+- `results/runs/r1`, `r2`, `r3`: the raw timings of each repeat, with the
+  record of what else was running (`meta.json`) and the golden test's log.
+- `results/summary.json`: what `summarize.py` made of them, per step and per
+  example.
+- `results/flopy_times.json`, `results/flors_times.json` and
+  `results/flopy_failures.json`: from the golden run of 22 December 2026,
+  written by `scripts/golden.py` and by the golden test with `FLORS_BENCH_OUT`.
+  That run shared the machine with other MODFLOW 6 jobs, so its timings are
+  slower and noisier than the repeats above, and they are no longer used for
+  the charts. Its counts (FloPy loads, writes and runs 113 of 113 examples) are
+  the ones the repeats printed again.
+
+## Not measured
+
+Other machines, Linux and macOS, models larger than the examples, and the flors
+Python package on all 113 examples were not timed. Running MODFLOW 6 as a
+library inside the same process (libmf6) is not built yet.
