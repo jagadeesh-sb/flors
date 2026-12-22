@@ -1,0 +1,20 @@
+[package]
+name = "flors-py"
+description = "Python bindings for flors: a FloPy-like API for MODFLOW 6 with Rust inside"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+
+[lib]
+name = "_flors"
+crate-type = ["cdylib"]
+# The bindings are tested from Python (tests/), against FloPy; a Rust test harness would
+# need the Python DLL at run time and has nothing to test.
+test = false
+doctest = false
+
+[dependencies]
+flors = { path = "../flors" }
+numpy = "0.30"
+pyo3 = { version = "0.30", features = ["extension-module"] }

@@ -1,0 +1,22 @@
+{
+ "cold_import_median_s": 7.371241099899635,
+ "cold_import_s": [
+  12.356407100101933,
+  7.371241099899635,
+  7.119451000005938,
+  7.599356400081888,
+  6.627301899949089
+ ],
+ "cpus": 16,
+ "date": "2026-12-22",
+ "failures": {},
+ "jobs": 4,
+ "machine": "Intel64 Family 6 Model 186 Stepping 2, GenuineIntel",
+ "versions": {
+  "flopy": "3.12.0",
+  "mf6": "mf6.exe: 6.8.2",
+  "numpy": "1.26.4",
+  "python": "3.12.10"
+ },
+ "wall_s": 2377.599605700001
+}

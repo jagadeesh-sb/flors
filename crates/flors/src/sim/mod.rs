@@ -1,96 +1,17 @@
 //! A simulation: time discretisation, solutions, models and exchanges, written with their name
 //! files.
+mod lookup;
+mod manage;
+mod model;
+mod output;
+
+pub use model::Model;
+pub use output::ModelOutput;
+
 use crate::package::{Error, Package};
 use crate::value::{Tok, Value};
 use std::path::{Path, PathBuf};
 use std::process::Command;
-
-/// A model (e.g. `gwf`) and its packages, in name-file order.
-#[derive(Debug, Clone, PartialEq)]
-pub struct Model {
-    /// Model name, as in the simulation name file.
-    pub name: String,
-    /// Model type without the 6: gwf, gwt, gwe, prt, chf or olf.
-    pub mtype: String,
-    /// Packages in name-file order.
-    pub packages: Vec<Package>,
-    /// The model name file's options; its file name is the name file's name.
-    pub options: Package,
-}
-
-impl Model {
-    /// An empty model of type `mtype` (e.g. "gwf") whose name file is `<name>.nam`.
-    pub fn new(mtype: &str, name: &str) -> Result<Self, Error> {
-        let options = Package::new(&format!("{mtype}-nam"), &format!("{name}.nam"))?;
-        Ok(Model {
-            name: name.into(),
-            mtype: mtype.into(),
-            packages: Vec::new(),
-            options,
-        })
-    }
-
-    /// Add a package by its short type (e.g. "chd"); the file is named `<model>.<type>`,
-    /// with a number added when the model already has a package of that type.
-    pub fn add(&mut self, ptype: &str) -> Result<&mut Package, Error> {
-        let comp = format!("{}-{ptype}", self.mtype);
-        let n = self
-            .packages
-            .iter()
-            .filter(|p| p.spec.component == comp)
-            .count();
-        let fname = if n == 0 {
-            format!("{}.{ptype}", self.name)
-        } else {
-            format!("{}_{n}.{ptype}", self.name)
-        };
-        self.packages.push(Package::new(&comp, &fname)?);
-        Ok(self.packages.last_mut().unwrap())
-    }
-
-    /// The first package of a component, e.g. `package("gwf-npf")`.
-    pub fn package(&self, component: &str) -> Option<&Package> {
-        self.packages.iter().find(|p| p.spec.component == component)
-    }
-
-    /// Values per grid row in this model's array input: NCOL for a structured grid, which
-    /// MODFLOW 6 reads row by row; no limit for vertex and unstructured grids; 1 (one value
-    /// per line, always safe) when the model has no discretisation package.
-    pub fn row_width(&self) -> usize {
-        for p in &self.packages {
-            let c = p.spec.component.as_str();
-            if c.ends_with("-dis") || c.ends_with("-dis2d") {
-                if let Some(Value::Int(n)) = p.get("ncol") {
-                    return (*n).max(1) as usize;
-                }
-            }
-            if ["-disv", "-disu", "-disv1d", "-disv2d"]
-                .iter()
-                .any(|s| c.ends_with(s))
-            {
-                return usize::MAX;
-            }
-        }
-        1
-    }
-
-    fn name_file(&self) -> Result<Package, Error> {
-        let mut nam = self.options.clone();
-        let rows = self
-            .packages
-            .iter()
-            .map(|p| {
-                let mut r = vec![Tok::from(p.spec.ftype()), Tok::from(p.fname.as_str())];
-                if let Some(n) = &p.pname {
-                    r.push(Tok::from(n.as_str()));
-                }
-                r
-            })
-            .collect();
-        nam.set("packages", Value::Rows(rows))?;
-        Ok(nam)
-    }
-}
 
 /// An exchange between two models, e.g. `GWF6-GWF6` with its exchange file.
 #[derive(Debug, Clone, PartialEq)]
@@ -150,9 +71,19 @@ impl Simulation {
         })
     }
 
-    /// Add a solution (e.g. "ims") that solves the named models.
+    /// Add a solution (e.g. "ims") that solves the named models, written as `<sim>.ims`, or
+    /// `<sim>_0.ims`, ... when that file is taken (FloPy's names). With solution groups set,
+    /// it joins the last group.
     pub fn add_solution(&mut self, stype: &str, models: &[&str]) -> Result<&mut Package, Error> {
-        let fname = format!("{}.{stype}", self.name);
+        if let Some(g) = self.solution_groups.len().checked_sub(1) {
+            return self.add_solution_in(g, stype, models);
+        }
+        let taken = |f: &str| {
+            self.packages()
+                .iter()
+                .any(|p| p.fname.eq_ignore_ascii_case(f))
+        };
+        let fname = manage::unique(&self.name, stype, taken);
         let pkg = Package::new(&format!("sln-{stype}"), &fname)?;
         self.solutions
             .push((pkg, models.iter().map(|s| s.to_string()).collect()));
@@ -190,7 +121,9 @@ impl Simulation {
         out
     }
 
-    fn sim_name_file(&self) -> Result<Package, Error> {
+    /// `mfsim.nam` as it is written: options, TDIS, models, exchanges and solution groups
+    /// (FloPy's `sim.name_file`).
+    pub fn sim_name_file(&self) -> Result<Package, Error> {
         let mut nam = self.options.clone();
         nam.set("tdis6", self.tdis.fname.as_str())?;
         let models = self
@@ -247,7 +180,13 @@ impl Simulation {
     }
 
     /// Write every input file into the workspace, and copy the data files packages name.
+    /// Refused, with nothing written, when a package lacks a required variable
+    /// ([`Package::missing_required`]).
     pub fn write(&self) -> Result<(), Error> {
+        // Refuse before any file lands, so a failed write leaves no half simulation.
+        for p in self.packages() {
+            p.check_required()?;
+        }
         std::fs::create_dir_all(&self.ws)?;
         self.sim_name_file()?.write(&self.ws)?;
         self.tdis.write(&self.ws)?;

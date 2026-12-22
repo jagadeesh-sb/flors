@@ -1,0 +1,275 @@
+{
+ "naming": {
+  "packages": [
+   [
+    "dis",
+    "m.dis"
+   ],
+   [
+    "chd_0",
+    "m.chd"
+   ],
+   [
+    "chd_1",
+    "m_0.chd"
+   ],
+   [
+    "chd_2",
+    "m_1.chd"
+   ],
+   [
+    "wel_0",
+    "m.wel"
+   ],
+   [
+    "mywel",
+    "m_0.wel"
+   ],
+   [
+    "rcha_0",
+    "m.rcha"
+   ]
+  ],
+  "second_ims": "s_0.ims",
+  "nam": "BEGIN options\nEND options\n\nBEGIN packages\n  DIS6  m.dis  dis\n  CHD6  m.chd  chd_0\n  CHD6  m_0.chd  chd_1\n  CHD6  m_1.chd  chd_2\n  WEL6  m.wel  wel_0\n  WEL6  m_0.wel  mywel\n  RCH6  m.rcha  rcha_0\nEND packages\n\n"
+ },
+ "remove_model": {
+  "mfsim": "BEGIN options\nEND options\n\nBEGIN timing\n  TDIS6  s.tdis\nEND timing\n\nBEGIN models\n  gwf6  a.nam  a\n  gwf6  c.nam  c\nEND models\n\nBEGIN exchanges\n  GWF6-GWF6  ac.gwfgwf  a  c\nEND exchanges\n\nBEGIN solutiongroup  1\n  ims6  s.ims  a  c\nEND solutiongroup  1\n\n",
+  "models": [
+   "a",
+   "c"
+  ]
+ },
+ "rename": {
+  "files": [
+   "new.dis",
+   "new.chd",
+   "new_2.chd",
+   "new_3.chd",
+   "new.npf"
+  ],
+  "nam": "new.nam"
+ },
+ "oc": "BEGIN options\n  BUDGET  FILEOUT  m.cbc\n  HEAD  FILEOUT  m.hds\n  HEAD  PRINT_FORMAT  COLUMNS  10  WIDTH  15  DIGITS  6  GENERAL\nEND options\n\nBEGIN period  1\n  SAVE  HEAD  ALL\n  SAVE  BUDGET  LAST\n  PRINT  BUDGET  ALL\nEND period  1\n\nBEGIN period  3\n  SAVE  HEAD  FREQUENCY  2\nEND period  3\n\n",
+ "obs_tas": {
+  "obs": "BEGIN options\n  DIGITS  10\nEND options\n\nBEGIN continuous  FILEOUT  drawdown.csv\n  d1  DRAWDOWN  1 2 1\nEND continuous  FILEOUT  drawdown.csv\n\nBEGIN continuous  FILEOUT  heads.csv\n  h1  HEAD  1 1 1\n  h2  HEAD  1 2 2\nEND continuous  FILEOUT  heads.csv\n\n",
+  "tas": "BEGIN attributes\n  NAME  rcharray\n  METHOD  linear\nEND attributes\n\nBEGIN time       0.00000000\n  CONSTANT       0.00200000\nEND time       0.00000000\n\nBEGIN time       0.50000000\n  CONSTANT       0.00300000\nEND time       0.50000000\n\nBEGIN time       2.25000000\n  CONSTANT       0.00100000\nEND time       2.25000000\n\n"
+ },
+ "grids": {
+  "s": {
+   "component": "gwf-dis",
+   "text": "BEGIN options\n  XORIGIN    1234.50000000\n  YORIGIN    -250.25000000\n  ANGROT      30.00000000\nEND options\n\nBEGIN dimensions\n  NLAY  2\n  NROW  3\n  NCOL  4\nEND dimensions\n\nBEGIN griddata\n  delr\n    INTERNAL  FACTOR  1.0\n        10.00000000      20.00000000      15.00000000       5.00000000\n  delc\n    INTERNAL  FACTOR  1.0\n         8.00000000      12.00000000       4.00000000\n  top\n    CONSTANT      50.00000000\n  botm  LAYERED\n    CONSTANT      30.00000000\n    CONSTANT      10.00000000\n  idomain  LAYERED\n    INTERNAL  FACTOR  1\n      1  1  0  1\n      1  1  0  1\n      1  1  0  1\n    INTERNAL  FACTOR  1\n      1  1  1  1\n      1  1  1  1\n      1  1  1  1\nEND griddata\n\n",
+   "grid": {
+    "grid_type": "structured",
+    "xoffset": 1234.5,
+    "yoffset": -250.25,
+    "angrot": 30.0,
+    "nnodes": 24,
+    "nlay": 2,
+    "ncpl": 12,
+    "xcellcenters": {
+     "n": 12,
+     "hash": "e88d20f1801a2e47"
+    },
+    "ycellcenters": {
+     "n": 12,
+     "hash": "3ba1823021849c29"
+    },
+    "xvertices": {
+     "n": 20,
+     "hash": "7b95ee0f74e3b4e5"
+    },
+    "yvertices": {
+     "n": 20,
+     "hash": "5765f6e158e61b13"
+    },
+    "top": {
+     "n": 12,
+     "hash": "0d7db0da1d106495"
+    },
+    "botm": {
+     "n": 24,
+     "hash": "19aa3fd7003c2305"
+    },
+    "idomain": {
+     "n": 24,
+     "hash": "e4023fd7003c2305"
+    },
+    "extent": {
+     "n": 4,
+     "hash": "ccc51c46750fd970"
+    },
+    "zcellcenters": {
+     "n": 24,
+     "hash": "80fa3fd7003c2305"
+    }
+   }
+  },
+  "v": {
+   "component": "gwf-disv",
+   "text": "BEGIN options\n  XORIGIN      10.00000000\n  YORIGIN      20.00000000\n  ANGROT     -15.00000000\nEND options\n\nBEGIN dimensions\n  NLAY  2\n  NCPL  12\n  NVERT  20\nEND dimensions\n\nBEGIN griddata\n  top\n    INTERNAL  FACTOR  1.0\n        50.00000000      50.00000000      50.00000000      50.00000000\n        50.00000000      50.00000000      50.00000000      50.00000000\n        50.00000000      50.00000000      50.00000000      50.00000000\n  botm  LAYERED\n    INTERNAL  FACTOR  1.0\n          30.00000000      30.00000000      30.00000000      30.00000000\n          30.00000000      30.00000000      30.00000000      30.00000000\n          30.00000000      30.00000000      30.00000000      30.00000000\n    INTERNAL  FACTOR  1.0\n          10.00000000      10.00000000      10.00000000      10.00000000\n          10.00000000      10.00000000      10.00000000      10.00000000\n          10.00000000      10.00000000      10.00000000      10.00000000\nEND griddata\n\nBEGIN vertices\n  1       0.00000000      24.00000000\n  2      10.00000000      24.00000000\n  3      30.00000000      24.00000000\n  4      45.00000000      24.00000000\n  5      50.00000000      24.00000000\n  6       0.00000000      16.00000000\n  7      10.00000000      16.00000000\n  8      30.00000000      16.00000000\n  9      45.00000000      16.00000000\n  10      50.00000000      16.00000000\n  11       0.00000000       4.00000000\n  12      10.00000000       4.00000000\n  13      30.00000000       4.00000000\n  14      45.00000000       4.00000000\n  15      50.00000000       4.00000000\n  16       0.00000000       0.00000000\n  17      10.00000000       0.00000000\n  18      30.00000000       0.00000000\n  19      45.00000000       0.00000000\n  20      50.00000000       0.00000000\nEND vertices\n\nBEGIN cell2d\n  1       5.00000000      20.00000000  4  1  2  7  6\n  2      20.00000000      20.00000000  4  2  3  8  7\n  3      37.50000000      20.00000000  4  3  4  9  8\n  4      47.50000000      20.00000000  4  4  5  10  9\n  5       5.00000000      10.00000000  4  6  7  12  11\n  6      20.00000000      10.00000000  4  7  8  13  12\n  7      37.50000000      10.00000000  4  8  9  14  13\n  8      47.50000000      10.00000000  4  9  10  15  14\n  9       5.00000000       2.00000000  4  11  12  17  16\n  10      20.00000000       2.00000000  4  12  13  18  17\n  11      37.50000000       2.00000000  4  13  14  19  18\n  12      47.50000000       2.00000000  4  14  15  20  19\nEND cell2d\n\n",
+   "grid": {
+    "grid_type": "vertex",
+    "xoffset": 10.0,
+    "yoffset": 20.0,
+    "angrot": -15.0,
+    "nnodes": 24,
+    "nlay": 2,
+    "ncpl": 12,
+    "xcellcenters": {
+     "n": 12,
+     "hash": "7b74f511dccaebc7"
+    },
+    "ycellcenters": {
+     "n": 12,
+     "hash": "adb2ff6904a63a49"
+    },
+    "xvertices": {
+     "n": 48,
+     "hash": "affb90acb26c1a5d"
+    },
+    "yvertices": {
+     "n": 48,
+     "hash": "358f5121194849b5"
+    },
+    "top": {
+     "n": 12,
+     "hash": "0d7db0da1d106495"
+    },
+    "botm": {
+     "n": 24,
+     "hash": "19aa3fd7003c2305"
+    },
+    "idomain": {
+     "n": 24,
+     "hash": "84d23fd7003c2305"
+    },
+    "extent": {
+     "n": 4,
+     "hash": "0b08882f880c4ee9"
+    },
+    "zcellcenters": {
+     "n": 24,
+     "hash": "80fa3fd7003c2305"
+    }
+   }
+  },
+  "u": {
+   "component": "gwf-disu",
+   "text": "BEGIN options\n  XORIGIN      -5.00000000\n  YORIGIN       7.50000000\n  ANGROT      45.00000000\n  VERTICAL_OFFSET_TOLERANCE       0.00000000\nEND options\n\nBEGIN dimensions\n  NODES  12\n  NJA  46\n  NVERT  20\nEND dimensions\n\nBEGIN griddata\n  top\n    INTERNAL  FACTOR  1.0\n        50.00000000      50.00000000      50.00000000      50.00000000\n        50.00000000      50.00000000      50.00000000      50.00000000\n        50.00000000      50.00000000      50.00000000      50.00000000\n  bot\n    INTERNAL  FACTOR  1.0\n        30.00000000      30.00000000      30.00000000      30.00000000\n        30.00000000      30.00000000      30.00000000      30.00000000\n        30.00000000      30.00000000      30.00000000      30.00000000\n  area\n    INTERNAL  FACTOR  1.0\n        80.00000000     160.00000000     120.00000000      40.00000000\n       120.00000000     240.00000000     180.00000000      60.00000000\n        40.00000000      80.00000000      60.00000000      20.00000000\nEND griddata\n\nBEGIN connectiondata\n  iac\n    INTERNAL  FACTOR  1\n    3  4  4  3\n    4  5  5  4\n    3  4  4  3\n  ja\n    INTERNAL  FACTOR  1\n    1  2  5\n    2  1  3  6\n    3  2  4  7\n    4  3  8\n    5  1  6  9\n    6  2  5  7  10\n    7  3  6  8  11\n    8  4  7  12\n    9  5  10\n    10  6  9  11\n    11  7  10  12\n    12  8  11\n  ihc\n    INTERNAL  FACTOR  1\n    1  1  1\n    1  1  1  1\n    1  1  1  1\n    1  1  1\n    1  1  1  1\n    1  1  1  1  1\n    1  1  1  1  1\n    1  1  1  1\n    1  1  1\n    1  1  1  1\n    1  1  1  1\n    1  1  1\n  cl12\n    INTERNAL  FACTOR  1.0\n         1.00000000       5.00000000       4.00000000\n         2.00000000      10.00000000      10.00000000       4.00000000\n         3.00000000       7.50000000       7.50000000       4.00000000\n         4.00000000       2.50000000       4.00000000\n         5.00000000       6.00000000       5.00000000       6.00000000\n         6.00000000       6.00000000      10.00000000      10.00000000       6.00000000\n         7.00000000       6.00000000       7.50000000       7.50000000       6.00000000\n         8.00000000       6.00000000       2.50000000       6.00000000\n         9.00000000       2.00000000       5.00000000\n        10.00000000       2.00000000      10.00000000      10.00000000\n        11.00000000       2.00000000       7.50000000       7.50000000\n        12.00000000       2.00000000       2.50000000\n  hwva\n    INTERNAL  FACTOR  1.0\n         1.00000000       8.00000000      10.00000000\n         2.00000000       8.00000000       8.00000000      20.00000000\n         3.00000000       8.00000000       8.00000000      15.00000000\n         4.00000000       8.00000000       5.00000000\n         5.00000000      10.00000000      12.00000000      10.00000000\n         6.00000000      20.00000000      12.00000000      12.00000000      20.00000000\n         7.00000000      15.00000000      12.00000000      12.00000000      15.00000000\n         8.00000000       5.00000000      12.00000000       5.00000000\n         9.00000000      10.00000000       4.00000000\n        10.00000000      20.00000000       4.00000000       4.00000000\n        11.00000000      15.00000000       4.00000000       4.00000000\n        12.00000000       5.00000000       4.00000000\n  angldegx\n    INTERNAL  FACTOR  1.0\n         1.00000000       0.00000000     270.00000000\n         2.00000000     180.00000000       0.00000000     270.00000000\n         3.00000000     180.00000000       0.00000000     270.00000000\n         4.00000000     180.00000000     270.00000000\n         5.00000000      90.00000000       0.00000000     270.00000000\n         6.00000000      90.00000000     180.00000000       0.00000000     270.00000000\n         7.00000000      90.00000000     180.00000000       0.00000000     270.00000000\n         8.00000000      90.00000000     180.00000000     270.00000000\n         9.00000000      90.00000000       0.00000000\n        10.00000000      90.00000000     180.00000000       0.00000000\n        11.00000000      90.00000000     180.00000000       0.00000000\n        12.00000000      90.00000000     180.00000000\nEND connectiondata\n\nBEGIN vertices\n  1       0.00000000      24.00000000\n  2      10.00000000      24.00000000\n  3      30.00000000      24.00000000\n  4      45.00000000      24.00000000\n  5      50.00000000      24.00000000\n  6       0.00000000      16.00000000\n  7      10.00000000      16.00000000\n  8      30.00000000      16.00000000\n  9      45.00000000      16.00000000\n  10      50.00000000      16.00000000\n  11       0.00000000       4.00000000\n  12      10.00000000       4.00000000\n  13      30.00000000       4.00000000\n  14      45.00000000       4.00000000\n  15      50.00000000       4.00000000\n  16       0.00000000       0.00000000\n  17      10.00000000       0.00000000\n  18      30.00000000       0.00000000\n  19      45.00000000       0.00000000\n  20      50.00000000       0.00000000\nEND vertices\n\nBEGIN cell2d\n  1       5.00000000      20.00000000  4  1  2  7  6\n  2      20.00000000      20.00000000  4  2  3  8  7\n  3      37.50000000      20.00000000  4  3  4  9  8\n  4      47.50000000      20.00000000  4  4  5  10  9\n  5       5.00000000      10.00000000  4  6  7  12  11\n  6      20.00000000      10.00000000  4  7  8  13  12\n  7      37.50000000      10.00000000  4  8  9  14  13\n  8      47.50000000      10.00000000  4  9  10  15  14\n  9       5.00000000       2.00000000  4  11  12  17  16\n  10      20.00000000       2.00000000  4  12  13  18  17\n  11      37.50000000       2.00000000  4  13  14  19  18\n  12      47.50000000       2.00000000  4  14  15  20  19\nEND cell2d\n\n",
+   "grid": {
+    "grid_type": "unstructured",
+    "xoffset": -5.0,
+    "yoffset": 7.5,
+    "angrot": 45.0,
+    "nnodes": 12,
+    "nlay": 1,
+    "ncpl": [
+     12
+    ],
+    "xcellcenters": {
+     "n": 12,
+     "hash": "463f31167ff2b256"
+    },
+    "ycellcenters": {
+     "n": 12,
+     "hash": "3529437b1ef52658"
+    },
+    "xvertices": {
+     "n": 48,
+     "hash": "afe76b87a7a4b953"
+    },
+    "yvertices": {
+     "n": 48,
+     "hash": "3cbd378e95c8ca5e"
+    },
+    "top": {
+     "n": 12,
+     "hash": "0d7db0da1d106495"
+    },
+    "botm": {
+     "n": 12,
+     "hash": "968fb0da1d106495"
+    },
+    "idomain": {
+     "n": 12,
+     "hash": "9e27b0da1d106495"
+    },
+    "extent": {
+     "n": 4,
+     "hash": "8fd9d60e4ada8ea0"
+    },
+    "zcellcenters": {
+     "n": 12,
+     "hash": "e93fb0da1d106495"
+    }
+   }
+  }
+ },
+ "lookups": {
+  "get": {
+   "rch-zone_2": [
+    "ex-gwf-advtidal.rch2"
+   ],
+   "rch": [
+    "ex-gwf-advtidal.rch1",
+    "ex-gwf-advtidal.rch2",
+    "ex-gwf-advtidal.rch3"
+   ],
+   "RIV": [
+    "ex-gwf-advtidal.riv"
+   ],
+   "ex-gwf-advtidal.evt": [
+    "ex-gwf-advtidal.evt"
+   ],
+   "rch-z": [
+    "ex-gwf-advtidal.rch1"
+   ],
+   "obs": [
+    "ex-gwf-advtidal.ghb.obs",
+    "ex-gwf-advtidal.obs"
+   ],
+   "sto": [
+    "ex-gwf-advtidal.sto"
+   ],
+   "OBS_1": [
+    "ex-gwf-advtidal.obs"
+   ],
+   "nothing": null
+  }
+ },
+ "defaults": {
+  "files": {
+   "gwe-dis": "BEGIN options\nEND options\n\nBEGIN dimensions\n  NLAY  1\n  NROW  2\n  NCOL  2\nEND dimensions\n\nBEGIN griddata\n  delr\n    CONSTANT       1.00000000\n  delc\n    CONSTANT       1.00000000\n  top\n    CONSTANT       1.00000000\n  botm\n    CONSTANT       0.00000000\nEND griddata\n\n",
+   "gwe-disu": "BEGIN options\n  VERTICAL_OFFSET_TOLERANCE       0.00000000\nEND options\n\n",
+   "gwe-est": "BEGIN options\n  DENSITY_WATER    1000.00000000\n  HEAT_CAPACITY_WATER    4184.00000000\n  LATENT_HEAT_VAPORIZATION  2.45350000E+06\nEND options\n\n",
+   "gwe-ic": "BEGIN options\nEND options\n\nBEGIN griddata\n  strt\n    CONSTANT       0.00000000\nEND griddata\n\n",
+   "gwf-buy": "BEGIN options\n  DENSEREF    1000.00000000\nEND options\n\n",
+   "gwf-chdg": "BEGIN options\n  READARRAYGRID\nEND options\n\nBEGIN period  1\n  head\n    CONSTANT  3.00000000E+30\nEND period  1\n\n",
+   "gwf-csub": "BEGIN options\n  GAMMAW    9806.65000000\n  BETA  4.65120000E-10\nEND options\n\nBEGIN griddata\n  cg_ske_cr\n    CONSTANT  1.00000000E-05\n  cg_theta\n    CONSTANT       0.20000000\nEND griddata\n\n",
+   "gwf-dis": "BEGIN options\nEND options\n\nBEGIN dimensions\n  NLAY  1\n  NROW  2\n  NCOL  2\nEND dimensions\n\nBEGIN griddata\n  delr\n    CONSTANT       1.00000000\n  delc\n    CONSTANT       1.00000000\n  top\n    CONSTANT       1.00000000\n  botm\n    CONSTANT       0.00000000\nEND griddata\n\n",
+   "gwf-disu": "BEGIN options\n  VERTICAL_OFFSET_TOLERANCE       0.00000000\nEND options\n\n",
+   "gwf-drng": "BEGIN options\n  READARRAYGRID\nEND options\n\nBEGIN period  1\n  elev\n    CONSTANT  3.00000000E+30\n  cond\n    CONSTANT  3.00000000E+30\nEND period  1\n\n",
+   "gwf-evta": "BEGIN options\n  READASARRAYS\nEND options\n\nBEGIN period  1\n  surface\n    CONSTANT       0.00000000\n  rate\n    CONSTANT       0.00100000\n  depth\n    CONSTANT       1.00000000\nEND period  1\n\n",
+   "gwf-ghbg": "BEGIN options\n  READARRAYGRID\nEND options\n\nBEGIN period  1\n  bhead\n    CONSTANT  3.00000000E+30\n  cond\n    CONSTANT  3.00000000E+30\nEND period  1\n\n",
+   "gwf-ic": "BEGIN options\nEND options\n\nBEGIN griddata\n  strt\n    CONSTANT       1.00000000\nEND griddata\n\n",
+   "gwf-npf": "BEGIN options\nEND options\n\nBEGIN griddata\n  icelltype\n    CONSTANT  0\n  k\n    CONSTANT       1.00000000\nEND griddata\n\n",
+   "gwf-rcha": "BEGIN options\n  READASARRAYS\nEND options\n\nBEGIN period  1\n  recharge\n    CONSTANT       0.00100000\nEND period  1\n\n",
+   "gwf-rivg": "BEGIN options\n  READARRAYGRID\nEND options\n\nBEGIN period  1\n  stage\n    CONSTANT  3.00000000E+30\n  cond\n    CONSTANT  3.00000000E+30\n  rbot\n    CONSTANT  3.00000000E+30\nEND period  1\n\n",
+   "gwf-sto": "BEGIN options\nEND options\n\nBEGIN griddata\n  iconvert\n    CONSTANT  0\n  ss\n    CONSTANT  1.00000000E-05\n  sy\n    CONSTANT       0.15000000\nEND griddata\n\n",
+   "gwf-uzf": "BEGIN options\nEND options\n\nBEGIN dimensions\n  NTRAILWAVES  7\n  NWAVESETS  40\nEND dimensions\n\n",
+   "gwf-vsc": "BEGIN options\n  VISCREF       1.00000000\n  THERMAL_A2      10.00000000\n  THERMAL_A3     248.37000000\n  THERMAL_A4     133.15000000\nEND options\n\n",
+   "gwf-welg": "BEGIN options\n  READARRAYGRID\nEND options\n\nBEGIN period  1\n  q\n    CONSTANT  3.00000000E+30\nEND period  1\n\n",
+   "gwt-dis": "BEGIN options\nEND options\n\nBEGIN dimensions\n  NLAY  1\n  NROW  2\n  NCOL  2\nEND dimensions\n\nBEGIN griddata\n  delr\n    CONSTANT       1.00000000\n  delc\n    CONSTANT       1.00000000\n  top\n    CONSTANT       1.00000000\n  botm\n    CONSTANT       0.00000000\nEND griddata\n\n",
+   "gwt-disu": "BEGIN options\n  VERTICAL_OFFSET_TOLERANCE       0.00000000\nEND options\n\n",
+   "gwt-ic": "BEGIN options\nEND options\n\nBEGIN griddata\n  strt\n    CONSTANT       0.00000000\nEND griddata\n\n",
+   "prt-dis": "BEGIN options\nEND options\n\nBEGIN dimensions\n  NLAY  1\n  NROW  2\n  NCOL  2\nEND dimensions\n\nBEGIN griddata\n  delr\n    CONSTANT       1.00000000\n  delc\n    CONSTANT       1.00000000\n  top\n    CONSTANT       1.00000000\n  botm\n    CONSTANT       0.00000000\nEND griddata\n\n",
+   "prt-prp": "BEGIN options\n  EXIT_SOLVE_TOLERANCE  1.00000000E-05\n  COORDINATE_CHECK_METHOD  eager\nEND options\n\n",
+   "sim-tdis": "BEGIN options\nEND options\n\nBEGIN dimensions\n  NPER  1\nEND dimensions\n\nBEGIN perioddata\n       1.00000000  1       1.00000000\nEND perioddata\n\n"
+  },
+  "errors": {
+   "utl-ats": "needs a parent package or exchange",
+   "utl-spca": "needs a parent package or exchange"
+  }
+ }
+}
