@@ -3,8 +3,10 @@
 mod lookup;
 mod manage;
 mod model;
+mod output;
 
 pub use model::Model;
+pub use output::ModelOutput;
 
 use crate::package::{Error, Package};
 use crate::value::{Tok, Value};
