@@ -7,22 +7,40 @@ include!(concat!(env!("OUT_DIR"), "/dfn_table.rs"));
 /// One variable as declared in a definition file.
 #[derive(Debug, Clone, Default)]
 pub struct VarSpec {
+    /// Block the variable is read in, e.g. `options`.
     pub block: String,
+    /// Lower-case variable name.
     pub name: String,
     /// First word of `type`: keyword, integer, double, string, record, recarray, keystring.
     pub kind: String,
     /// Remaining words of `type`: member names for record, recarray and keystring.
     pub members: Vec<String>,
+    /// Dimensions, e.g. `(ncelldim)` or `(naux)`; empty for a scalar.
     pub shape: String,
+    /// `urword` for words on a line, `readarray` for grid arrays.
     pub reader: String,
+    /// May be left out of the file.
     pub optional: bool,
+    /// Written after its own keyword, e.g. `NLAY 3`.
     pub tagged: bool,
+    /// Part of a record, recarray or keystring, never set alone.
     pub in_record: bool,
+    /// May be given one layer at a time.
     pub layered: bool,
+    /// Read from the BEGIN line, e.g. the period number.
     pub block_variable: bool,
+    /// Taken out of MODFLOW 6.
     pub removed: bool,
+    /// Value MODFLOW 6 uses when it is left out.
     pub default_value: Option<String>,
+    /// Allowed words, when limited.
     pub valid: Vec<String>,
+    /// Other spellings MODFLOW 6 accepts for this keyword, e.g. `name` for `names`.
+    pub other_names: Vec<String>,
+    /// A time-series name may stand in place of the number.
+    pub time_series: bool,
+    /// The block holds only this array's data, with no variable name line (time-array series).
+    pub just_data: bool,
 }
 
 impl VarSpec {
@@ -30,19 +48,29 @@ impl VarSpec {
     pub fn is_array(&self) -> bool {
         self.reader == "readarray"
     }
+
+    /// True when `word` is this variable's keyword, in any case or accepted spelling.
+    pub fn is_called(&self, word: &str) -> bool {
+        let w = word.to_ascii_lowercase();
+        self.name == w || self.other_names.contains(&w)
+    }
 }
 
 /// One component (package or name file), e.g. `gwf-chd` or `sim-nam`.
 #[derive(Debug, Clone)]
 pub struct Spec {
+    /// Component name, e.g. `gwf-chd`.
     pub component: String,
     /// Block names in file order, with their variables in file order.
     pub blocks: Vec<(String, Vec<VarSpec>)>,
+    /// A model may hold several packages of this type.
     pub multi_package: bool,
+    /// FloPy's package grouping, e.g. `stress-package`.
     pub package_type: Option<String>,
 }
 
 impl Spec {
+    /// A variable by name, searching every block.
     pub fn var(&self, name: &str) -> Option<&VarSpec> {
         let n = name.to_ascii_lowercase();
         self.blocks
@@ -51,11 +79,23 @@ impl Spec {
             .find(|v| v.name == n)
     }
 
-    /// Variables written directly in a block (not members of a record).
-    pub fn top_level<'a>(&'a self, block: &'a str) -> impl Iterator<Item = &'a VarSpec> + 'a {
+    /// A variable by name, preferring `block`: record members share names across blocks.
+    pub fn member(&self, block: &str, name: &str) -> Option<&VarSpec> {
+        let n = name.to_ascii_lowercase();
         self.blocks
             .iter()
-            .filter(move |(b, _)| b == block)
+            .filter(|(b, _)| b == block)
+            .flat_map(|(_, v)| v)
+            .find(|v| v.name == n)
+            .or_else(|| self.var(&n))
+    }
+
+    /// Variables written directly in a block (not members of a record).
+    pub fn top_level<'a>(&'a self, block: &str) -> impl Iterator<Item = &'a VarSpec> + 'a {
+        let block = block.to_string();
+        self.blocks
+            .iter()
+            .filter(move |(b, _)| *b == block)
             .flat_map(|(_, v)| v)
             .filter(|v| !v.in_record && !v.block_variable && !v.removed)
     }
@@ -150,6 +190,14 @@ pub fn parse(component: &str, text: &str) -> Spec {
             "removed" => v.removed = !val.is_empty(),
             "default_value" => v.default_value = Some(val.to_string()),
             "valid" => v.valid = val.split_whitespace().map(str::to_string).collect(),
+            "other_names" => {
+                v.other_names = val
+                    .split_whitespace()
+                    .map(|s| s.to_ascii_lowercase())
+                    .collect()
+            }
+            "time_series" => v.time_series = truthy(val),
+            "just_data" => v.just_data = truthy(val),
             _ => {}
         }
     }
