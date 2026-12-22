@@ -1,6 +1,7 @@
 //! One MODFLOW 6 input file, validated against its definition file and written in block order.
 mod access;
 mod data;
+mod defaults;
 mod error;
 mod keyed;
 mod required;
