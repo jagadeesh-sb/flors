@@ -167,3 +167,16 @@ END period\nBEGIN period 2\n OPEN/CLOSE w2.bin (BINARY)\nEND period\n";
     assert_eq!(p.active_rows("stress_period_data", 3), None);
     assert!(p.external_in(2).is_some());
 }
+
+#[test]
+fn missing_open_close_files_are_named() {
+    let dir = scratch("missing");
+    let list = "BEGIN dimensions\n MAXBOUND 1\nEND dimensions\nBEGIN period 1\n OPEN/CLOSE wells_sp1.txt\nEND period\n";
+    let e = parse("gwf-wel", list, &dir).unwrap_err().to_string();
+    assert!(e.contains("wells_sp1.txt") && e.contains("p.txt"), "{e}");
+    for tail in ["", "  (BINARY)"] {
+        let arr = format!("BEGIN griddata\n k\n  OPEN/CLOSE k_layer1.txt{tail}\nEND griddata\n");
+        let e = parse("gwf-npf", &arr, &dir).unwrap_err().to_string();
+        assert!(e.contains("k_layer1.txt") && e.contains("p.txt"), "{e}");
+    }
+}

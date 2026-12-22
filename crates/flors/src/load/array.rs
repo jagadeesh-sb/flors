@@ -180,10 +180,15 @@ fn control(v: &VarSpec, cur: &mut Cursor, ctx: &Ctx) -> Result<Array, Error> {
             let path = ctx.dir.join(&fname.text);
             let f = o.factor.filter(|f| *f != 0.0).unwrap_or(1.0);
             let vals = if o.binary {
-                read_binary(&path, int)?
+                read_binary(&path, int)
             } else {
-                read_text(&path, int)?
+                read_text(&path, int)
             };
+            // A bare OS error names neither the data file nor the input file pointing to it.
+            let vals = vals.map_err(|e| match e {
+                Error::Io(e) => cur.fail(l.no, format!("cannot read {}: {e}", path.display())),
+                other => other,
+            })?;
             Ok(Array::External(Box::new(ExtArray {
                 file: ExtFile {
                     fname: fname.text.clone(),

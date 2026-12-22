@@ -154,7 +154,8 @@ fn external_lines(
     if binary {
         return Ok(None);
     }
-    let text = std::fs::read_to_string(&path)?;
+    let text = std::fs::read_to_string(&path)
+        .map_err(|e| fail(file, l.no, format!("cannot read {}: {e}", path.display())))?;
     Ok(Some(lex::lines(&text)))
 }
 
