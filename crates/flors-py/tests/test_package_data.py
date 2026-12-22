@@ -181,3 +181,24 @@ def test_one_value_per_layer_fills_each_layer(package, name):
     want.set_data(values)
     assert got.array.shape == (5, 15, 15)
     assert np.array_equal(got.array, want.array)
+
+
+@pytest.mark.parametrize("package, name", [("wel", "stress_period_data"), ("sfr", "perioddata")])
+def test_period_list_array_covers_every_period(package, name):
+    """FloPy's ``.array``: a list over all periods, filled forward, None after an empty block."""
+    a, b = _pair("ex-gwf-sfr-p01")
+    got, want = (getattr(s.get_model().get_package(package), name).array for s in (a, b))
+    assert isinstance(got, list) and len(got) == len(want) == 3
+    for g, w in zip(got, want):
+        assert (g is None) == (w is None)
+        if w is not None:
+            assert_rows(g, w)
+
+
+@pytest.mark.parametrize("package, name", [("rcha_0", "recharge"), ("evta_0", "rate")])
+def test_period_array_stacks_every_period(package, name):
+    a, b = _pair("ex-gwf-sfr-p01")
+    got, want = (getattr(s.get_model().get_package(package), name) for s in (a, b))
+    assert got.array.shape == want.array.shape == (3, 1, 15, 10)
+    assert np.array_equal(got.array, want.array)
+    assert list(got.get_data()) == list(want.get_data())

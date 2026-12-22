@@ -170,15 +170,42 @@ class MFData:
         return self._raw(key)[0] is not None
 
     def get_data(self, key=None):
-        """The value; for period data with no ``key``, a dict from zero-based period."""
+        """The value; for period data with no ``key``, a dict from zero-based period (for
+        arrays every period, None where the file gives none, as FloPy keys them)."""
         if self._periodic and key is None:
-            return {k: self._view(k) for k in self._kpers()}
+            kpers = self._kpers()
+            if self._is_array:
+                return {k: self._view(k) if k in kpers else None for k in range(self._nper())}
+            return {k: self._view(k) for k in kpers}
         return self._view(key)
+
+    def _nper(self):
+        return int(self._p._sim.get_package("tdis").nper.get_data())
 
     @property
     def array(self):
-        """The value as an array in the model's grid shape (FloPy's ``.array``)."""
-        return self.get_data()
+        """The value as an array in the model's grid shape (FloPy's ``.array``). Period
+        data covers every period, each taking the last one given: a list per period (None
+        before the first block and after an empty one), or arrays stacked as
+        (nper, 1, nrow, ncol) with zeros before the first block."""
+        if not self._periodic:
+            return self.get_data()
+        given, last, out = self.get_data(), None, []
+        for k in range(self._nper()):
+            v = given.get(k)
+            if k in given and (v is not None or not self._is_array):
+                last = v if v is None or len(v) else None
+            out.append(last)
+        return self._stack(out) if self._is_array else out
+
+    def _stack(self, per):
+        """Period arrays as one array; the per-layer ones get FloPy's layer axis."""
+        first = next((a for a in per if a is not None), None)
+        if first is None:
+            return None
+        fill = np.ones_like(first) if self._kind == "integer" else np.zeros_like(first)
+        out = np.stack([fill if a is None else a for a in per])
+        return out[:, np.newaxis] if "ncpl" in self._shape else out
 
     def set_data(self, data, key=None):
         """Replace the value; a dict sets several zero-based periods at once."""
