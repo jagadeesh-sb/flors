@@ -61,8 +61,10 @@ What each step covers:
   its own readers with the same hash in Rust.
 - MODFLOW 6 run: wall time of `mf6.exe` on the written copy.
 
-These are the only speed numbers measured. Larger or different models, other machines or
-an idle machine were not measured.
+These are the only speed numbers measured for the golden runs. The Python import and
+head-file read timings are in `crates/flors-py/README.md`
+(`crates/flors-py/results/python_times.json`). Larger or different models, other machines
+or an idle machine were not measured.
 
 ## Rerun
 
