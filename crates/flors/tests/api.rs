@@ -12,6 +12,8 @@ mod manage_checks;
 mod model_checks;
 #[path = "fixtures/api/support.rs"]
 mod support;
+#[path = "fixtures/api/write_checks.rs"]
+mod write_checks;
 
 use flors::load::parse_package;
 use flors::sim::Model;
@@ -258,4 +260,70 @@ fn array_layers_get_and_set() {
     if let Some(ex) = examples() {
         data_checks::layers(&ex);
     }
+}
+
+/// OBS continuous blocks and TAS blocks at non-integer times write what FloPy writes.
+#[test]
+fn obs_continuous_and_tas_times_match_flopy() {
+    write_checks::obs_tas(&fixture("built")["obs_tas"]);
+    write_checks::loaded_whole_number_times();
+}
+
+/// Planted: a misplaced observation cell and a changed TAS time must change the words.
+#[test]
+fn changed_obs_or_tas_fails_the_check() {
+    let fx = &fixture("built")["obs_tas"];
+    let mut obs = flors::Package::new("utl-obs", "m.obs").unwrap();
+    obs.set("digits", 10i64).unwrap();
+    let r = vec![
+        Tok::from("d1"),
+        Tok::from("DRAWDOWN"),
+        Tok::Cell(vec![0, 0, 1]),
+    ];
+    obs.add_continuous("drawdown.csv", false, vec![r]).unwrap();
+    let want = write_checks::words(fx["obs"].as_str().unwrap());
+    assert_ne!(write_checks::words(&obs.render()), want);
+    let tas = fx["tas"]
+        .as_str()
+        .unwrap()
+        .replace("0.50000000", "0.50000001");
+    assert_ne!(
+        write_checks::words(&tas),
+        write_checks::words(fx["tas"].as_str().unwrap())
+    );
+}
+
+/// A DIS without NROW is refused before anything is written.
+#[test]
+fn missing_required_variable_is_refused() {
+    write_checks::missing_nrow_refused(&scratch("required").join("sim"));
+}
+
+/// No package of any example lacks a required variable, so the check refuses nothing
+/// MODFLOW 6 runs.
+#[test]
+fn no_example_package_lacks_a_required_variable() {
+    let Some(ex) = examples() else {
+        return;
+    };
+    let mut bad = Vec::new();
+    let mut n = 0;
+    for dir in fixture("examples").as_object().unwrap().keys() {
+        let sim = load_simulation(ex.join(dir)).unwrap();
+        for p in sim.packages() {
+            n += 1;
+            if !p.missing_required().is_empty() {
+                bad.push(format!("{dir} {}: {:?}", p.fname, p.missing_required()));
+            }
+        }
+    }
+    eprintln!("{n} packages of the examples checked for required variables");
+    assert!(bad.is_empty(), "{}", bad.join("\n"));
+}
+
+/// fill_defaults gives each component the values FloPy writes when it is built bare.
+#[test]
+fn filled_defaults_match_flopy() {
+    let bad = write_checks::defaults(&fixture("built")["defaults"]);
+    assert!(bad.is_empty(), "{}", bad.join("\n\n"));
 }
