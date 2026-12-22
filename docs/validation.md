@@ -88,8 +88,7 @@ not kept). Neither is wrong; they are different inputs.
 - The Python package's tests (`crates/flors-py/tests`, five examples covering
   DIS, DISV, DISU, GWT and GWE) compare values, shapes and dtypes with FloPy
   3.12.0: 212 passed on 22 and 23 December 2026.
-- An independent review of the code on those days found 36 issues; 33 were
-  fixed, each with a test that failed first.
+- An independent review of the code on those days found 36 issues; 35 are fixed (33 with a test that failed first, 2 in doc comments), and 1 is fixed only in part (Python column names for MAW, SFR and LAK; the rest is listed as not built).
 
 ## What is not checked
 

@@ -73,8 +73,7 @@ The test ran in each of the three timed repeats and printed the same counts each
 time (`bench/results/runs/r*/golden.log`). Planted faults (a changed reference
 hash, a changed input number, lost rows, packages and words) check that each
 comparison can fail. The Python package has its own tests against FloPy on five
-examples: 212 passed. An independent review of the code found 36 issues; 33 are
-fixed, each with a test that failed first.
+examples: 212 passed. An independent review of the code found 36 issues; 35 are fixed (33 with a test that failed first, 2 in doc comments), and 1 is fixed only in part (Python column names for MAW, SFR and LAK; the rest is listed as not built).
 
 All of this ran on Windows 11 only. Linux and macOS have not been tried.
 

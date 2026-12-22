@@ -35,8 +35,7 @@ under `crates/flors` unless named. Licence: not chosen yet.
 - Step 6, first pass of the Python package with FloPy's names (`crates/flors-py`); 212
   Python tests passed. `crates/flors-py/README.md` lists what is wrapped and what is not
   wrapped yet.
-- Review: an independent review found 36 issues; 33 are fixed, each with a test that
-  failed first (`tests/review_core.rs` and the `fix(...)` commits of wave C).
+- Review: an independent review found 36 issues; 35 are fixed (33 with a test that failed first, 2 in doc comments), and 1 is fixed only in part (Python column names for MAW, SFR and LAK; the rest is listed as not built) (`tests/review_core.rs` and the `fix(...)` commits of wave C).
 - Project files, 22 Dec 2026: `docs/` (inputs, outputs, Python, architecture,
   differences), three Rust examples in `examples/` (each run with MODFLOW 6.8.2),
   `NOTICE`, `CITATION.cff`, `CHANGELOG.md`, `CONTRIBUTING.md`, and a CI workflow
@@ -91,6 +90,6 @@ Python, and others) are listed in `pm/parity.md`.
   `scripts/fixtures_readers.py`, and `ruff format --check` 4 files in `scripts/`;
   `crates/flors-py` is clean. CI runs no ruff step for that reason.
 - `crates/flors/Cargo.toml` names `README.md` at the repository root as the crate readme;
-  this branch has no root README yet, so `cargo package` would fail until it exists.
+  the root README was added in wave D.
 - Licence: not chosen yet (Apache-2.0 or CC0). The manifests still say `CC0-1.0`; they
   were left as they are until the owner decides.

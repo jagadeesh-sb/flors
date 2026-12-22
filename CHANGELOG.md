@@ -25,8 +25,7 @@ First version. Licence: not chosen yet.
   the original run (685 of 685 output files) and to FloPy's run (3531 of 3531 series), and
   17,107,776 input numbers equal the original's exactly, 0 differ. Timings in
   `bench/README.md`.
-- An independent review found 36 issues; 33 were fixed, each with a test that failed
-  first.
+- An independent review found 36 issues; 35 are fixed (33 with a test that failed first, 2 in doc comments), and 1 is fixed only in part (Python column names for MAW, SFR and LAK; the rest is listed as not built).
 - Documentation (`docs/`), three Rust examples (`examples/`), NOTICE, CITATION.cff,
   CONTRIBUTING.md and a CI workflow for Linux and Windows, which has not run yet.
 
