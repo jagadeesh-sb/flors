@@ -9,7 +9,10 @@ use pyo3::prelude::*;
 use std::path::PathBuf;
 
 /// What the Python side needs to know about one variable of a package.
-type VarInfo = (String, String, String, bool, Vec<(String, String)>);
+type VarInfo = (String, String, String, bool, Vec<Member>);
+
+/// One member of a record or list row: (name, shape, kind, optional).
+type Member = (String, String, String, bool);
 
 /// A MODFLOW 6 simulation held in memory.
 #[pyclass(module = "flors._flors")]
@@ -133,16 +136,17 @@ impl Simulation {
     }
 
     /// Settable variables of a package: (name, (kind, shape, block, is_array, members)),
-    /// each member as (name, shape) so repeated members such as PXDP can be counted.
+    /// each member as (name, shape, kind, optional): shapes count repeated members such as
+    /// PXDP, and kinds and optional flags give FloPy's column names.
     #[pyo3(signature = (owner, i))]
     fn variables(&self, owner: Option<&str>, i: usize) -> PyResult<Vec<(String, VarInfo)>> {
         let spec = self.pkg(owner, i)?.spec;
         let vars = spec.blocks.iter().flat_map(|(_, v)| v);
         let settable = vars.filter(|v| !v.in_record && !v.block_variable && !v.removed);
         let info = |v: &flors::dfn::VarSpec| {
-            let member = |m: &String| {
-                let shape = spec.member(&v.block, m).map(|s| s.shape.clone());
-                (m.clone(), shape.unwrap_or_default())
+            let member = |m: &String| match spec.member(&v.block, m) {
+                Some(s) => (m.clone(), s.shape.clone(), s.kind.clone(), s.optional),
+                None => (m.clone(), String::new(), String::new(), false),
             };
             let i = (
                 v.kind.clone(),

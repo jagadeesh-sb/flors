@@ -37,7 +37,11 @@ class MFData:
     def __init__(self, package, name, info):
         self._p = package
         self.name = name
-        self._kind, self._shape, self._block, self._is_array, self._members = info
+        self._kind, self._shape, self._block, self._is_array, members = info
+        # An MVR inside a model names packages only: its optional model names are not in
+        # the rows, and FloPy gives them no columns.
+        local = package._model is not None
+        self._members = [m for m in members if not (local and m[3] and m[0].startswith("mname"))]
 
     def __repr__(self):
         return f"{self._p.package_name}.{self.name}: {self.get_data()!r}"
@@ -86,7 +90,7 @@ class MFData:
         repeated NSEG-1 times gives pxdp1, pxdp2, ...; a last member that repeats, such as
         the vertex list of cell2d, gives icvert_0, icvert_1, ... up to the widest row."""
         names, bases = [], []
-        for m, shape in self._members:
+        for m, shape, _, _ in self._members:
             if m == "aux":
                 aux = list(self._p._aux_names())
                 names += aux
@@ -105,7 +109,7 @@ class MFData:
 
     def _records(self, rows):
         width = max(len(r) for r in rows) if rows else 0
-        has_names = any(m == "boundname" for m, _ in self._members)
+        has_names = any(m[0] == "boundname" for m in self._members)
         if has_names and self._p._native("get", "boundnames", None, 0):
             # FloPy keeps a boundname column whenever BOUNDNAMES is on, named or not.
             width = max(width, len(self._names(0)[0]))

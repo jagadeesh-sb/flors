@@ -37,10 +37,25 @@ def assert_rows(got, want):
     ]
 
 
+def _token(t):
+    try:
+        return float(t)
+    except ValueError:
+        return t
+
+
 def _section(path, block):
-    lines = path.read_text().lower().splitlines()
-    start = lines.index(f"begin {block}")
-    return [ln.split() for ln in lines[start + 1 : lines.index(f"end {block}")]]
+    """The lines of one block as tokens, numbers as floats and words in lower case."""
+    lines = [ln.split() for ln in path.read_text().lower().splitlines()]
+    start = lines.index(["begin", *block.split()])
+    end = lines.index(["end", *block.split()])
+    return [[_token(t) for t in ln] for ln in lines[start + 1 : end]]
+
+
+def _write(sim, folder, name):
+    sim.set_sim_path(folder)
+    sim.write_simulation()
+    return folder / name
 
 
 @pytest.mark.parametrize("name", ["packagedata", "connectiondata"])
@@ -57,8 +72,26 @@ def test_flopy_connectiondata_writes_the_file_rows(scratch):
     want = b.get_model().sfr.connectiondata.get_data()
     rows = [tuple(int(v) for v in r if not np.isnan(v)) for r in want.tolist()]
     a.get_model().sfr.connectiondata.set_data(rows)
-    a.set_sim_path(scratch)
-    a.write_simulation()
     name = "ex-gwf-sfr-p01.sfr"
-    written = _section(scratch / name, "connectiondata")
+    written = _section(_write(a, scratch, name), "connectiondata")
     assert written == _section(EXAMPLES / "ex-gwf-sfr-p01" / name, "connectiondata")
+
+
+@pytest.mark.parametrize("name", ["packages", "perioddata"])
+def test_mover_lists_match_flopy(name):
+    """A mover inside a model has no model-name columns."""
+    a, b = _pair("ex-gwf-lak-p02")
+    got, want = getattr(a.get_model().mvr, name).get_data(), getattr(b.get_model().mvr, name)
+    want = want.get_data()
+    if name == "perioddata":
+        got, want = got[0], want[0]
+    assert_rows(got, want)
+
+
+def test_flopy_mover_rows_write_the_file_rows(scratch):
+    a, b = _pair("ex-gwf-lak-p02")
+    rows = b.get_model().mvr.perioddata.get_data()[0].tolist()
+    a.get_model().mvr.perioddata.set_data({0: rows})
+    name = "ex-gwf-lak-p02.mvr"
+    written = _section(_write(a, scratch, name), "period 1")
+    assert written == _section(EXAMPLES / "ex-gwf-lak-p02" / name, "period 1")
