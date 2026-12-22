@@ -1,7 +1,10 @@
 //! One MODFLOW 6 input file, validated against its definition file and written in block order.
 mod access;
+mod data;
 mod error;
 mod write;
+
+pub use data::PeriodRows;
 
 use crate::dfn::{self, Spec, VarSpec};
 use crate::value::{Array, ExtFile, Tok, Value};
