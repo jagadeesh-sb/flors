@@ -6,6 +6,7 @@ four mf6 processes run at once because the machine is shared. The folders are de
 the end of the session.
 """
 
+import gc
 import os
 import shutil
 import subprocess
@@ -114,7 +115,16 @@ def runs():
             done = dict(pool.map(lambda kv: _run(*kv, root), CASES.items()))
         yield done
     finally:
-        shutil.rmtree(root, ignore_errors=True)
+        _remove(root)
+
+
+def _remove(folder):
+    # FloPy readers keep their files open until collected, and Windows will not delete an
+    # open file, so collect first and report anything still left behind.
+    gc.collect()
+    shutil.rmtree(folder, ignore_errors=True)
+    if folder.exists():
+        warnings.warn(f"could not delete {folder}", stacklevel=2)
 
 
 @pytest.fixture
@@ -122,7 +132,7 @@ def scratch():
     """An empty folder, deleted after the test."""
     d = Path(tempfile.mkdtemp(prefix="flors_py_t_"))
     yield d
-    shutil.rmtree(d, ignore_errors=True)
+    _remove(d)
 
 
 @pytest.fixture(autouse=True)
