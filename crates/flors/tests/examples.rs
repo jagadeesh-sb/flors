@@ -1,18 +1,18 @@
 //! Public surface: load every official MODFLOW 6 example, write it back, run MODFLOW 6 on the
 //! original and on the copy, and require every output file to match byte for byte.
 //!
-//! Needs FLORS_MF6 (path to mf6). The examples folder is FLORS_EXAMPLES, or the MODFLOW 6.8.2
-//! distribution's `examples` folder on this machine. An example whose original run fails or
+//! Needs FLORS_MF6 (path to mf6) and the examples folder (fixtures/need.rs finds it); without
+//! them the tests fail unless FLORS_ALLOW_SKIP=1. An example whose original run fails or
 //! takes too long compared nothing, so it fails the run unless FLORS_ALLOW_SKIP=1.
+#[path = "fixtures/need.rs"]
+mod need;
+
 use flors::{load_simulation, Tok, Value};
 use std::collections::VecDeque;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
-
-const DEFAULT_EXAMPLES: &str =
-    r"D:\Inbox\Research\output\modflow-tutorials\_mf6\mf6.8.2_win64\examples";
 
 /// Longest original run tested; FLORS_EXAMPLES_TIMEOUT (seconds) overrides the 1800 s
 /// default, which the golden test also uses: the slowest examples take over 600 s of mf6.
@@ -185,14 +185,10 @@ fn compare_outputs(input: &Path, a: &Path, b: &Path) -> Result<usize, String> {
 /// a pass above proves nothing.
 #[test]
 fn changed_input_is_detected() {
-    let Ok(mf6) = std::env::var("FLORS_MF6") else {
+    let (Some(mf6), Some(src)) = (need::mf6(), need::examples()) else {
         return;
     };
-    let src = PathBuf::from(std::env::var("FLORS_EXAMPLES").unwrap_or(DEFAULT_EXAMPLES.into()));
     let ex = src.join("ex-gwf-twri01");
-    if !ex.exists() {
-        return;
-    }
     let work = std::env::temp_dir().join("flors_examples_plant");
     let _ = std::fs::remove_dir_all(&work);
     copy_dir(&ex, &work.join("A"));
@@ -241,15 +237,9 @@ fn round_trip(mut sim: flors::Simulation, dir: &Path) -> Result<(), String> {
 
 #[test]
 fn every_example_gives_identical_output() {
-    let Ok(mf6) = std::env::var("FLORS_MF6") else {
-        eprintln!("FLORS_MF6 not set; skipping the MODFLOW 6 examples");
+    let (Some(mf6), Some(src)) = (need::mf6(), need::examples()) else {
         return;
     };
-    let src = PathBuf::from(std::env::var("FLORS_EXAMPLES").unwrap_or(DEFAULT_EXAMPLES.into()));
-    if !src.join("runall.bat").exists() {
-        eprintln!("no examples at {}; skipping", src.display());
-        return;
-    }
     // FLORS_EXAMPLES_ONLY narrows the run to examples whose name contains it.
     let only = std::env::var("FLORS_EXAMPLES_ONLY").ok();
     let order = narrow(run_order(&src), only.as_deref()).unwrap_or_else(|e| panic!("{e}"));
@@ -342,4 +332,10 @@ fn a_skipped_example_fails_unless_skips_are_allowed() {
     assert!(failures(&bad, true).is_empty());
     let differ = ["DIFFER  ex-b: x.hds: differs from byte 8".to_string()];
     assert_eq!(failures(&differ, true).len(), 1);
+}
+
+/// Without MODFLOW 6 or the examples these tests fail, unless the skip is wanted.
+#[test]
+fn a_test_without_mf6_or_examples_fails_unless_skips_are_allowed() {
+    need::fail_unless_skips_allowed(&["changed_input_is_detected"]);
 }

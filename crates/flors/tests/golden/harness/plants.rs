@@ -147,10 +147,6 @@ fn with_k(examples: &Path, k0: f64) -> flors::Simulation {
 /// Input parity counts a FloPy-rounded value as rounded and a changed value as a mismatch,
 /// both in memory and through a written file.
 pub fn changed_input_number(examples: &Path) {
-    if !examples.join(EX).exists() {
-        eprintln!("no examples at {}; skipping", examples.display());
-        return;
-    }
     let a = with_k(examples, 1.234_567_890_123_45);
     let same = parity::compare(&a, &a.clone());
     assert!(

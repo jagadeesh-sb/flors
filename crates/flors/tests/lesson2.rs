@@ -1,4 +1,8 @@
-//! Public surface: build, write, run and read a whole model. Needs mf6; set FLORS_MF6 to its path.
+//! Public surface: build, write, run and read a whole model. Needs mf6; set FLORS_MF6 to its
+//! path, or FLORS_ALLOW_SKIP=1 to skip on purpose.
+#[path = "fixtures/need.rs"]
+mod need;
+
 use flors::{read_heads, Array, Simulation, Tok, Value};
 
 /// The well-between-boundaries model, the same as the FloPy benchmark.
@@ -102,8 +106,7 @@ pub fn lesson2(ws: &std::path::Path, nrow: usize, ncol: usize) -> Simulation {
 
 #[test]
 fn lesson2_matches_flopy() {
-    let Ok(mf6) = std::env::var("FLORS_MF6") else {
-        eprintln!("FLORS_MF6 not set; skipping the MODFLOW 6 run");
+    let Some(mf6) = need::mf6() else {
         return;
     };
     let ws = std::env::temp_dir().join("flors_lesson2");
@@ -126,7 +129,7 @@ fn lesson2_matches_flopy() {
 /// Planted fault: pumping 20 percent more must move the head, or the check above proves nothing.
 #[test]
 fn changed_pumping_is_detected() {
-    let Ok(mf6) = std::env::var("FLORS_MF6") else {
+    let Some(mf6) = need::mf6() else {
         return;
     };
     let ws = std::env::temp_dir().join("flors_lesson2_plant");
@@ -155,4 +158,10 @@ fn changed_pumping_is_detected() {
         (well - (-4.609678444852525)).abs() > 0.1,
         "head did not respond: {well}"
     );
+}
+
+/// Without MODFLOW 6 or the examples these tests fail, unless the skip is wanted.
+#[test]
+fn a_test_without_mf6_or_examples_fails_unless_skips_are_allowed() {
+    need::fail_unless_skips_allowed(&["lesson2_matches_flopy", "changed_pumping_is_detected"]);
 }

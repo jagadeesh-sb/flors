@@ -4,8 +4,6 @@ use serde_json::Value as J;
 use std::path::{Path, PathBuf};
 
 const FIX: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/fixtures/api");
-const DEFAULT_EXAMPLES: &str =
-    r"D:\Inbox\Research\output\modflow-tutorials\_mf6\mf6.8.2_win64\examples";
 
 /// A fixture written by `scripts/fixtures_api.py`.
 pub fn fixture(name: &str) -> J {
@@ -13,11 +11,7 @@ pub fn fixture(name: &str) -> J {
     serde_json::from_str(&text).expect("fixture JSON")
 }
 
-/// The official examples folder (FLORS_EXAMPLES overrides), when present.
-pub fn examples() -> Option<PathBuf> {
-    let p = PathBuf::from(std::env::var("FLORS_EXAMPLES").unwrap_or(DEFAULT_EXAMPLES.into()));
-    p.join("runall.bat").exists().then_some(p)
-}
+pub use crate::need::{examples, mf6};
 
 /// A fresh scratch folder under the system temp folder.
 pub fn scratch(name: &str) -> PathBuf {
@@ -58,11 +52,6 @@ pub fn same_hash(what: &str, got: &[f64], want: &J) -> Result<(), String> {
     Ok(())
 }
 
-/// Path to mf6 from FLORS_MF6, when set.
-pub fn mf6() -> Option<String> {
-    std::env::var("FLORS_MF6").ok()
-}
-
 /// Run mf6 in `dir`; true on normal termination.
 pub fn run(mf6: &str, dir: &Path) -> bool {
     let out = std::process::Command::new(mf6)
@@ -70,6 +59,22 @@ pub fn run(mf6: &str, dir: &Path) -> bool {
         .output()
         .expect("mf6 runs");
     String::from_utf8_lossy(&out.stdout).contains("Normal termination")
+}
+
+/// Each package's FloPy-style name and file name, in package order.
+pub fn names_of(m: &flors::sim::Model) -> Vec<[String; 2]> {
+    m.packages
+        .iter()
+        .zip(m.package_names())
+        .map(|(p, n)| [n, p.fname.clone()])
+        .collect()
+}
+
+/// `[name, file]` pairs from a fixture list of two-string rows.
+pub fn json_pairs(j: &J) -> Vec<[String; 2]> {
+    let rows = j.as_array().unwrap();
+    let s = |r: &J, i: usize| r[i].as_str().unwrap().to_string();
+    rows.iter().map(|r| [s(r, 0), s(r, 1)]).collect()
 }
 
 /// Copy a folder tree.

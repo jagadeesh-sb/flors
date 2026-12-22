@@ -10,6 +10,8 @@
 mod binary_checks;
 #[path = "fixtures/readers/json.rs"]
 mod json;
+#[path = "fixtures/need.rs"]
+mod need;
 #[path = "fixtures/readers/support.rs"]
 mod support;
 #[path = "fixtures/readers/synthetic.rs"]
@@ -330,4 +332,13 @@ fn csv_columns_follow_flopy() {
         kind(ObsFile::from_csv_text("A,B\n1.0,2.0\n")),
         ErrorKind::InvalidData
     );
+}
+
+/// Without MODFLOW 6 or the examples these tests fail, unless the skip is wanted.
+#[test]
+fn a_test_without_mf6_or_examples_fails_unless_skips_are_allowed() {
+    need::fail_unless_skips_allowed(&[
+        "dis_outputs_match_flopy",
+        "planted_value_changes_fail_the_comparison",
+    ]);
 }
