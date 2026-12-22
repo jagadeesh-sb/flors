@@ -4,6 +4,7 @@ The classes keep FloPy's names, arguments and array shapes, so a FloPy script fo
 switches by changing its imports. What is not wrapped yet is listed in the README.
 """
 
+from ._aliases import install as _install
 from ._budgetfile import CellBudgetFile
 from ._flors import __version__
 from ._grdfile import MfGrdFile
@@ -16,6 +17,8 @@ from ._textfiles import CsvFile, Mf6ListBudget, Mf6Obs
 
 ListBudget = Mf6ListBudget
 ObsFile = Mf6Obs
+_aliases = _install(__name__)
+mf6, utils, discretization = _aliases["mf6"], _aliases["utils"], _aliases["discretization"]
 
 __all__ = [
     "CellBudgetFile",
@@ -35,4 +38,7 @@ __all__ = [
     "UnstructuredGrid",
     "VertexGrid",
     "__version__",
+    "discretization",
+    "mf6",
+    "utils",
 ]
