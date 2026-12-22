@@ -1,6 +1,6 @@
 //! Faults found in review of the core library. Each test failed before its fix.
 use flors::load::parse_package;
-use flors::{load_simulation, Package, Tok, Value};
+use flors::{load_simulation, Array, Package, Tok, Value};
 use std::path::{Path, PathBuf};
 
 fn scratch(name: &str) -> PathBuf {
@@ -106,4 +106,43 @@ fn unconnected_reach_takes_all_three_cell_words() {
     let text = p.render();
     assert!(text.contains("  2 0 0 0 7000.0 12.0"), "{text}");
     assert_eq!(parse("gwf-sfr", &text, Path::new(".")).unwrap(), p);
+}
+
+fn dis() -> Package {
+    let mut p = Package::new("gwf-dis", "m.dis").unwrap();
+    p.set("nlay", 2i64).unwrap().set("nrow", 1i64).unwrap();
+    p.set("ncol", 2i64).unwrap();
+    p
+}
+
+#[test]
+fn set_array_layer_keeps_integer_arrays_integer() {
+    let mut p = dis();
+    p.set("idomain", Array::Ints(vec![1, 1, 1, 1])).unwrap();
+    p.set_array_layer("idomain", 0, 2, 2, Array::Ints(vec![0, 1]))
+        .unwrap();
+    let text = p.render();
+    assert!(!text.contains("FACTOR  1.0"), "{text}");
+    let back = parse("gwf-dis", &text, Path::new(".")).unwrap();
+    assert_eq!(back.get_array("idomain", 4), Some(vec![0.0, 1.0, 1.0, 1.0]));
+    let mut q = dis();
+    q.set_array_layer("idomain", 1, 2, 2, Array::ConstInt(1))
+        .unwrap();
+    let text = q.render();
+    assert!(text.contains("CONSTANT  0\n"), "{text}");
+    parse("gwf-dis", &text, Path::new(".")).unwrap();
+}
+
+#[test]
+fn real_values_are_refused_for_integer_arrays() {
+    let mut p = dis();
+    assert!(p.set("idomain", Array::Values(vec![0.5, 1.5])).is_err());
+    assert!(p.set("idomain", Array::Const(1.0)).is_err());
+    let real_layer = Array::Layered(vec![Array::ConstInt(1), Array::Const(1.5)]);
+    assert!(p.set("idomain", real_layer).is_err());
+    assert!(p.set("idomain", Array::ConstInt(1)).is_ok());
+    assert!(
+        p.set("botm", Array::ConstInt(-10)).is_ok(),
+        "whole numbers fit reals"
+    );
 }

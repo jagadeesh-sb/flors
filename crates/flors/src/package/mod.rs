@@ -75,8 +75,19 @@ impl PartialEq for Package {
     }
 }
 
+/// True when every value of `a` is stored as a whole number.
+fn whole(a: &Array) -> bool {
+    match a {
+        Array::Const(_) | Array::Values(_) => false,
+        Array::ConstInt(_) | Array::Ints(_) => true,
+        Array::Layered(ls) => ls.iter().all(whole),
+        Array::External(e) => whole(&e.data),
+    }
+}
+
 fn fits(v: &VarSpec, val: &Value) -> bool {
     match (v.kind.as_str(), val) {
+        ("integer", Value::Array(a)) => v.is_array() && whole(a),
         (_, Value::Array(_)) => v.is_array(),
         // TIMEARRAYSERIES and NETCDF stand in place of array data.
         (_, Value::Record(_)) if v.is_array() => true,

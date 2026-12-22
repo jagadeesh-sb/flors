@@ -159,17 +159,24 @@ impl Package {
         ncpl: usize,
         arr: Array,
     ) -> Result<&mut Self, Error> {
+        // Integer arrays stay integer: MODFLOW 6 and the loader refuse `1.0` in IDOMAIN.
+        let int = self.spec.var(name).is_some_and(|v| v.kind == "integer");
         let mut layers = match self.get(name) {
             Some(Value::Array(Array::Layered(ls))) if ls.len() == nlay => ls.clone(),
             Some(Value::Array(a)) => {
                 let all = a.values(nlay * ncpl);
-                let one = |k: usize| match a {
-                    Array::Const(c) => Array::Const(*c),
-                    Array::ConstInt(c) => Array::ConstInt(*c),
-                    _ => Array::Values(all[k * ncpl..(k + 1) * ncpl].to_vec()),
+                let one = |k: usize| {
+                    let part = &all[k * ncpl..(k + 1) * ncpl];
+                    match a {
+                        Array::Const(c) => Array::Const(*c),
+                        Array::ConstInt(c) => Array::ConstInt(*c),
+                        _ if int => Array::Ints(part.iter().map(|v| *v as i64).collect()),
+                        _ => Array::Values(part.to_vec()),
+                    }
                 };
                 (0..nlay).map(one).collect()
             }
+            _ if int => vec![Array::ConstInt(0); nlay],
             _ => vec![Array::Const(0.0); nlay],
         };
         let slot = layers.get_mut(layer).ok_or_else(|| Error::WrongKind {
