@@ -171,6 +171,12 @@ fn cellid(n: Option<usize>, w: &[Word], out: &mut Vec<Tok>) -> usize {
         out.push(word_tok(&w[0]));
         return 1;
     };
+    // `0 0 0` is an SFR reach with no cell: one token for all n words keeps the columns after
+    // it in place. A single `0` already takes one word.
+    if n > 1 && w[..n].iter().all(|x| parse_i64(&x.text) == Some(0)) {
+        out.push(Tok::Str(vec!["0"; n].join(" ")));
+        return n;
+    }
     let ids: Option<Vec<usize>> = w[..n]
         .iter()
         .map(|x| {

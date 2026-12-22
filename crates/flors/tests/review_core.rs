@@ -81,3 +81,29 @@ fn examples() -> Option<PathBuf> {
     let p = PathBuf::from(std::env::var("FLORS_EXAMPLES").unwrap_or(def.into()));
     p.join("runall.bat").exists().then_some(p)
 }
+
+const SFR: &str = "BEGIN dimensions\n NREACHES 2\nEND dimensions\nBEGIN packagedata\n\
+  1  1 1 1  4500.0  12.0  8.7E-04  1093.0  3.0  3.0E-05  0.03  1  1.0  0\n\
+  2  0 0 0  7000.0  12.0  8.7E-04  1088.0  3.0  RHK  0.03  1  1.0  0\nEND packagedata\n";
+
+#[test]
+fn unconnected_reach_takes_all_three_cell_words() {
+    let p = parse("gwf-sfr", &SFR.replace("RHK", "3.0E-05"), Path::new(".")).unwrap();
+    let rows = p.get_rows("packagedata").unwrap();
+    assert_eq!(
+        rows[1][2],
+        Tok::Num(7000.0),
+        "rlen of the unconnected reach"
+    );
+    assert_eq!(rows[1][9], Tok::Int(1), "ncon");
+    let p = parse("gwf-sfr", &SFR.replace("RHK", "1"), Path::new(".")).unwrap();
+    let rows = p.get_rows("packagedata").unwrap();
+    assert_eq!(
+        rows[1][2],
+        Tok::Num(7000.0),
+        "rlen when the shifted words still parse"
+    );
+    let text = p.render();
+    assert!(text.contains("  2 0 0 0 7000.0 12.0"), "{text}");
+    assert_eq!(parse("gwf-sfr", &text, Path::new(".")).unwrap(), p);
+}
