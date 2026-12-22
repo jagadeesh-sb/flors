@@ -2,7 +2,7 @@
 hand their output folders to the tests, which read them with FloPy 3.12.0 and with flors.
 
 FLORS_MF6 names mf6.exe and FLORS_EXAMPLES the examples folder (defaults below). At most
-four mf6 processes run at once because the machine is shared. The folders are deleted at
+two mf6 processes run at once because the machine is shared. The folders are deleted at
 the end of the session.
 """
 
@@ -111,7 +111,7 @@ def runs():
         pytest.skip(f"no mf6 at {MF6}; set FLORS_MF6")
     root = Path(tempfile.mkdtemp(prefix="flors_py_"))
     try:
-        with ThreadPoolExecutor(max_workers=4) as pool:
+        with ThreadPoolExecutor(max_workers=2) as pool:
             done = dict(pool.map(lambda kv: _run(*kv, root), CASES.items()))
         yield done
     finally:
