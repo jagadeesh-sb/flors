@@ -1,7 +1,7 @@
 {
  "date": "2026-12-23",
  "runs": 10,
- "flors_from": "C:\\Users\\saija\\AppData\\Local\\Temp\\claude\\s\\071071594827\\scratchpad\\pylib\\flors\\__init__.py",
+ "flors_from": "<scratch>\\pylib\\flors\\__init__.py",
  "modules": {
   "numpy": {
    "import_s": {
