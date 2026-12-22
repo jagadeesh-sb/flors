@@ -10,6 +10,8 @@ mod data_checks;
 mod manage_checks;
 #[path = "fixtures/api/model_checks.rs"]
 mod model_checks;
+#[path = "fixtures/api/output_checks.rs"]
+mod output_checks;
 #[path = "fixtures/api/support.rs"]
 mod support;
 #[path = "fixtures/api/write_checks.rs"]
@@ -326,4 +328,73 @@ fn no_example_package_lacks_a_required_variable() {
 fn filled_defaults_match_flopy() {
     let bad = write_checks::defaults(&fixture("built")["defaults"]);
     assert!(bad.is_empty(), "{}", bad.join("\n\n"));
+}
+
+/// Output file names of all 234 example models equal FloPy's `model.output`.
+#[test]
+fn model_outputs_match_flopy_on_every_example() {
+    let Some(ex) = examples() else {
+        return;
+    };
+    let (mut n, mut bad) = (0, Vec::new());
+    for (dir, sfx) in fixture("examples").as_object().unwrap() {
+        let sim = load_simulation(ex.join(dir)).unwrap();
+        for mfx in sfx["models"].as_array().unwrap() {
+            let o = sim.model_output(mfx["name"].as_str().unwrap()).unwrap();
+            n += 1;
+            if let Err(e) = output_checks::same_names(&o, &mfx["output"]) {
+                bad.push(format!("{dir} {}: {e}", mfx["name"]));
+            }
+        }
+    }
+    eprintln!("{n} model outputs checked against FloPy");
+    assert!(n >= 234 && bad.is_empty(), "{}", bad.join("\n"));
+}
+
+/// Planted: a renamed head file and a lost OC must fail the name check.
+#[test]
+fn changed_output_names_fail_the_check() {
+    let Some(ex) = examples() else {
+        return;
+    };
+    let fx = fixture("examples");
+    let want = &fx["ex-gwf-twri01"]["models"][0]["output"];
+    let sim = load_simulation(ex.join("ex-gwf-twri01")).unwrap();
+    let mut o = sim.model_output("ex-gwf-twri01").unwrap();
+    assert_eq!(output_checks::same_names(&o, want), Ok(()));
+    o.layer_files[0].1 = Some("other.hds".into());
+    assert!(output_checks::same_names(&o, want).is_err());
+    o.oc = false;
+    assert!(output_checks::same_names(&o, want).is_err());
+}
+
+/// Needs FLORS_MF6. After a run, every output file named for a GWF model with
+/// observations and for a GWF plus GWT simulation exists and opens with its reader.
+#[test]
+fn model_output_files_open_after_a_run() {
+    let (Some(ex), Some(mf6)) = (examples(), mf6()) else {
+        return;
+    };
+    for dir in ["ex-gwf-advtidal", "ex-gwt-mt3dms-p01a"] {
+        let mut sim = load_simulation(ex.join(dir)).unwrap();
+        sim.set_sim_path(scratch(&format!("output_{dir}")));
+        sim.write().unwrap();
+        assert!(run(&mf6, sim.sim_path()), "{dir} did not run");
+        for name in sim.model_names() {
+            let o = sim.model_output(&name).unwrap();
+            let n = output_checks::opened(&o);
+            eprintln!("{dir} {name}: {n} output files opened");
+        }
+    }
+    let sim = load_simulation(ex.join("ex-gwf-advtidal")).unwrap();
+    let o = sim.model_output("ex-gwf-advtidal").unwrap();
+    // The GHB's OBS child and the model's OBS package with two continuous blocks.
+    let want = [
+        "ex-gwf-advtidal.ghb.obs.csv",
+        "ex-gwf-advtidal.obs.flow.csv",
+        "ex-gwf-advtidal.obs.head.csv",
+    ];
+    let mut got = o.obs.clone();
+    got.sort();
+    assert_eq!(got, want);
 }
