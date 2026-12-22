@@ -5,8 +5,9 @@ Status: accepted
 
 ## Context
 
-FloPy is about 176,000 lines of Python. 75,000 of them are MODFLOW 6 support, and its 110
-package classes are generated from the MODFLOW 6 definition (.dfn) files. Porting those
+FloPy is about 176,000 lines of Python. 75,000 of them are MODFLOW 6 support, and its 104
+package classes are generated from the MODFLOW 6 definition (.dfn) files (109 generated
+modules, counting the 4 model classes and the simulation). Porting those
 classes by hand would copy FloPy's size and fall behind every MODFLOW 6 release.
 
 ## Decision
@@ -20,8 +21,11 @@ of scope.
 
 ## Consequences
 
-- Every MODFLOW 6 component can be written today. Only the lesson 2 model (DIS, NPF, IC,
-  CHD, WEL, RCHA, OC, IMS, TDIS) has been run and matched against FloPy.
+- Every MODFLOW 6 component can be written today. When this was decided, only the lesson 2
+  model (DIS, NPF, IC, CHD, WEL, RCHA, OC, IMS, TDIS) had been run and matched against FloPy.
+  Update, 22 Dec 2026: all 113 official MODFLOW 6 examples now load, write and run through
+  flors with outputs equal to FloPy's and to the original run bit for bit
+  (`bench/README.md`). `pm/parity.md` lists which package types those runs cover.
 - A new MODFLOW 6 release is picked up by replacing the `dfn` folder and rerunning the tests.
 - Name checks happen when the program runs, not when it compiles. Generated typed structs
   per package would move them to compile time; nothing does that yet.
