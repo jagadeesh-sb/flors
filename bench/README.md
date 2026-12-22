@@ -83,5 +83,5 @@ python bench/scripts/summarize.py
 - `FLORS_GOLDEN_ONLY=NAME` narrows the Rust test to examples whose name contains NAME.
 - `bench/scripts/summarize.py` writes `bench/results/summary.json`, with every example's
   times on both sides, for charts.
-- One full pass took 2378 s for `golden.py` (with the originals already cached) and
-  1654 s for the Rust test on 22 Dec.
+- One full pass of `golden.py` took 2378 s on 22 Dec, with the originals already cached
+  (`wall_s` in `bench/results/flopy_times.json`). The Rust test's wall time was not saved.

@@ -96,8 +96,7 @@ file, on a Windows 11 machine shared with other MODFLOW jobs at the time:
 | 100 reads of `ex-gwf-advtidal.hds` (1.36 MB, 1083 records), median of 5 | 0.90 s | 19.25 s |
 
 The machine was busy, so the times are long and noisy (FloPy's import ranged from
-17.1 s to 22.6 s). An earlier run under lighter load gave 1.82 s against 3.58 s for the
-import and 0.91 s against 11.62 s for the reads. Most of flors' import time is numpy's.
+17.1 s to 22.6 s). Most of flors' import time is numpy's.
 
 ## Not wrapped yet
 
