@@ -245,9 +245,11 @@ fn read_binary(path: &std::path::Path, int: bool) -> Result<Vec<f64>, Error> {
     while pos < b.len() {
         let (m1, m2) = (i4(pos + 40).ok_or_else(bad)?, i4(pos + 44).ok_or_else(bad)?);
         pos += 52;
-        let n = (m1.max(0) * m2.max(0)) as usize;
-        let data = b.get(pos..pos + n * size).ok_or_else(bad)?;
-        pos += n * size;
+        // A corrupt header can claim more values than i32 or usize holds.
+        let n = (m1.max(0) as usize).checked_mul(m2.max(0) as usize);
+        let end = n.and_then(|n| n.checked_mul(size)?.checked_add(pos));
+        let data = end.and_then(|e| b.get(pos..e)).ok_or_else(bad)?;
+        pos += data.len();
         for c in data.chunks(size) {
             out.push(if int {
                 i32::from_le_bytes(c.try_into().unwrap()) as f64

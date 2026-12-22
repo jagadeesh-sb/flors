@@ -1,6 +1,6 @@
 //! Faults found in review of the core library. Each test failed before its fix.
 use flors::load::parse_package;
-use flors::{load_simulation, Array, Package, Tok, Value};
+use flors::{load_simulation, Array, CellBudgetFile, HeadFile, Package, Tok, Value};
 use std::path::{Path, PathBuf};
 
 fn scratch(name: &str) -> PathBuf {
@@ -211,4 +211,56 @@ fn non_finite_numbers_are_refused() {
         Tok::Num(f64::INFINITY),
     ]]);
     assert!(w.set_in(1, "stress_period_data", rows).is_err());
+}
+
+fn header(ncol: i32, nrow: i32) -> Vec<u8> {
+    let mut b = Vec::new();
+    b.extend(1i32.to_le_bytes());
+    b.extend(1i32.to_le_bytes());
+    b.extend(1f64.to_le_bytes());
+    b.extend(1f64.to_le_bytes());
+    b.extend(b"            HEAD");
+    for v in [ncol, nrow, 1] {
+        b.extend(v.to_le_bytes());
+    }
+    b
+}
+
+#[test]
+fn huge_binary_headers_are_errors_not_panics() {
+    let e = HeadFile::from_bytes(header(i32::MAX, i32::MAX)).unwrap_err();
+    assert_eq!(e.kind(), std::io::ErrorKind::InvalidData);
+    let dir = scratch("binary");
+    let mut b = header(100_000, 100_000);
+    b.extend(100_000i32.to_le_bytes());
+    std::fs::write(dir.join("k.bin"), b).unwrap();
+    let arr = "BEGIN griddata\n k\n  OPEN/CLOSE k.bin (BINARY)\nEND griddata\n";
+    let e = parse("gwf-npf", arr, &dir).unwrap_err().to_string();
+    assert!(e.contains("k.bin"), "{e}");
+    for (imeth, extra) in [(1, vec![]), (6, vec![i32::MIN])] {
+        let e = CellBudgetFile::from_bytes(budget(imeth, &extra)).unwrap_err();
+        assert_eq!(e.kind(), std::io::ErrorKind::InvalidData, "imeth {imeth}");
+    }
+}
+
+/// A budget record header claiming a huge array (imeth 1), or a list (imeth 6) whose
+/// naux + 1 in `extra` is the lowest i32.
+fn budget(imeth: i32, extra: &[i32]) -> Vec<u8> {
+    let mut b = Vec::new();
+    b.extend(1i32.to_le_bytes());
+    b.extend(1i32.to_le_bytes());
+    b.extend(b"    FLOW-JA-FACE");
+    for v in [i32::MAX, i32::MAX, -i32::MAX, imeth] {
+        b.extend(v.to_le_bytes());
+    }
+    for _ in 0..3 {
+        b.extend(1f64.to_le_bytes());
+    }
+    if imeth == 6 {
+        b.extend([b' '; 64]);
+    }
+    for v in extra {
+        b.extend(v.to_le_bytes());
+    }
+    b
 }

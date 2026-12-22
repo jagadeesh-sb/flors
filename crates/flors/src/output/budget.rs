@@ -265,23 +265,33 @@ fn read_header(c: &mut Cursor) -> io::Result<(BudgetHeader, [String; 3])> {
 
 fn skip_data(c: &mut Cursor, h: &BudgetHeader) -> io::Result<()> {
     match h.imeth {
-        0 | 1 => c.skip(8 * array_len(h)?),
+        0 | 1 => c.skip(bytes_of(array_len(h)?, 8)?),
         6 => {
             let naux = aux_count(c.i32()?)?;
             c.skip(16 * naux)?;
             let nlist = count(c.i32()?, "nlist")?;
-            c.skip(nlist * (16 + 8 * naux))
+            c.skip(bytes_of(nlist, 16 + 8 * naux)?)
         }
         m => Err(bad(format!("imeth {m} is not written by MODFLOW 6"))),
     }
 }
 
+// Sizes come from headers a corrupt file can fill with anything, so products are checked.
 fn array_len(h: &BudgetHeader) -> io::Result<usize> {
-    Ok(h.nlay.unsigned_abs() as usize * dim(h.nrow)? * dim(h.ncol)?)
+    let (nrow, ncol) = (dim(h.nrow)?, dim(h.ncol)?);
+    (h.nlay.unsigned_abs() as usize)
+        .checked_mul(nrow)
+        .and_then(|n| n.checked_mul(ncol))
+        .ok_or_else(|| bad("array size in header overflows"))
+}
+
+fn bytes_of(n: usize, size: usize) -> io::Result<usize> {
+    n.checked_mul(size)
+        .ok_or_else(|| bad("record size in header overflows"))
 }
 
 fn aux_count(nauxp1: i32) -> io::Result<usize> {
-    count(nauxp1 - 1, "naux")
+    count(nauxp1.saturating_sub(1), "naux")
 }
 
 fn count(v: i32, name: &str) -> io::Result<usize> {
