@@ -20,6 +20,11 @@ HEADER_DTYPE = np.dtype(
 )
 
 
+class MissingTextError(ValueError, EOFError):
+    """No record carries the asked-for text. FloPy reads to the end of the file and raises
+    EOFError there, so this is an EOFError too and FloPy's handlers still catch it."""
+
+
 def check_precision(precision):
     """MODFLOW 6 writes only double precision, so that is all flors reads."""
     if precision not in ("auto", "double"):
@@ -27,11 +32,8 @@ def check_precision(precision):
 
 
 class HeadFile:
-    """A MODFLOW 6 head, concentration or temperature file, as ``flopy.utils.HeadFile``.
-
-    Only double precision files are read, which is all MODFLOW 6 writes. Records are kept
-    whatever their text; ``text`` must still name a label the file holds, as in FloPy.
-    """
+    """A MODFLOW 6 head, concentration or temperature file, as ``flopy.utils.HeadFile``;
+    ``text`` must name a label the file holds, as in FloPy."""
 
     def __init__(self, filename, text="head", precision="auto", verbose=False, **kwargs):
         check_precision(precision)
@@ -43,11 +45,12 @@ class HeadFile:
         self.verbose = verbose
         self._f = _flors.HeadFile(str(filename))
         if not any(text.upper() in r[4] for r in self._f.headers()):
-            raise ValueError(f"no record with text {text!r} in {filename}")
+            raise MissingTextError(f"no record with text {text!r} in {filename}")
         self._recordarray = None
         self.nlay, self.nrow, self.ncol = self._f.nlay, self._f.nrow, self._f.ncol
-        self.times = self._f.times()
-        self.kstpkper = [(s + 1, p + 1) for s, p in self._f.kstpkper()]
+        # FloPy takes these from its header record array, so they are numpy scalars.
+        self.times = [np.float64(t) for t in self._f.times()]
+        self.kstpkper = [(np.int32(s + 1), np.int32(p + 1)) for s, p in self._f.kstpkper()]
 
     @property
     def recordarray(self):
@@ -76,7 +79,7 @@ class HeadFile:
 
     def get_kstpkper(self):
         """Distinct zero-based (kstp, kper), one per time."""
-        return self._f.kstpkper()
+        return [(s - 1, p - 1) for s, p in self.kstpkper]
 
     def list_records(self):
         """Print every header, as FloPy's deprecated ``list_records``."""
@@ -85,8 +88,7 @@ class HeadFile:
             print(header)
 
     def get_data(self, kstpkper=None, idx=None, totim=None, mflay=None):
-        """The (nlay, nrow, ncol) array, or the (nrow, ncol) layer ``mflay``. With no
-        selection the last time is returned."""
+        """The (nlay, nrow, ncol) array (layer ``mflay`` alone if given); the last time by default."""
         if kstpkper is not None:
             data = self._f.data_kstpkper(int(kstpkper[0]), int(kstpkper[1]))
         elif totim is not None:

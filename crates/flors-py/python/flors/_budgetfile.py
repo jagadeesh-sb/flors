@@ -54,8 +54,9 @@ class CellBudgetFile:
         self.nlay, self.nrow, self.ncol = self._f.shape
         self.shape = (self.nlay, self.nrow, self.ncol)
         self.nnodes = self.nlay * self.nrow * self.ncol
-        self.times = self._f.times()
-        self.kstpkper = [(s + 1, p + 1) for s, p in self._f.kstpkper()]
+        # FloPy takes these from its header record array, so they are numpy scalars.
+        self.times = [np.float64(t) for t in self._f.times()]
+        self.kstpkper = [(np.int32(s + 1), np.int32(p + 1)) for s, p in self._f.kstpkper()]
         self._recordarray = None
 
     @property
@@ -72,23 +73,24 @@ class CellBudgetFile:
     @property
     def textlist(self):
         """Distinct 16-byte record names, in order of first appearance."""
-        return _unique(self.recordarray["text"].tolist())
+        # Iterating the column (not tolist) keeps numpy.bytes_ items, as FloPy's lists hold.
+        return _unique(list(self.recordarray["text"]))
 
     @property
     def imethlist(self):
         """The imeth of each distinct record name."""
         ra = self.recordarray
-        return [int(ra["imeth"][ra["text"] == t][0]) for t in self.textlist]
+        return [ra["imeth"][ra["text"] == t][0] for t in self.textlist]
 
     @property
     def paknamlist_from(self):
         """Distinct 16-byte ``paknam`` values."""
-        return _unique(self.recordarray["paknam"].tolist())
+        return _unique(list(self.recordarray["paknam"]))
 
     @property
     def paknamlist_to(self):
         """Distinct 16-byte ``paknam2`` values."""
-        return _unique(self.recordarray["paknam2"].tolist())
+        return _unique(list(self.recordarray["paknam2"]))
 
     def __len__(self):
         return len(self._f)
@@ -108,7 +110,7 @@ class CellBudgetFile:
 
     def get_kstpkper(self):
         """Distinct zero-based (kstp, kper)."""
-        return self._f.kstpkper()
+        return [(s - 1, p - 1) for s, p in self.kstpkper]
 
     def get_unique_record_names(self, decode=False):
         """Distinct record names, 16 characters with MODFLOW 6's padding."""
@@ -204,4 +206,19 @@ class CellBudgetFile:
         for c in cells:
             if not isinstance(c, (list, tuple)) or len(c) != 3:
                 raise ValueError(f"Expected DIS cell index (layer, row, col), got: {c}")
+        self._check_record_shape(text, cells)
         return self._f.ts(text, [tuple(int(v) for v in c) for c in cells])
+
+    def _check_record_shape(self, text, cells):
+        """FloPy indexes each record in the shape its header gives, so a cell outside that
+        shape (FLOW-JA-FACE is (1, 1, nja)) raises IndexError; flors raises it too."""
+        ra = self.recordarray
+        hits = np.nonzero(np.char.find(ra["text"], text.upper().encode()) >= 0)[0]
+        if len(hits) == 0:
+            return
+        r = ra[hits[0]]
+        shape = (abs(int(r["nlay"])), int(r["nrow"]), int(r["ncol"]))
+        for c in cells:
+            for v, n in zip(c, shape):
+                if v >= n:
+                    raise IndexError(f"index {v} is out of bounds for axis 0 with size {n}")

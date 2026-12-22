@@ -133,7 +133,11 @@ class Mf6Obs:
         for i, c in enumerate(cols):
             self.data[c] = vals[:, i]
         self.obsnames = [c for c in cols if c.lower() != "totim"]
-        self.nobs = len(self.obsnames)
+        if binary is None:
+            with open(filename, "rb") as f:
+                binary = b"\x00" in f.read(100)
+        # FloPy reads NOBS from a binary file's header (int32) and counts CSV columns.
+        self.nobs = np.int32(len(self.obsnames)) if binary else len(self.obsnames)
 
     def get_times(self):
         """Simulation time of every row."""
