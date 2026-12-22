@@ -164,10 +164,28 @@ impl Package {
         }
     }
 
+    /// Refuse a setter that does not suit `v`'s block: MODFLOW 6 stops on `BEGIN period`
+    /// with no number, and reads nothing from `BEGIN dimensions 3`.
+    fn check_block(&self, v: &VarSpec, numbered_call: bool) -> Result<(), Error> {
+        let hint = match (self.spec.block_variable(&v.block), numbered_call) {
+            (Some(b), false) if b.kind == "integer" => "use set_in with its number",
+            (Some(b), _) if b.kind != "integer" => "use set_at with its BEGIN line words",
+            (None, true) => "use set, as the block takes no number",
+            _ => return Ok(()),
+        };
+        Err(Error::WrongBlock {
+            component: self.spec.component.clone(),
+            name: v.name.clone(),
+            block: v.block.clone(),
+            hint,
+        })
+    }
+
     /// Set a variable of a non-indexed block (options, dimensions, griddata, ...).
     pub fn set(&mut self, name: &str, val: impl Into<Value>) -> Result<&mut Self, Error> {
         let val = val.into();
         let v = self.check(name, &val)?;
+        self.check_block(v, false)?;
         let block = v.block.clone();
         self.put(&block, Vec::new(), &v.name.clone(), val);
         Ok(self)
@@ -182,6 +200,7 @@ impl Package {
     ) -> Result<&mut Self, Error> {
         let val = val.into();
         let v = self.check(name, &val)?;
+        self.check_block(v, true)?;
         let block = v.block.clone();
         self.put(&block, vec![Tok::from(index)], &v.name.clone(), val);
         Ok(self)

@@ -180,3 +180,15 @@ fn missing_open_close_files_are_named() {
         assert!(e.contains("k_layer1.txt") && e.contains("p.txt"), "{e}");
     }
 }
+
+#[test]
+fn set_and_set_in_check_whether_the_block_is_indexed() {
+    let mut w = Package::new("gwf-wel", "m.wel").unwrap();
+    let rows = Value::Rows(vec![vec![Tok::Cell(vec![0, 0, 0]), Tok::Num(-1.0)]]);
+    assert!(w.set("stress_period_data", rows.clone()).is_err());
+    assert!(w.set_in(1, "stress_period_data", rows).is_ok());
+    assert!(w.set("print_input", true).is_ok());
+    let mut d = dis();
+    assert!(d.set_in(3, "nlay", 2i64).is_err());
+    assert!(!d.render().contains("BEGIN dimensions  3"));
+}
