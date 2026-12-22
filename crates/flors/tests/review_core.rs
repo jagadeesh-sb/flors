@@ -156,3 +156,14 @@ BEGIN time 10.0\n CONSTANT 3.0\nEND time\n";
     let at = |t: &str| out.find(&format!("BEGIN time  {t}\n")).unwrap();
     assert!(at("0.0") < at("5") && at("5") < at("10.0"), "{out}");
 }
+
+#[test]
+fn binary_list_period_is_not_answered_with_the_previous_rows() {
+    let text = "BEGIN dimensions\n MAXBOUND 1\nEND dimensions\nBEGIN period 1\n 1 1 1 -10.0\n\
+END period\nBEGIN period 2\n OPEN/CLOSE w2.bin (BINARY)\nEND period\n";
+    let p = parse("gwf-wel", text, Path::new(".")).unwrap();
+    assert!(p.active_rows("stress_period_data", 1).is_some());
+    assert_eq!(p.active_rows("stress_period_data", 2), None);
+    assert_eq!(p.active_rows("stress_period_data", 3), None);
+    assert!(p.external_in(2).is_some());
+}
