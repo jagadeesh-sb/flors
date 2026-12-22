@@ -6,6 +6,15 @@ from . import _flors
 from ._grids import Grid
 
 
+def _poly_vertices(grid):
+    """Per-cell world corners. FloPy keeps them as lists, but converts each cell to an array
+    when it has to move or rotate the grid, so the type follows that."""
+    xv, yv = grid._g.xyvertices()
+    if grid._has_ref:
+        return [np.array(v) for v in xv], [np.array(v) for v in yv]
+    return xv, yv
+
+
 def _vertex_xy(vertices):
     """[[number, x, y], ...] rows to (x, y) pairs in vertex-number order."""
     rows = sorted((int(v[0]), float(v[1]), float(v[2])) for v in vertices)
@@ -109,7 +118,7 @@ class VertexGrid(Grid):
         return tuple(np.array(v) for v in self._g.xycellcenters())
 
     def _vertices(self):
-        return self._g.xyvertices()
+        return _poly_vertices(self)
 
     def get_cell_vertices(self, cellid=None, node=None):
         """World corners of one cell2d entry (or of the cell holding ``node``)."""
@@ -271,7 +280,7 @@ class UnstructuredGrid(Grid):
         return tuple(np.array(v) for v in self._g.xycellcenters())
 
     def _vertices(self):
-        return self._g.xyvertices()
+        return _poly_vertices(self)
 
     def get_layer_node_range(self, layer):
         """First node and one past the last node of a layer."""

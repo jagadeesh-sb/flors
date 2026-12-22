@@ -18,7 +18,14 @@ class Grid:
         self._top = np.asarray(top, dtype=float)
         self._botm = np.asarray(botm, dtype=float)
         self._idomain = None if idomain is None else np.asarray(idomain)
-        self._xoff, self._yoff, self._angrot = float(xoff), float(yoff), float(angrot)
+        # Kept as given (FloPy hands numpy scalars from a grid file back unchanged).
+        self._xoff = 0.0 if xoff is None else xoff
+        self._yoff = 0.0 if yoff is None else yoff
+        self._angrot = 0.0 if angrot is None else angrot
+
+    @property
+    def _has_ref(self):
+        return self._xoff != 0.0 or self._yoff != 0.0 or self._angrot != 0.0
 
     @property
     def xoffset(self):
@@ -64,11 +71,11 @@ class Grid:
         scalar = np.isscalar(x)
         xs, ys = np.atleast_1d(x).astype(float), np.atleast_1d(y).astype(float)
         cx, cy = _flors.georef_coords(
-            self._xoff, self._yoff, self._angrot, xs.tolist(), ys.tolist(), inverse
+            self._xoff, self._yoff, self._angrot, xs.ravel().tolist(), ys.ravel().tolist(), inverse
         )
         if scalar:
-            return cx[0], cy[0]
-        return np.array(cx), np.array(cy)
+            return np.float64(cx[0]), np.float64(cy[0])
+        return np.array(cx).reshape(xs.shape), np.array(cy).reshape(ys.shape)
 
     def get_coords(self, x, y):
         """Model coordinates to world coordinates."""
@@ -107,7 +114,7 @@ class Grid:
     @property
     def extent(self):
         """(xmin, xmax, ymin, ymax) of the world corners."""
-        return tuple(self._g.extent())
+        return tuple(np.float64(v) for v in self._g.extent())
 
     @property
     def area(self):
@@ -128,8 +135,8 @@ class Grid:
             self._intersect_one(float(a), float(b), c, local, forgive)
             for a, b, c in zip(xs, ys, zs)
         ]
-        cols = [np.array([_as_float(h) for h in c], dtype=float) for c in zip(*hits)]
         if isinstance(hits[0], tuple):
+            cols = [np.array([_as_float(h) for h in c], dtype=float) for c in zip(*hits)]
             ok = np.all([~np.isnan(c) for c in cols])
             return tuple(c.astype(int) if ok else c for c in cols)
         col = np.array([_as_float(h) for h in hits], dtype=float)
