@@ -13,13 +13,19 @@ from ._package import MFPackage
 _DIMS = ("nlay", "nrow", "ncol", "ncpl", "nodes", "nja", "nvert")
 
 
-def _find(packages, name):
-    """FloPy's lookup: package type, then package name, then file name."""
+def _find(packages, name, type_only=False):
+    """FloPy's lookup: package name, package type, file name, then the first package whose
+    name starts with ``name`` (so ``rch`` finds ``rcha_0``); only the type if ``type_only``."""
     n = name.lower()
-    for attr in ("package_type", "package_name", "filename"):
+    attrs = ("package_type",) if type_only else ("package_name", "package_type", "filename")
+    for attr in attrs:
         hits = [p for p in packages if getattr(p, attr).lower() == n]
         if hits:
             return hits[0] if len(hits) == 1 else hits
+    if not type_only:
+        for p in packages:
+            if p.package_name.lower().startswith(n):
+                return p
     return None
 
 
@@ -56,10 +62,11 @@ class MFModel:
         return [p.package_name for p in self.packagelist]
 
     def get_package(self, name=None, type_only=False):
-        """A package by type, name or file name; a list when several share the type."""
+        """A package by name, type, file name or name prefix; a list when several share
+        the type."""
         if name is None:
             return self.packagelist
-        return _find(self.packagelist, name)
+        return _find(self.packagelist, name, type_only)
 
     def __getattr__(self, name):
         if name.startswith("_") or "packagelist" not in self.__dict__:
@@ -191,6 +198,10 @@ class MFSimulation:
         """Read ``mfsim.nam`` in ``sim_ws`` and every file it names."""
         if load_only is not None:
             raise NotImplementedError("load_only is not built yet; flors loads every package")
+        nam = Path(sim_ws) / "mfsim.nam"
+        if not nam.is_file():
+            # A missing file is FileNotFoundError, not the ValueError a bad file gives.
+            raise FileNotFoundError(f"no simulation name file at {nam}")
         self = cls.__new__(cls)
         self.name = sim_name
         self.exe_name = exe_name
@@ -229,10 +240,10 @@ class MFSimulation:
         return None
 
     def get_package(self, package_name=None, type_only=False):
-        """A simulation-level package (tdis, a solution, an exchange) by type or name."""
+        """A simulation-level package (tdis, a solution, an exchange) by name or type."""
         if package_name is None:
             return self._packages
-        return _find(self._packages, package_name)
+        return _find(self._packages, package_name, type_only)
 
     def __getattr__(self, name):
         if name.startswith("_") or "_packages" not in self.__dict__:

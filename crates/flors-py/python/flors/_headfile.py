@@ -25,6 +25,20 @@ class MissingTextError(ValueError, EOFError):
     EOFError there, so this is an EOFError too and FloPy's handlers still catch it."""
 
 
+class NotAHeadFileError(ValueError, EOFError):
+    """The file holds no head records. FloPy reads such a file to its end and raises
+    EOFError (ValueError when it cannot tell the precision), so this is both."""
+
+
+def record_index(idx, n):
+    """A record number as FloPy takes it, through numpy: a negative one counts from the
+    end, and one out of range raises numpy's IndexError."""
+    i = int(idx)
+    if not -n <= i < n:
+        raise IndexError(f"index {i} is out of bounds for axis 0 with size {n}")
+    return i + n if i < 0 else i
+
+
 def check_precision(precision):
     """MODFLOW 6 writes only double precision, so that is all flors reads."""
     if precision not in ("auto", "double"):
@@ -43,7 +57,10 @@ class HeadFile:
         self.text = text.encode()
         self.precision = "double"
         self.verbose = verbose
-        self._f = _flors.HeadFile(str(filename))
+        try:
+            self._f = _flors.HeadFile(str(filename))
+        except ValueError as e:
+            raise NotAHeadFileError(f"{filename} is not a head file: {e}") from e
         if not any(text.upper() in r[4] for r in self._f.headers()):
             raise MissingTextError(f"no record with text {text!r} in {filename}")
         self._recordarray = None
@@ -63,6 +80,11 @@ class HeadFile:
 
     def __len__(self):
         return len(self._f)
+
+    def get_nrecords(self):
+        """Number of records, as FloPy's deprecated ``get_nrecords``."""
+        warnings.warn("get_nrecords is deprecated; use len(obj) instead.", DeprecationWarning)
+        return len(self)
 
     def __enter__(self):
         return self
@@ -94,7 +116,7 @@ class HeadFile:
         elif totim is not None:
             data = self._f.data_totim(float(totim))
         elif idx is not None:
-            data = self._f.data_idx(int(idx))
+            data = self._f.data_idx(record_index(idx, len(self)))
         else:
             data = self._f.data_last()
         return data if mflay is None else data[mflay, :, :]
@@ -115,6 +137,12 @@ class HeadFile:
                 raise ValueError(
                     f"DIS structured grid requires 3-tuple (layer, row, col), got: {c}"
                 )
+            # FloPy checks the range in Python; a negative index must not reach Rust.
+            for what, v, n in zip(
+                ("Layer", "Row", "Column"), c, (self.nlay, self.nrow, self.ncol)
+            ):
+                if not 0 <= v < n:
+                    raise ValueError(f"{what} index {v} out of range [0, {n})")
         return self._f.ts([tuple(int(v) for v in c) for c in cells])
 
 

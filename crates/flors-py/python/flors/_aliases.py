@@ -27,11 +27,20 @@ _LAYOUT = {
     },
     "utils.gridintersect": {"GridIntersect": GridIntersect},
     "utils.observationfile": {"CsvFile": CsvFile, "Mf6Obs": Mf6Obs},
+    "utils.binaryfile": {
+        "CellBudgetFile": CellBudgetFile,
+        "HeadFile": HeadFile,
+        "UcnFile": UcnFile,
+    },
+    "utils.mflistfile": {"Mf6ListBudget": Mf6ListBudget},
     "discretization": {
         "StructuredGrid": StructuredGrid,
         "UnstructuredGrid": UnstructuredGrid,
         "VertexGrid": VertexGrid,
     },
+    "discretization.structuredgrid": {"StructuredGrid": StructuredGrid},
+    "discretization.vertexgrid": {"VertexGrid": VertexGrid},
+    "discretization.unstructuredgrid": {"UnstructuredGrid": UnstructuredGrid},
 }
 
 

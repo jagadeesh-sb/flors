@@ -5,7 +5,7 @@ import warnings
 import numpy as np
 
 from . import _flors
-from ._headfile import check_precision
+from ._headfile import check_precision, record_index
 
 HEADER_DTYPE = np.dtype(
     [
@@ -95,6 +95,11 @@ class CellBudgetFile:
     def __len__(self):
         return len(self._f)
 
+    def get_nrecords(self):
+        """Number of records, as FloPy's deprecated ``get_nrecords``."""
+        warnings.warn("get_nrecords is deprecated; use len(obj) instead.", DeprecationWarning)
+        return len(self)
+
     def __enter__(self):
         return self
 
@@ -161,10 +166,11 @@ class CellBudgetFile:
             )
         if variable != "q" and not full3D:
             raise ValueError("'variable' is only used when full3D=True.")
+        n = len(self)
         if idx is None or np.isscalar(idx):
-            picked = self._f.indices(idx=None if idx is None else int(idx), **filters)
+            picked = self._f.indices(idx=None if idx is None else record_index(idx, n), **filters)
         else:
-            wanted = {int(i) for i in np.atleast_1d(idx)}
+            wanted = {record_index(i, n) for i in np.atleast_1d(idx)}
             if any(v is not None for v in filters.values()):
                 picked = [i for i in self._f.indices(**filters) if i in wanted]
             else:
@@ -174,7 +180,7 @@ class CellBudgetFile:
     def get_record(self, idx, full3D=False, variable="q"):
         """Record ``idx``: an (nlay, nrow, ncol) array, a record array of list entries, or
         with ``full3D`` a masked array over the grid."""
-        idx = int(np.atleast_1d(idx)[0])
+        idx = record_index(np.atleast_1d(idx)[0], len(self))
         rec = self._f.record(idx)
         if isinstance(rec, np.ndarray):
             return rec

@@ -50,16 +50,18 @@ cells = gi.intersect(line).cellids              cells = gi.intersect(line).celli
 ```
 
 The right-hand column is the left-hand column with one line changed. `flors.mf6`,
-`flors.mf6.utils`, `flors.utils`, `flors.utils.gridintersect`,
-`flors.utils.observationfile` and `flors.discretization` hold the same names as their
-FloPy modules, for the parts listed below.
+`flors.mf6.utils`, `flors.utils`, `flors.utils.binaryfile`, `flors.utils.mflistfile`,
+`flors.utils.gridintersect`, `flors.utils.observationfile`, `flors.discretization` and
+its `structuredgrid`, `vertexgrid` and `unstructuredgrid` modules hold the same names as
+their FloPy modules, for the parts listed below.
 
 ## What is wrapped
 
 - Output readers: `HeadFile`, `UcnFile`, `CellBudgetFile`, `MfGrdFile`, `Mf6ListBudget`,
   `Mf6Obs` and `CsvFile`, with `get_data`, `get_alldata`, `get_times`, `get_kstpkper`,
   `get_ts`, `get_record`, `get_indices`, `get_unique_record_names`,
-  `get_unique_package_names`, `recordarray`, `list_records` and the list-budget methods.
+  `get_unique_package_names`, `recordarray`, `list_records`, `get_nrecords` and the
+  list-budget methods.
 - Grids: `StructuredGrid`, `VertexGrid` and `UnstructuredGrid` with cell centres,
   vertices, elevations, thickness, area, extent, coordinates, `intersect` (with z for
   structured and vertex grids), `get_lrc`, `get_node` and `get_cell_vertices`.
@@ -115,7 +117,16 @@ step 6 (this Python package); items marked "out of scope" stay in FloPy for now,
 - List data differences: entries that name a time series stay numbers when they are
   numbers (FloPy turns the whole column into strings), a missing boundname is None (FloPy
   gives NaN), and keywords in records keep the file's case (FloPy lowers them).
+- Record shapes FloPy gives that flors does not give yet: OBS `continuous` as a dict keyed
+  by output file (flors gives one record array), NPF `cvoptions` as a list, the `_label`
+  columns of print-format records such as `headprintrecord`, and float columns with NaN
+  for the ragged SFR `connectiondata` ids (flors gives whole numbers and None).
+- Array values without their FACTOR: flors applies FACTOR as it reads a file, so
+  `get_data(apply_mult=False)` gives the same values as `.array` (FloPy gives the stored
+  values), and `set_data(..., multiplier=m)` writes the values times `m` with no FACTOR.
 - `CellBudgetFile(modelgrid=...)` and IMETH 6 time series of anything but `q`.
+- `headers` and `get_position` on `HeadFile` and `CellBudgetFile` (flors keeps no byte
+  positions of records), and the `flopy.utils.postprocessing` module.
 - `Mf6ListBudget.get_dataframes`, `get_model_runtime`, `get_reduced_pumping`, and time
   units other than days.
 - Single precision files (MODFLOW 6 writes double precision only).

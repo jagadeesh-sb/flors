@@ -49,6 +49,10 @@ class VertexGrid(Grid):
         self._vertex_rows = [list(v) for v in vertices]
         self._cell2d = [list(c) for c in cell2d]
         n = len(self._cell2d)
+        # A mesh built only for intersection has no elevations; flat zeros stand in, as
+        # StructuredGrid already does.
+        top = np.zeros(n) if top is None else top
+        botm = np.zeros((nlay or 1, n)) if botm is None else botm
         botm = np.reshape(botm, (-1, n))
         super().__init__(np.ravel(top), botm, idomain, xoff, yoff, angrot)
         rows = [(float(c[1]), float(c[2]), [int(v) for v in c[4 : 4 + int(c[3])]]) for c in cell2d]
@@ -177,6 +181,9 @@ class UnstructuredGrid(Grid):
             iverts = [list(c)[4 : 4 + int(c[3])] for c in cell2d]
             xcenters = [c[1] for c in cell2d]
             ycenters = [c[2] for c in cell2d]
+        nodes = len(iverts) if ncpl is None else int(np.sum(ncpl))
+        top = np.zeros(nodes) if top is None else top
+        botm = np.zeros(nodes) if botm is None else botm
         super().__init__(np.ravel(top), np.ravel(botm), idomain, xoff, yoff, angrot)
         self._vertex_rows = [list(v) for v in vertices]
         self._iverts = [[int(v) for v in iv if v is not None] for iv in iverts]

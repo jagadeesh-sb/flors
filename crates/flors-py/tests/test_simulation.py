@@ -135,3 +135,8 @@ def test_bad_value_is_refused(runs):
         sim.get_model().npf.not_a_variable  # noqa: B018
     with pytest.raises(ValueError):
         sim.get_model().dis.nlay.set_data("three")
+
+
+def test_missing_simulation_folder_raises_file_not_found(scratch):
+    with pytest.raises(FileNotFoundError):
+        flors.MFSimulation.load(sim_ws=scratch / "nope")
