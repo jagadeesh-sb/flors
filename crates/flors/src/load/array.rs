@@ -1,5 +1,9 @@
 //! Read grid arrays: the name line, then one control record (CONSTANT, INTERNAL or OPEN/CLOSE)
 //! per array or per layer, by the rules of MODFLOW 6's `ArrayReaders.f90`.
+//!
+//! INTERNAL data are kept with FACTOR applied, as MODFLOW 6 sees them, and are written back
+//! with FACTOR 1; their IPRN is dropped, since it changes only the listing file. OPEN/CLOSE
+//! arrays keep FACTOR, IPRN and (BINARY) and their file.
 use super::lex::{lines as text_lines, Line, Word};
 use super::typing::{parse_f64, parse_i64};
 use super::Ctx;
