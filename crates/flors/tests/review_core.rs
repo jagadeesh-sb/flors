@@ -192,3 +192,23 @@ fn set_and_set_in_check_whether_the_block_is_indexed() {
     assert!(d.set_in(3, "nlay", 2i64).is_err());
     assert!(!d.render().contains("BEGIN dimensions  3"));
 }
+
+#[test]
+fn non_finite_numbers_are_refused() {
+    // The loader reads no `NaN` or `inf`, so a package holding one would not load back.
+    let text = "BEGIN griddata\n k\n  INTERNAL FACTOR 1.0\n  1.0 NaN inf\nEND griddata\n";
+    assert!(parse("gwf-npf", text, Path::new(".")).is_err());
+    let mut p = Package::new("gwf-npf", "m.npf").unwrap();
+    assert!(p.set("k", Array::Values(vec![1.0, f64::NAN])).is_err());
+    assert!(p.set("k", Array::Values(vec![1.0, f64::INFINITY])).is_err());
+    assert!(p.set("k", Array::Const(f64::NAN)).is_err());
+    assert!(p.set("k", Array::Values(vec![1.0, 2.0])).is_ok());
+    let mut ims = Package::new("sln-ims", "m.ims").unwrap();
+    assert!(ims.set("outer_dvclose", f64::NAN).is_err());
+    let mut w = Package::new("gwf-wel", "m.wel").unwrap();
+    let rows = Value::Rows(vec![vec![
+        Tok::Cell(vec![0, 0, 0]),
+        Tok::Num(f64::INFINITY),
+    ]]);
+    assert!(w.set_in(1, "stress_period_data", rows).is_err());
+}

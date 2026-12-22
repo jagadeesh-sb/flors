@@ -85,6 +85,31 @@ fn whole(a: &Array) -> bool {
     }
 }
 
+/// False when a number in `val` is NaN or infinite: the writer would put `NaN` or `inf` in
+/// the file, which the loader does not read back.
+fn finite(val: &Value) -> bool {
+    fn arr(a: &Array) -> bool {
+        match a {
+            Array::Const(x) => x.is_finite(),
+            Array::Values(vs) => vs.iter().all(|x| x.is_finite()),
+            Array::Layered(ls) => ls.iter().all(arr),
+            Array::External(e) => arr(&e.data),
+            Array::ConstInt(_) | Array::Ints(_) => true,
+        }
+    }
+    let toks = |ts: &[Tok]| {
+        ts.iter()
+            .all(|t| !matches!(t, Tok::Num(x) if !x.is_finite()))
+    };
+    match val {
+        Value::Num(x) => x.is_finite(),
+        Value::Array(a) => arr(a),
+        Value::Record(ts) => toks(ts),
+        Value::Rows(rs) => rs.iter().all(|r| toks(r)),
+        Value::Flag(_) | Value::Int(_) | Value::Str(_) => true,
+    }
+}
+
 fn fits(v: &VarSpec, val: &Value) -> bool {
     match (v.kind.as_str(), val) {
         ("integer", Value::Array(a)) => v.is_array() && whole(a),
@@ -141,6 +166,13 @@ impl Package {
                 component,
                 name: name.into(),
                 kind: v.kind.clone(),
+            });
+        }
+        if !finite(val) {
+            return Err(Error::WrongKind {
+                component,
+                name: name.into(),
+                kind: format!("{} that must be finite", v.kind),
             });
         }
         Ok(v)
