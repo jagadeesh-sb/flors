@@ -1,0 +1,128 @@
+# flors for Python
+
+A Python package with FloPy's names on top of flors, the Rust rewrite of FloPy for
+MODFLOW 6. Reading output, building grids, intersecting shapes, and loading, editing,
+writing and running a simulation keep FloPy 3.12.0's class names, arguments, array shapes
+and dtypes, so a MODFLOW 6 script can switch by changing its import.
+
+The native part (`flors._flors`, built with PyO3 and the `numpy` crate) only moves data
+between flors and numpy. The FloPy-shaped behaviour lives in the pure-Python package
+`python/flors`.
+
+## Install
+
+You need Rust (stable), Python with numpy, and maturin. Python 3.12 is the only version
+tested; `pyproject.toml` allows 3.9 or newer.
+
+```bash
+python -m pip install --user maturin
+cd crates/flors-py
+python -m maturin build --release
+python -m pip install --user --force-reinstall ../../target/wheels/flors-0.1.0-cp312-cp312-win_amd64.whl
+```
+
+The wheel name follows your Python version and platform. Only a CPython 3.12 wheel for
+Windows x64 has been built and tested so far. shapely is optional: with it, point and line
+intersections carry shapely geometries in `ixshapes`.
+
+## FloPy and flors side by side
+
+```python
+# FloPy                                         # flors
+import flopy                                    import flors as flopy
+
+sim = flopy.mf6.MFSimulation.load(              sim = flopy.mf6.MFSimulation.load(
+    sim_ws="model", exe_name="mf6")                 sim_ws="model", exe_name="mf6")
+gwf = sim.get_model()                           gwf = sim.get_model()
+k = gwf.npf.k.array                             k = gwf.npf.k.array
+gwf.npf.k.set_data(k * 2.0)                     gwf.npf.k.set_data(k * 2.0)
+sim.set_sim_path("model_k2")                    sim.set_sim_path("model_k2")
+sim.write_simulation()                          sim.write_simulation()
+ok, _ = sim.run_simulation()                    ok, _ = sim.run_simulation()
+
+hds = flopy.utils.HeadFile("model_k2/m.hds")    hds = flopy.utils.HeadFile("model_k2/m.hds")
+h = hds.get_data(totim=hds.get_times()[-1])     h = hds.get_data(totim=hds.get_times()[-1])
+cbc = flopy.utils.CellBudgetFile("m.cbc")       cbc = flopy.utils.CellBudgetFile("m.cbc")
+fjf = cbc.get_data(text="FLOW-JA-FACE")         fjf = cbc.get_data(text="FLOW-JA-FACE")
+grid = gwf.modelgrid                            grid = gwf.modelgrid
+gi = flopy.utils.GridIntersect(grid)            gi = flopy.utils.GridIntersect(grid)
+cells = gi.intersect(line).cellids              cells = gi.intersect(line).cellids
+```
+
+The right-hand column is the left-hand column with one line changed. `flors.mf6`,
+`flors.mf6.utils`, `flors.utils`, `flors.utils.gridintersect`,
+`flors.utils.observationfile` and `flors.discretization` hold the same names as their
+FloPy modules, for the parts listed below.
+
+## What is wrapped
+
+- Output readers: `HeadFile`, `UcnFile`, `CellBudgetFile`, `MfGrdFile`, `Mf6ListBudget`,
+  `Mf6Obs` and `CsvFile`, with `get_data`, `get_alldata`, `get_times`, `get_kstpkper`,
+  `get_ts`, `get_record`, `get_indices`, `get_unique_record_names`,
+  `get_unique_package_names`, `recordarray`, `list_records` and the list-budget methods.
+- Grids: `StructuredGrid`, `VertexGrid` and `UnstructuredGrid` with cell centres,
+  vertices, elevations, thickness, area, extent, coordinates, `intersect` (with z for
+  structured and vertex grids), `get_lrc`, `get_node` and `get_cell_vertices`.
+- `GridIntersect` (shapely method, world coordinates): points, lines and polygons,
+  `min_area_fraction`, and `points_to_cellids`.
+- `MFSimulation.load`, `get_model`, `get_package`, `model_names`, `set_sim_path`,
+  `write_simulation`, `run_simulation`; `MFModel` packages by type, name or file name, and
+  `modelgrid`; every package variable as a data object with `.array`, `get_data`,
+  `set_data` and `has_data`.
+
+## Tests
+
+```bash
+set FLORS_MF6=D:\path\to\mf6.exe
+python -m pytest crates/flors-py/tests
+```
+
+The suite runs five official examples (ex-gwf-advtidal for DIS, ex-gwf-u1disv for DISV,
+ex-gwf-rad-disu for DISU, ex-gwt-mt3dms-p01a for GWT, ex-gwe-danckwerts for GWE), reads
+their output with FloPy 3.12.0 and with flors, and requires equal values, shapes and dtypes.
+Values stored in files compare exactly. GridIntersect lengths and areas are computed
+geometry and compare to a relative 1e-11. Each test file also plants a fault and requires
+the comparison to catch it. `FLORS_EXAMPLES` points at another examples folder.
+
+## Speed
+
+`python bench_import.py` times a fresh-process import and 100 reads of one head file
+(open, then `get_alldata`), and writes `results/python_times.json`. The run kept in that
+file, on a Windows 11 machine shared with other MODFLOW jobs at the time:
+
+| What | flors | FloPy 3.12.0 |
+| --- | --- | --- |
+| Import in a fresh process, median of 15 (numpy alone: 2.28 s) | 2.33 s | 21.42 s |
+| 100 reads of `ex-gwf-advtidal.hds` (1.36 MB, 1083 records), median of 5 | 0.90 s | 19.25 s |
+
+The machine was busy, so the times are long and noisy (FloPy's import ranged from
+17.1 s to 22.6 s). An earlier run under lighter load gave 1.82 s against 3.58 s for the
+import and 0.91 s against 11.62 s for the reads. Most of flors' import time is numpy's.
+
+## Not wrapped yet
+
+Each item is not built yet. Unless marked otherwise, it belongs to a later pass of STATUS
+step 6 (this Python package); items marked "out of scope" stay in FloPy for now, as
+`pm/parity.md` records.
+
+- Building a simulation from nothing in Python: `MFSimulation()` raises
+  NotImplementedError. Load an existing simulation instead.
+- `load_only`, `run_simulation(report=True)` and parallel runs (`processors`) raise
+  NotImplementedError.
+- Child packages named with FILEIN (time series, observations of a package, TAS): flors
+  reads and writes them with their parent, but they are not separate package objects,
+  while FloPy lists them in `packagelist`.
+- List data differences: entries that name a time series stay numbers when they are
+  numbers (FloPy turns the whole column into strings), a missing boundname is None (FloPy
+  gives NaN), and keywords in records keep the file's case (FloPy lowers them).
+- `CellBudgetFile(modelgrid=...)` and IMETH 6 time series of anything but `q`.
+- `Mf6ListBudget.get_dataframes`, `get_model_runtime`, `get_reduced_pumping`, and time
+  units other than days.
+- Single precision files (MODFLOW 6 writes double precision only).
+- GridIntersect: GeoDataFrame results, `contains_centroid`, `handle_z`, `local=True`, and
+  polygon pieces in `ixshapes` (the areas are there; the pieces are None).
+- `VertexGrid` built from `cell1d`.
+- The `output` accessor on models, ZoneBudget, MODPATH, Gridgen and Triangle wrappers.
+- Out of scope: plotting (`PlotMapView`, `PlotCrossSection`), export (NetCDF,
+  shapefiles, VTK), CRS handling and rasters.
+- MODFLOW 2005 and other pre-MODFLOW 6 models.
