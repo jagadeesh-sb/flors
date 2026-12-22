@@ -1,5 +1,6 @@
 """flors.GridIntersect against flopy.utils.GridIntersect for points, lines and polygons."""
 
+import flopy
 import flors
 import numpy as np
 import pytest
@@ -112,3 +113,25 @@ def test_planted_shifted_line_is_caught(runs):
             GridIntersect(b).intersect(line, geo_dataframe=False),
             "line",
         )
+
+
+# Two unit squares side by side: a mesh with no elevations, as scripts build for intersection.
+VERTS = [[0, 0.0, 0.0], [1, 1.0, 0.0], [2, 2.0, 0.0], [3, 0.0, 1.0], [4, 1.0, 1.0], [5, 2.0, 1.0]]
+CELL2D = [[0, 0.5, 0.5, 4, 0, 1, 4, 3], [1, 1.5, 0.5, 4, 1, 2, 5, 4]]
+
+
+@pytest.mark.parametrize("kw", [{}, {"top": np.ones(2)}], ids=["bare", "top-only"])
+def test_flat_meshes_intersect_without_elevations(kw):
+    line = shapely.LineString([(0.05, 0.5), (1.95, 0.5)])
+    out = []
+    for lib in (flors, flopy):
+        vertex = lib.discretization.VertexGrid(VERTS, CELL2D, ncpl=2, nlay=1, **kw)
+        iverts = [c[4:] for c in CELL2D]
+        unstructured = lib.discretization.UnstructuredGrid(
+            VERTS, iverts, [0.5, 1.5], [0.5, 0.5], ncpl=[2], **kw
+        )
+        for g in (vertex, unstructured):
+            r = lib.utils.GridIntersect(g).intersect(line)
+            out.append((list(r.cellids), np.round(r.lengths, 12).tolist(), g.nlay, g.nnodes))
+    assert out[:2] == out[2:]
+    assert out[0][:2] == ([0, 1], [0.95, 0.95])
