@@ -72,7 +72,11 @@ impl Package {
         }
         for (bname, _) in &self.spec.blocks {
             let mut inst: Vec<&BlockData> = blocks.iter().filter(|b| &b.name == bname).collect();
-            inst.sort_by_key(|b| b.index());
+            // Only numbered blocks are put in order; TAS times and OBS files keep file order,
+            // since a time such as `5` would otherwise sort apart from `0.0` and `10.0`.
+            if self.spec.is_numbered(bname) {
+                inst.sort_by_key(|b| b.index());
+            }
             // Options blocks are written even when empty, as MODFLOW expects them first.
             if inst.is_empty() && bname == "options" {
                 out.push_str("\nBEGIN options\nEND options\n");

@@ -146,3 +146,13 @@ fn real_values_are_refused_for_integer_arrays() {
         "whole numbers fit reals"
     );
 }
+
+#[test]
+fn time_array_series_keeps_its_time_order() {
+    let text = "BEGIN attributes\n NAME s\n METHOD linear\nEND attributes\n\
+BEGIN time 0.0\n CONSTANT 1.0\nEND time\nBEGIN time 5\n CONSTANT 2.0\nEND time\n\
+BEGIN time 10.0\n CONSTANT 3.0\nEND time\n";
+    let out = parse("utl-tas", text, Path::new(".")).unwrap().render();
+    let at = |t: &str| out.find(&format!("BEGIN time  {t}\n")).unwrap();
+    assert!(at("0.0") < at("5") && at("5") < at("10.0"), "{out}");
+}
