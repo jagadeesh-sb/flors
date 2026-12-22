@@ -1,0 +1,15 @@
+# Copy of the official example's output control with BUDGETCSV added so the
+# budget CSV reader has a fixture.
+BEGIN options
+  BUDGET  FILEOUT  ex-gwf-rad-disu.cbc
+  BUDGETCSV  FILEOUT  ex-gwf-rad-disu.bud.csv
+  HEAD  FILEOUT  ex-gwf-rad-disu.hds
+  HEAD  PRINT_FORMAT  COLUMNS  22  WIDTH  15  DIGITS  6  GENERAL
+END options
+
+BEGIN period  1
+  SAVE  HEAD  ALL
+  SAVE  BUDGET  ALL
+  PRINT  HEAD  ALL
+  PRINT  BUDGET  ALL
+END period  1
