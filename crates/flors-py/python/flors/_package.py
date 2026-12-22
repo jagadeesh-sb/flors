@@ -191,7 +191,13 @@ class MFData:
         kper = None if key is None else int(key) + 1
         if self._is_array:
             shape = self._shape_of()
-            values = np.broadcast_to(np.asarray(data, dtype=float), shape or np.shape(data))
+            values = np.asarray(data, dtype=float)
+            layered = "nlay" in self._shape or "nodes" in self._shape
+            if layered and shape and len(shape) > 1 and values.shape == shape[:1]:
+                # FloPy reads a list of nlay values as one constant per layer, even when
+                # ncol equals nlay and plain broadcasting would fill columns instead.
+                values = values.reshape(shape[:1] + (1,) * (len(shape) - 1))
+            values = np.broadcast_to(values, shape or values.shape)
             if self.name in ONE_BASED:
                 values = values + 1
             ints = self._kind == "integer"

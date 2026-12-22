@@ -169,3 +169,15 @@ def test_hyphenated_names_take_underscores_and_set_their_period(scratch):
     path = _write(a, scratch, "ex-gwf-sfr-p01.sto")
     assert _section(path, "period 1") == [["transient"]]
     assert ["begin", "period"] not in [ln.split() for ln in path.read_text().lower().splitlines()]
+
+
+@pytest.mark.parametrize("package, name", [("npf", "k"), ("dis", "botm")])
+def test_one_value_per_layer_fills_each_layer(package, name):
+    """FloPy's layered form: a list of nlay values gives each layer its own constant."""
+    a, b = _pair("ex-gwf-twri01")
+    values = [-1.0, -2.0, -3.0, -4.0, -5.0]
+    got, want = (getattr(s.get_model().get_package(package), name) for s in (a, b))
+    got.set_data(values)
+    want.set_data(values)
+    assert got.array.shape == (5, 15, 15)
+    assert np.array_equal(got.array, want.array)
