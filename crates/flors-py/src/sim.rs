@@ -9,7 +9,7 @@ use pyo3::prelude::*;
 use std::path::PathBuf;
 
 /// What the Python side needs to know about one variable of a package.
-type VarInfo = (String, String, String, bool, Vec<String>);
+type VarInfo = (String, String, String, bool, Vec<(String, String)>);
 
 /// A MODFLOW 6 simulation held in memory.
 #[pyclass(module = "flors._flors")]
@@ -132,19 +132,24 @@ impl Simulation {
             .collect())
     }
 
-    /// Settable variables of a package: (name, kind, shape, block, is_array, members).
+    /// Settable variables of a package: (name, (kind, shape, block, is_array, members)),
+    /// each member as (name, shape) so repeated members such as PXDP can be counted.
     #[pyo3(signature = (owner, i))]
     fn variables(&self, owner: Option<&str>, i: usize) -> PyResult<Vec<(String, VarInfo)>> {
         let spec = self.pkg(owner, i)?.spec;
         let vars = spec.blocks.iter().flat_map(|(_, v)| v);
         let settable = vars.filter(|v| !v.in_record && !v.block_variable && !v.removed);
         let info = |v: &flors::dfn::VarSpec| {
+            let member = |m: &String| {
+                let shape = spec.member(&v.block, m).map(|s| s.shape.clone());
+                (m.clone(), shape.unwrap_or_default())
+            };
             let i = (
                 v.kind.clone(),
                 v.shape.clone(),
                 v.block.clone(),
                 v.is_array(),
-                v.members.clone(),
+                v.members.iter().map(member).collect(),
             );
             (v.name.clone(), i)
         };

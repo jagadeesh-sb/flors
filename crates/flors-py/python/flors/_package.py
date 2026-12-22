@@ -59,6 +59,8 @@ class MFData:
             return None
         if self._is_array:
             out = raw.astype(int) if self._kind == "integer" else raw
+            if self.name in ONE_BASED:
+                out = out - 1
             return out.reshape(shape) if shape and out.size == np.prod(shape) else out
         if isinstance(raw, list):
             return self._records(raw)
@@ -66,16 +68,29 @@ class MFData:
             return self._records([raw])
         return raw
 
+    def _repeat(self, shape):
+        """How often a member such as PXDP, shaped ``(nseg-1)``, repeats; None if once."""
+        s = shape.strip("()").replace(" ", "")
+        if not s.endswith("-1"):
+            return None
+        n = self._p._native("get", s[:-2], None, 0)
+        return None if n is None else int(n) - 1
+
     def _names(self, width):
-        """(field names, member each field belongs to). A last member that repeats, such as
-        the vertex list of cell2d, gets one numbered field per entry, as in FloPy."""
-        names = []
-        for m in self._members:
+        """(field names, member each field belongs to), named as FloPy names them: PXDP
+        repeated NSEG-1 times gives pxdp1, pxdp2, ...; a last member that repeats, such as
+        the vertex list of cell2d, gives icvert_0, icvert_1, ... up to the widest row."""
+        names, bases = [], []
+        for m, shape in self._members:
             if m == "aux":
-                names += list(self._p._aux_names())
-            else:
-                names.append(m)
-        bases = list(names)
+                aux = list(self._p._aux_names())
+                names += aux
+                bases += aux
+                continue
+            count = self._repeat(shape)
+            new = [m] if count is None else [f"{m}{k + 1}" for k in range(count)]
+            names += new
+            bases += [m] * len(new)
         if names and len(names) < width:
             last = names.pop()
             extra = width - len(names)
@@ -85,6 +100,10 @@ class MFData:
 
     def _records(self, rows):
         width = max(len(r) for r in rows) if rows else 0
+        has_names = any(m == "boundname" for m, _ in self._members)
+        if has_names and self._p._native("get", "boundnames", None, 0):
+            # FloPy keeps a boundname column whenever BOUNDNAMES is on, named or not.
+            width = max(width, len(self._names(0)[0]))
         names, bases = self._names(width)
         if len(names) < width:
             return rows
@@ -125,6 +144,8 @@ class MFData:
         if self._is_array:
             shape = self._shape_of()
             values = np.broadcast_to(np.asarray(data, dtype=float), shape or np.shape(data))
+            if self.name in ONE_BASED:
+                values = values + 1
             ints = self._kind == "integer"
             self._p._native("set_array", self.name, values.ravel().tolist(), ints, kper)
         elif self._kind in ("recarray", "record") or isinstance(data, (list, np.ndarray)):
@@ -185,7 +206,9 @@ class MFPackage:
         aux = self._native("get", "auxiliary", None, 0)
         if aux is None:
             return ()
-        return [a for a in (aux if isinstance(aux, tuple) else (aux,)) if a.lower() != "auxiliary"]
+        # FloPy names the columns in lower case whatever case the file uses.
+        names = aux if isinstance(aux, tuple) else (aux,)
+        return [a.lower() for a in names if a.lower() != "auxiliary"]
 
     def _model_shape(self, shape):
         return self._model._shape_for(shape)
