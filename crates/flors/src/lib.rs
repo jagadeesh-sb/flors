@@ -12,8 +12,8 @@ pub mod sim;
 pub mod value;
 
 pub use load::load_simulation;
-pub use output::HeadFile;
 pub use output::{read_heads, Record};
+pub use output::{CellBudgetFile, HeadFile, Selection};
 pub use package::{Error, Package};
 pub use sim::{Model, Simulation};
 pub use value::{Array, Tok, Value};
