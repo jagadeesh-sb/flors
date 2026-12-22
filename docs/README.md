@@ -7,6 +7,9 @@
 | [python.md](python.md) | Installing the Python package and FloPy and flors side by side |
 | [architecture.md](architecture.md) | How the code is divided, and how one definition file drives writing and loading |
 | [differences.md](differences.md) | Every deliberate difference from FloPy 3.12.0, and why |
+| [validation.md](validation.md) | How flors is checked against the original runs and FloPy, with the counts |
+| [performance.md](performance.md) | Timings against FloPy on the 113 examples and a calibration loop |
+| [flors-white-paper.pdf](flors-white-paper.pdf) | The white paper (10 pages), source in [white-paper](white-paper) |
 | [../bench/README.md](../bench/README.md) | The golden runs on the 113 official examples, and timings |
 | [../pm/parity.md](../pm/parity.md) | FloPy 3.12.0 feature by feature: built, tested, or not built yet |
 | [../pm/decisions](../pm/decisions) | Design decisions |

@@ -101,6 +101,10 @@ file, on a Windows 11 machine shared with other MODFLOW jobs at the time:
 The machine was busy, so the times are long and noisy (FloPy's import ranged from
 17.1 s to 22.6 s). Most of flors' import time is numpy's.
 
+These are from 22 December 2026 on a busy machine and are kept as a record. The timings
+on a quiet machine (23 December 2026: import median of 30, flors 0.209 s, FloPy 1.572 s,
+numpy alone 0.199 s) are in [docs/performance.md](../../docs/performance.md).
+
 ## Not wrapped yet
 
 Each item is not built yet. Unless marked otherwise, it belongs to a later pass of STATUS
