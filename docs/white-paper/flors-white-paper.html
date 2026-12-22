@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>flors: design, verification and performance</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="rule"></div>
+<div class="kicker">TECHNICAL WHITE PAPER &middot; VERSION 0.1.0</div>
+<h1>flors</h1>
+<p class="subtitle">MODFLOW 6 input and output in Rust, with a FloPy-like Python package: design, verification and performance</p>
+<div class="meta">
+<div>Sai Jagadeesh Gaddam (corresponding author, jagadeesh@smartbhujal.com) and Chitimireddy Sindhura</div>
+<div>Smart Bhujal (Piezoline Technologies Pvt. Ltd.), India</div>
+<div>December 2026</div>
+<div>Software licence: not chosen yet</div>
+<div>All measurements made on 22 and 23 December 2026 and reproducible from the repository</div>
+<div>&copy; 2026 Piezoline Technologies Private Limited. flors is not an official USGS product and is not part of FloPy or MODFLOW 6.</div>
+</div>
+<hr class="thin">
+
+<h3 class="abstract-title">Abstract</h3>
+<p>flors is a Rust library that builds, loads, writes and runs MODFLOW 6 simulations and reads their output files. A Python package on top of it keeps the class names, argument names, array shapes and dtypes of FloPy 3.12.0, so that a FloPy script, for the parts flors covers, switches by changing one import. Instead of one class per package, flors embeds the 130 definition files that ship with MODFLOW 6.8.2 and drives one generic package type from them, both for writing and for loading.</p>
+<p>We took all 113 official MODFLOW 6.8.2 examples (198 simulations) through flors and through FloPy and ran MODFLOW 6 on what each wrote. The output of the flors-written input equals the run of the untouched input in 685 of 685 files, bit for bit; the 3,531 output series flors reads equal the ones FloPy reads; and 17,107,776 input numbers come back exact, with none different. On one laptop, flors loads the examples 14.8 times as fast as FloPy, writes them 16.4 times as fast and reads their output 5.4 times as fast. MODFLOW 6 is the same program on both sides and takes the same time, so the whole cycle of load, write, run and read is 1.2 times faster. In a calibration loop of 50 runs, where the work around MODFLOW 6 is repeated on every run, the total falls from 11.89 s with FloPy to 7.04 s with flors from Python and 4.84 s from Rust.</p>
+
+<table>
+<tr><th>Key results</th><th class="num">FloPy 3.12.0</th><th class="num">flors</th></tr>
+<tr><td>Load the 113 examples</td><td class="num">142.3 s</td><td class="num">9.63 s</td></tr>
+<tr><td>Write them</td><td class="num">123.6 s</td><td class="num">7.53 s</td></tr>
+<tr><td>Read every output file (685 files)</td><td class="num">127.3 s</td><td class="num">23.52 s</td></tr>
+<tr><td>Calibration loop, 50 runs of one example</td><td class="num">11.89 s</td><td class="num">7.04 s (Python), 4.84 s (Rust)</td></tr>
+<tr><td>Examples whose output equals the original run, bit for bit</td><td class="num">113 of 113</td><td class="num">113 of 113</td></tr>
+<tr><td>Output series equal to FloPy's, bit for bit</td><td class="num">reference</td><td class="num">3,531 of 3,531</td></tr>
+</table>
+
+<h3>Contents</h3>
+<div class="toc">
+<div>1 Background</div><div>5 Performance</div>
+<div>2 Design</div><div>6 Limitations and what is not built yet</div>
+<div>3 Code structure</div><div>7 Availability</div>
+<div>4 Verification</div><div>References</div>
+</div>
+
+<h2 class="newpage">1 Background</h2>
+<p>MODFLOW 6 is the groundwater modelling program of the U.S. Geological Survey. A simulation holds one or more models, such as groundwater flow and groundwater transport, with their solutions and exchanges (Hughes et al., 2017; Langevin et al., 2017; Langevin et al., 2022). Its input is plain text: one file per package, divided into blocks of options, dimensions, arrays and stress-period lists. The input of every package is described in a definition (.dfn) file, and these files ship with each release.</p>
+<p>FloPy is an open-source Python package for building MODFLOW input, running the model and reading its output (Bakker et al., 2016; Hughes et al., 2024). Its MODFLOW 6 package classes are generated from the definition files (<code>flopy/mf6/utils/generate_classes.py</code>). The installed FloPy 3.12.0 has 315 Python files with 195,326 lines; 144 of the files, with 80,229 lines, are in <code>flopy/mf6</code>, and 109 modules in <code>flopy/mf6/modflow</code> are generated (counted on 23 December 2026).</p>
+
+<h3>Reasons for a Rust version</h3>
+<p>Every FloPy step runs in Python. On our test machine, a fresh Python process takes 1.572 s to import FloPy (median of 30), against 0.199 s for numpy alone. Loading the 113 official examples takes FloPy 142 s and writing them 124 s. For one model built once, this does not matter. It matters where a model is run many times with small changes: calibration, sensitivity and uncertainty analysis, and runs of many scenarios. In the calibration loop of Section 5, FloPy spends 5.06 s of its 11.89 s outside MODFLOW 6.</p>
+<p>We had four aims. The first was to cut the work around MODFLOW 6: importing, loading, writing and reading. The second was a library that Rust programs can use with no Python installation. The third was to keep FloPy's names in Python, so that existing scripts switch with one line. The fourth was that every result can be checked against FloPy and against MODFLOW 6's own run, bit for bit.</p>
+<p>flors is not a new model. MODFLOW 6 does all the groundwater calculations, on both sides, and flors changes nothing in it; it does not make MODFLOW 6 itself faster. flors is not an official USGS product and is not part of FloPy. We found no crate on crates.io whose name or description matches "modflow" or "flopy" (searched 23 December 2026).</p>
+
+<h2>2 Design</h2>
+<p>The aim was a library that writes the same input FloPy writes, reads it back the way MODFLOW 6 reads it, and reads the output to the same numbers FloPy gives. This led to six rules.</p>
+<p><b>The definition files drive every package.</b> flors embeds the 130 MODFLOW 6.8.2 definition files unchanged and uses one generic <code>Package</code> type for all of them, instead of a class per package. Each entry of a definition file describes one variable. This is the hydraulic conductivity <code>k</code> in <code>gwf-npf.dfn</code>:</p>
+<pre>block griddata
+name k
+type double precision
+shape (nodes)
+reader readarray
+layered true
+optional</pre>
+<p>The build step puts every file into the library as text. When a package is created, its definition is parsed into blocks and variables in file order. When it is written, the blocks are walked in that order and each variable is written as its definition says: keywords as words, tagged values as <code>NAME value</code>, arrays with their CONSTANT, INTERNAL or OPEN/CLOSE control record, and list rows one per line. The loader uses the same definition to decide what each word it reads is. A new MODFLOW 6 release is picked up by replacing the definition folder and rerunning the tests (decision record 0001 in the repository).</p>
+<p><b>Values are checked when they are set.</b> A variable is looked up in its definition when it is set: its name, its kind (an array, an integer, a record with its members), and its block. A wrong name, kind or block is an error, and NaN and infinity are refused. A package that lacks a required variable is refused before anything is written. These checks run when the program runs. Generated typed structs per package, which would move them to compile time, are not built yet.</p>
+<pre>let npf = gwf.get_package_mut("npf").ok_or("no NPF")?;
+let k = npf.get_array("k", n).ok_or("no K")?;
+npf.set("k", Array::Values(k.iter().map(|v| v * 2.0).collect()))?;</pre>
+<p><b>Input is read the way MODFLOW 6 reads it.</b> The loader follows the reading rules of MODFLOW 6's own Fortran readers: comments, words, blocks, array control records, OPEN/CLOSE files and the files that packages name with FILEIN, such as time series and observations. It was written from those rules; no Fortran code is included.</p>
+<p><b>FloPy's arithmetic is done in FloPy's order.</b> Grid coordinates, cell areas, model time and the parsing of listing-file budgets repeat FloPy's operations in the same order, so that the values match FloPy bit for bit. The NOTICE file lists each place.</p>
+<p><b>No dependencies.</b> The library uses only the Rust standard library. The Python bindings add <code>pyo3</code> and the <code>numpy</code> crate.</p>
+<p><b>The Python package keeps FloPy's names.</b> The native part of the Python package only moves data between flors and numpy. FloPy's class names, argument names, array shapes and dtypes live in a pure-Python layer, so the same script runs with either library:</p>
+<pre>import flors as flopy  # was: import flopy
+sim = flopy.mf6.MFSimulation.load(sim_ws=f"{examples}/ex-gwf-twri01", exe_name=mf6)
+gwf = sim.get_model()
+gwf.npf.k.set_data(gwf.npf.k.array * 2.0)
+sim.set_sim_path("twri01_k2")
+sim.write_simulation()
+ok, _ = sim.run_simulation()
+h = flopy.utils.HeadFile("twri01_k2/ex-gwf-twri01.hds").get_data()</pre>
+<p>Run on 23 December 2026, this script gave the same heads with flors and with FloPy 3.12.0, equal in all 1,125 values, and so did the Rust program it mirrors.</p>
+
+<h2>3 Code structure</h2>
+<p>The library has 7,939 lines of Rust in 42 files in <code>crates/flors/src</code>, comments included, and its tests have 6,588 lines (counted with <code>wc -l</code> on 23 December 2026). Table 1 gives the parts and the FloPy module each one matches.</p>
+<div class="tcaption">Table 1. Source files of the library and the Python package.</div>
+<table class="tight">
+<tr><th>Path</th><th class="num">Lines</th><th>What it holds</th><th>FloPy counterpart</th></tr>
+<tr><td><code>dfn.rs</code></td><td class="num">237</td><td>Parses a definition file into blocks and variables</td><td><code>mf6/data/mfstructure.py</code></td></tr>
+<tr><td><code>value.rs</code></td><td class="num">255</td><td>Values, arrays and list tokens, and how each is written</td><td><code>mf6/data/mfdatautil.py</code></td></tr>
+<tr><td><code>package/</code></td><td class="num">1,304</td><td>The generic package: set, get, checks, defaults, writing</td><td><code>mf6/mfpackage.py</code>, <code>mf6/data/</code></td></tr>
+<tr><td><code>load/</code></td><td class="num">1,239</td><td>Loading existing input as MODFLOW 6 reads it</td><td><code>MFSimulation.load</code></td></tr>
+<tr><td><code>sim/</code></td><td class="num">1,002</td><td>Simulations, models, solutions, exchanges, running, model output</td><td><code>mf6/mfsimbase.py</code>, <code>mf6/mfmodel.py</code></td></tr>
+<tr><td><code>output/</code></td><td class="num">1,635</td><td>Head, budget, binary grid, listing-budget and observation readers</td><td><code>utils/binaryfile</code>, <code>utils/mflistfile.py</code></td></tr>
+<tr><td><code>grid/</code></td><td class="num">1,816</td><td>Structured, vertex and unstructured grids; grid intersection</td><td><code>discretization/</code>, <code>utils/gridintersect.py</code></td></tr>
+<tr><td><code>model_grid.rs</code>, <code>time.rs</code></td><td class="num">226, 201</td><td>A model's grid from its DIS, DISV or DISU package; model time from TDIS</td><td><code>modelgrid</code>, <code>discretization/modeltime.py</code></td></tr>
+<tr><td><code>crates/flors-py/src</code></td><td class="num">1,312</td><td>PyO3 bindings that move data between flors and numpy</td><td></td></tr>
+<tr><td><code>crates/flors-py/python/flors</code></td><td class="num">2,316</td><td>FloPy's names, arguments, shapes and dtypes, in Python</td><td><code>flopy.mf6</code>, <code>flopy.utils</code></td></tr>
+</table>
+
+<h2>4 Verification</h2>
+<p>flors is checked by taking every official MODFLOW 6.8.2 example through flors and through FloPy 3.12.0, running MODFLOW 6 on what each wrote, and comparing every output value, and every input number, with the run of the untouched input. The 113 examples ship with the Windows release and hold 198 simulation folders. They cover groundwater flow, transport, energy and particle tracking models, on structured, vertex and unstructured grids, with exchanges between models.</p>
+<p>A Python script takes each example through FloPy in a fresh process: it loads the simulation, writes it, runs MODFLOW 6 and reads every output file with FloPy's readers. Each file is cut into series (a head file, one budget term, one grid variable, one observation table), and each series is kept as a 64-bit hash of its values with its shape, minimum, maximum and sum. The untouched example is run as well and its output is kept. A Rust test then loads each example with flors, writes it, runs MODFLOW 6 on the written copy, reads every output file with the flors readers and checks three things:</p>
+<ul>
+<li><b>Against MODFLOW 6's own run.</b> Every output file of the flors-written input must equal the output of the untouched input, byte for byte. Listing files are left out, because they hold the date and time of the run.</li>
+<li><b>Against FloPy.</b> Every series flors reads must have the same hash as the series FloPy read from its own run.</li>
+<li><b>Input parity.</b> flors loads the input FloPy wrote and compares every number with the original input as flors loaded it: exact, equal only after FloPy's 8-decimal rounding, or different.</li>
+</ul>
+<p>Planted faults check that each comparison can fail: a changed reference hash, a changed input number, and lost rows, packages and words must each make the test fail.</p>
+
+<h3>4.1 Results</h3>
+<p>The golden test ran once in each of the three timed repeats of Section 5 and printed the same counts each time. flors equals the original run bit for bit in 113 of 113 examples, 685 of 685 output files; the largest difference is 0. FloPy loads, writes and runs 113 of 113 examples, and its run equals the original in every output byte in 113 of 113. flors equals FloPy bit for bit in 3,531 of 3,531 series. In the input, 17,107,776 numbers are exact, 0 are equal only after FloPy's rounding, 0 differ and 0 words differ. One input item has no partner: <code>ex-gwe-geotherm</code> sets output control for periods 51 and 100 while the simulation has 50 periods, and FloPy does not write those periods. MODFLOW 6 never reaches them, so the outputs are the same.</p>
+<p>No rounding shows in the input count because the example inputs were themselves written by FloPy (their headers name version 3.10.0.dev5), so their numbers already carry FloPy's 8 decimals. Input with more digits would show rounding; the planted fault for a changed number checks that the count picks it up.</p>
+<figure><img src="../images/4_agreement.png" alt="Agreement counts">
+<figcaption class="caption">Figure 1. Agreement of flors with MODFLOW 6's own run and with FloPy 3.12.0 on the 113 official examples. Counts from the golden test log of each repeat.</figcaption></figure>
+
+<h3>4.2 Other checks</h3>
+<p>In the calibration loop of Section 5, the new hydraulic conductivity is rounded to the 9 significant digits FloPy writes, so that all tools give MODFLOW 6 the same numbers. In each of the three repeats, the heads of all 1,125 cells were identical bit for bit to FloPy's in 50 of 50 iterations, from flors in Python and from flors in Rust. Without that rounding, flors would write the full value and FloPy 9 digits, so MODFLOW 6 would get different inputs and give slightly different heads. Neither is wrong; they are different inputs.</p>
+<p>The Python package's tests compare values, shapes and dtypes with FloPy 3.12.0 on five examples covering DIS, DISV, DISU, groundwater transport and groundwater energy; 212 passed. The fast Rust test suite, which leaves out the four tests that go through all 113 examples, gave 91 passed and 0 failed on 23 December 2026. An independent review of the code found 36 issues; 33 were fixed, each with a test that failed first.</p>
+<p>What is not checked: other operating systems (every run was on Windows 11), other versions than MODFLOW 6.8.2 and FloPy 3.12.0, and models other than the 113 examples, apart from the cases in the API tests. The continuous integration workflow in the repository has not run yet; the checks above were run by hand.</p>
+
+<h2>5 Performance</h2>
+<p>Both tools ran on one laptop: a 13th Gen Intel Core i7-13620H with 16 logical CPUs, 23.6 GiB of memory and Windows 11 (10.0.26300). FloPy 3.12.0 ran on Python 3.12.10 with numpy 1.26.4. flors 0.1.0 was built at commit 1b6f78e with rustc 1.99.0 in release mode, and its Python package from the same commit. Both used the same MODFLOW 6.8.2 program. Three repeats ran between 23:35 on 22 December and 00:58 on 23 December 2026 (India time); the second ran flors first, so that a machine that slows down over time favours neither side. Before each repeat and each step, a script counted the mf6, cargo, rustc and python processes and measured CPU use; before every step no other mf6, cargo or rustc process was running, and CPU use was between 1.7% and 8.9%. The tables give the fastest of the three repeats.</p>
+
+<h3>5.1 Every example, step by step</h3>
+<p>Each of the 113 examples went through FloPy from Python, one fresh process per example, and through flors from Rust, four examples at a time on both sides. Times are summed over the examples. Reading opens every output file (685 files), decodes every record and hashes its values with the same hash on both sides.</p>
+<div class="tcaption">Table 2. Seconds summed over the 113 examples, fastest of three repeats.</div>
+<table>
+<tr><th>Step</th><th class="num">FloPy</th><th class="num">flors</th><th class="num">Times faster</th><th class="num">Times faster, median repeat</th></tr>
+<tr><td>Load</td><td class="num">142.3</td><td class="num">9.63</td><td class="num">14.8</td><td class="num">14.9</td></tr>
+<tr><td>Write</td><td class="num">123.6</td><td class="num">7.53</td><td class="num">16.4</td><td class="num">16.9</td></tr>
+<tr><td>Load and write</td><td class="num">270.9</td><td class="num">17.16</td><td class="num">15.8</td><td class="num">15.6</td></tr>
+<tr><td>Read every output file</td><td class="num">127.3</td><td class="num">23.52</td><td class="num">5.4</td><td class="num">5.4</td></tr>
+<tr><td>MODFLOW 6 runs (same program on both sides)</td><td class="num">1916.3</td><td class="num">1871.4</td><td class="num">1.0</td><td class="num">1.0</td></tr>
+<tr><td>Whole cycle: load, write, run, read</td><td class="num">2314.4</td><td class="num">1912.7</td><td class="num">1.2</td><td class="num">1.2</td></tr>
+</table>
+<p>The time for the MODFLOW 6 runs is not a flors gain. It is the same program on the same input on both sides, and the small difference is how much the timings move between runs that share the machine four at a time. MODFLOW 6 takes 83% of FloPy's whole cycle and 98% of flors', so on these examples the whole cycle is 1.2 times faster.</p>
+<figure><img src="../images/1_times_faster.png" alt="Times faster, step by step">
+<figcaption class="caption">Figure 2. How many times faster flors is than FloPy, step by step. The grey bar is MODFLOW 6 itself, the same program on both sides.</figcaption></figure>
+<p>Per example, FloPy's load and write time divided by flors' has a median of 16.7, from 7.1 (<code>ex-gwe-danckwerts</code>) to 719 (<code>ex-gwt-stallman</code>). The largest example, <code>ex-gwf-sagehen</code>, takes FloPy 151 s and flors 9.05 s. The per-example medians differ from the ratios of the sums because a few large examples make up most of the sums.</p>
+<figure class="square"><img src="../images/3_per_example.png" alt="Load and write time per example">
+<figcaption class="caption">Figure 3. Load and write time of each example, FloPy against flors, logarithmic scales. Dots below the solid line are faster with flors.</figcaption></figure>
+
+<h3>5.2 Starting Python</h3>
+<p>A fresh Python process that imports one package and exits, 30 times per package: numpy alone takes 0.199 s (median), flors 0.209 s and FloPy 1.572 s. Both packages import numpy, so of flors' 0.209 s, 0.199 s is numpy's.</p>
+
+<h3>5.3 A calibration loop</h3>
+<p>Calibration runs a model many times with one value changed each time, so the work around MODFLOW 6 is paid on every run. The benchmark takes <code>ex-gwf-twri01</code> (5 layers of 15 by 15 cells), loads it once and then, 50 times, scales the hydraulic conductivity of layer 1, writes the simulation, runs MODFLOW 6 and reads the heads. Each tool runs in a fresh process, and its time is that process's wall time from start to exit, with Python start-up and imports included. "MODFLOW 6 alone" runs the same input 50 times with nothing else, the floor for any tool.</p>
+<div class="tcaption">Table 3. Calibration loop, 50 runs, fastest repeat of each tool.</div>
+<table>
+<tr><th></th><th class="num">Total</th><th class="num">Per run</th><th class="num">Running MODFLOW 6</th><th class="num">Everything else</th><th class="num">Write, per run</th><th class="num">Read, per run</th></tr>
+<tr><td>FloPy 3.12.0</td><td class="num">11.89 s</td><td class="num">238 ms</td><td class="num">6.83 s (57%)</td><td class="num">5.06 s</td><td class="num">47.3 ms</td><td class="num">13.8 ms</td></tr>
+<tr><td>flors from Python</td><td class="num">7.04 s</td><td class="num">141 ms</td><td class="num">5.53 s (79%)</td><td class="num">1.51 s</td><td class="num">9.2 ms</td><td class="num">10.6 ms</td></tr>
+<tr><td>flors from Rust</td><td class="num">4.84 s</td><td class="num">97 ms</td><td class="num">3.75 s (77%)</td><td class="num">1.10 s</td><td class="num">10.0 ms</td><td class="num">10.9 ms</td></tr>
+<tr><td>MODFLOW 6 alone</td><td class="num">4.49 s</td><td class="num">90 ms</td><td class="num">4.49 s (100%)</td><td class="num">0</td><td class="num"></td><td class="num"></td></tr>
+</table>
+<p>The whole loop is 1.7 times faster with flors from Python and 2.5 times faster from Rust, and the work outside MODFLOW 6 is 3.4 and 4.6 times smaller. The time spent running MODFLOW 6 differs between the tools although the program and its input are the same: 3.75 s when flors starts it from Rust, 4.49 s from Python's <code>subprocess</code>, 5.53 s from the flors Python package and 6.83 s from FloPy's <code>run_simulation</code>. This is the cost of starting a process and waiting for it, and it was not looked into further.</p>
+<figure><img src="../images/2_calibration_loop.png" alt="Calibration loop">
+<figcaption class="caption">Figure 4. The calibration loop: grey is running MODFLOW 6, the coloured part is everything else (start, import, load, edit, write, read).</figcaption></figure>
+<p>The medians of the three repeats are 20.64 s for FloPy, 7.19 s for flors from Python, 5.62 s for flors from Rust and 4.60 s for MODFLOW 6 alone. FloPy's median is far from its minimum because importing FloPy inside the loop took 10.44 s in the first repeat and 9.55 s in the third, against 1.60 s in the second; the cause was not looked into.</p>
+<p>Not measured: other machines and operating systems, models larger than the examples, many runs at once, and the flors Python package on all 113 examples (it was timed only in the import and the calibration loop).</p>
+
+<h2>6 Limitations and what is not built yet</h2>
+<p>flors covers MODFLOW 6 only, and only part of what FloPy does. The repository keeps a list of FloPy 3.12.0's features, one by one, each marked built and tested or not built yet (<code>pm/parity.md</code>). The main parts not built yet are:</p>
+<ul>
+<li>generated typed structs per package, so that a wrong name fails when the program is compiled rather than when it runs;</li>
+<li>running MODFLOW 6 as a library (libmf6) inside the same process; every run starts a new <code>mf6</code> process;</li>
+<li>building a simulation from nothing in Python (it can be built in Rust, or loaded in Python);</li>
+<li>postprocessing, zone budgets, MODPATH, Gridgen and Triangle wrappers, particle-track readers, writing external and binary arrays, and the model output accessor in Python;</li>
+<li>a release on crates.io or PyPI. Only a CPython 3.12 wheel for Windows x64 has been built and tested.</li>
+</ul>
+<p>Plotting, export (NetCDF, shapefiles, VTK) and models other than MODFLOW 6 (MODFLOW-2005, MODFLOW-USG, MT3D, SEAWAT) are out of scope; FloPy does these. Some FloPy arguments are accepted by the Python package and have no effect yet; the package's README lists them. Agreement has been shown for the 113 examples on Windows 11, with MODFLOW 6.8.2 and FloPy 3.12.0. A new MODFLOW 6 release needs its definition files and a new set of golden runs, and a new FloPy release needs the golden runs again. The continuous integration workflow for Linux and Windows is written and has not run yet.</p>
+
+<h2>7 Availability</h2>
+<p>flors is at <code>https://github.com/jagadeesh-sb/flors</code>, private for now. Licence: not chosen yet. The MODFLOW 6 definition files in the library are a work of the U.S. Geological Survey; the NOTICE file gives their source and licence. The repository holds documentation of inputs and outputs, the Python package, the architecture, every deliberate difference from FloPy, the validation and the performance measurements, with the raw timings of each repeat and the scripts that draw every figure in this paper. The checks can be repeated with:</p>
+<pre>set FLORS_MF6=&lt;path to mf6.exe&gt;
+python scripts/golden.py                      # FloPy reference runs
+cargo test --release -p flors --test golden   # flors against FloPy and the original
+python bench/scripts/repeat.py --run r1       # one timed repeat</pre>
+<p>Users of flors are asked to cite the software (<code>CITATION.cff</code> in the repository) and the FloPy and MODFLOW 6 work it is tested against.</p>
+
+<h2>References</h2>
+<div class="refs">
+<p>Bakker, M., Post, V., Langevin, C. D., Hughes, J. D., White, J. T., Starn, J. J. and Fienen, M. N. (2016). Scripting MODFLOW model development using Python and FloPy. Groundwater, 54(5), 733-739. https://doi.org/10.1111/gwat.12413</p>
+<p>Hughes, J. D., Langevin, C. D. and Banta, E. R. (2017). Documentation for the MODFLOW 6 framework. U.S. Geological Survey Techniques and Methods, book 6, chap. A57. https://doi.org/10.3133/tm6A57</p>
+<p>Hughes, J. D., Langevin, C. D., Paulinski, S. R., Larsen, J. D. and Brakenhoff, D. (2024). FloPy workflows for creating structured and unstructured MODFLOW models. Groundwater, 62(1), 124-139. https://doi.org/10.1111/gwat.13327</p>
+<p>Langevin, C. D., Hughes, J. D., Banta, E. R., Niswonger, R. G., Panday, S. and Provost, A. M. (2017). Documentation for the MODFLOW 6 Groundwater Flow Model. U.S. Geological Survey Techniques and Methods, book 6, chap. A55. https://doi.org/10.3133/tm6A55</p>
+<p>Langevin, C. D., Provost, A. M., Panday, S. and Hughes, J. D. (2022). Documentation for the MODFLOW 6 Groundwater Transport Model. U.S. Geological Survey Techniques and Methods, book 6, chap. A61. https://doi.org/10.3133/tm6A61</p>
+</div>
+
+</body>
+</html>
