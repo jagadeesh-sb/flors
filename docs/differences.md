@@ -7,7 +7,8 @@ files and FloPy's run in 3531 of 3531 series, and the 17,107,776 numbers flors r
 FloPy's written input equal the original's exactly, with 0 different.
 
 So every difference below is in how a file looks or in what an API call returns, never in
-what MODFLOW 6 computes. Each was chosen on purpose, and each has a reason. The list was
+what MODFLOW 6 computes. Most were chosen on purpose and give their reason; the rest are
+places where flors gives a simpler answer for now, marked "not built yet". The list was
 collected from `pm/parity.md`, the comments in `crates/flors/src` and `crates/flors/tests`,
 and `crates/flors-py/README.md`.
 
@@ -24,7 +25,7 @@ Parts of FloPy that flors does not have at all are not listed here: they are in
 | Values per line | `max_columns_of_data`, set to NCOL for DIS, or by the user | At most 10 values per line; for DIS each grid row of NCOL values starts a new line (`Model::row_width`, `value::write_array_rows`) | MODFLOW 6 reads a DIS array one grid row per read, and each read starts on a new line. A user setting is not built yet |
 | INTERNAL arrays on load and write | Keeps FACTOR and IPRN | Applies FACTOR as it reads and writes FACTOR 1; drops IPRN | flors holds the values MODFLOW 6 sees. IPRN only changes what the listing file prints. OPEN/CLOSE arrays keep FACTOR, IPRN and (BINARY) |
 | Blocks past NPER | Not written: `ex-gwe-geotherm` has OC period blocks 51 and 100 with NPER 50, and FloPy leaves out period 100 (and the empty period 51) | Written back as the file has them | flors does not drop input it read. MODFLOW 6 never reaches those periods, so the outputs are the same |
-| A package that lacks a required variable | Fills definition defaults (DIS gets `DELR CONSTANT 1.0`, TDIS gets `NPER 1`) and writes | Refuses to write and names the variable; `Package::fill_defaults` gives FloPy's defaults when asked | A default the user did not choose is easy to miss. The FloPy behaviour is one call away |
+| A package that lacks a required variable | Fills its constructor defaults (DIS NLAY 1, NROW 2, NCOL 2, DELR, DELC and TOP 1.0; TDIS one period of length 1.0) and writes | Refuses to write and names the variable (the dimensions blocks and the DIS, DISV, DISU and TDIS blocks are checked); `Package::fill_defaults` gives FloPy's defaults when asked | Without the check, a DIS without NROW would be written for MODFLOW 6 to reject. None of the 2704 packages of the examples is refused |
 | NaN and infinity | Writes `NAN` and `INF` (checked on 22 Dec 2026 with `k=np.nan` and an infinite well rate) | Refuses them when they are set | The flors loader cannot read them back, so flors would write files it cannot load |
 | A second package of a type | File `m_0.chd`; package names `chd_0` and `chd_1` in the name file | `Model::add` names the file `m_1.chd` and writes no package-name column unless `pname` is set; `Model::add_flopy` and `set_flopy_names` give FloPy's names (`flopy_style_names_match_flopy`) | `add` keeps flors' older naming, so code written for it keeps its file names; `add_flopy` is the FloPy way |
 
@@ -53,7 +54,7 @@ Parts of FloPy that flors does not have at all are not listed here: they are in
 |---|---|---|---|
 | `remove_package` of a type with several packages | Skips every second package, as it removes from the list it walks | Removes every package of the type with its child packages | FloPy's behaviour is a fault; `tests/fixtures/api/manage_checks.rs` removes all three RCH packages of `ex-gwf-advtidal` |
 | `model.output.methods()` for GWE and PRT models with OC | No `list()` | `list()` kept | Their listing files exist too (`tests/fixtures/api/output_checks.rs`) |
-| Name checks | When a generated class is built | When a value is set, at run time | flors has no generated classes (decision `pm/decisions/0001`); generated typed structs are not built yet |
+| Name checks | Generated classes, one per package, with the variables as keyword arguments | One generic package; names checked when a value is set, at run time | flors has no generated classes (decision `pm/decisions/0001`); generated typed structs are not built yet |
 | `run` | Prints MODFLOW 6's output unless silent; returns success and a report buffer | Captures the output, never prints it, and returns true when it holds "Normal termination" | A report buffer and printing the output are not built yet |
 
 ## Python package
