@@ -1,0 +1,16 @@
+# Copy of the official example's observation file with a second, binary
+# output block added so the binary observation reader has a fixture.
+BEGIN options
+END options
+
+BEGIN continuous  FILEOUT  ex-gwf-rad-disu.obs.head.csv
+  h_top  head  12
+  h_mid  head  276
+  h_bot  head  540
+END continuous  FILEOUT  ex-gwf-rad-disu.obs.head.csv
+
+BEGIN continuous  FILEOUT  ex-gwf-rad-disu.obs.head.bin  BINARY
+  h_top  head  12
+  h_mid  head  276
+  h_bot  head  540
+END continuous  FILEOUT  ex-gwf-rad-disu.obs.head.bin  BINARY
