@@ -65,6 +65,10 @@ impl<'a> Cursor<'a> {
         Ok(f64::from_le_bytes(self.take(8)?.try_into().unwrap()))
     }
 
+    pub fn f32(&mut self) -> io::Result<f32> {
+        Ok(f32::from_le_bytes(self.take(4)?.try_into().unwrap()))
+    }
+
     /// `n` characters exactly as stored (Fortran pads with blanks).
     pub fn raw_text(&mut self, n: usize) -> io::Result<String> {
         Ok(String::from_utf8_lossy(self.take(n)?).into_owned())

@@ -3,8 +3,10 @@
 mod budget;
 mod budget_query;
 mod bytes;
+mod grb;
 mod head;
 
 pub use budget::{BudgetData, BudgetHeader, CellBudgetFile, ListData};
 pub use budget_query::Selection;
+pub use grb::{GrbEntry, GrbFile, GrbValue};
 pub use head::{read_heads, HeadFile, LayerHeader, Record};
