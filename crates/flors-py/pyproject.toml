@@ -1,0 +1,19 @@
+[build-system]
+requires = ["maturin>=1.5,<2"]
+build-backend = "maturin"
+
+[project]
+name = "flors"
+description = "MODFLOW 6 model loading, writing, running and output reading with a FloPy-like API, Rust inside"
+requires-python = ">=3.9"
+dependencies = ["numpy>=1.21"]
+license = { text = "CC0-1.0" }
+dynamic = ["version"]
+
+[tool.maturin]
+python-source = "python"
+module-name = "flors._flors"
+features = ["pyo3/extension-module"]
+
+[tool.ruff]
+line-length = 99
