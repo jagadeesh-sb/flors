@@ -212,15 +212,18 @@ impl Simulation {
         self.put(owner, i, name, kper, py_rows(rows)?)
     }
 
-    /// Replace a scalar option or dimension.
+    /// Replace a scalar option or dimension, or with `kper` a period keyword such as
+    /// STEADY-STATE.
+    #[pyo3(signature = (owner, i, name, value, kper=None))]
     fn set_scalar(
         &mut self,
         owner: Option<&str>,
         i: usize,
         name: &str,
         value: Bound<'_, PyAny>,
+        kper: Option<usize>,
     ) -> PyResult<()> {
-        self.put(owner, i, name, None, py_scalar(&value)?)
+        self.put(owner, i, name, kper, py_scalar(&value)?)
     }
 
     /// Write every input file into the workspace.

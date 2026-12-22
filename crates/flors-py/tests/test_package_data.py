@@ -146,3 +146,26 @@ def test_flopy_sfr_settings_write_the_file_rows(scratch):
     name = "ex-gwf-sfr-p01.sfr"
     written = _section(_write(a, scratch, name), "period 1")
     assert written == _section(EXAMPLES / "ex-gwf-sfr-p01" / name, "period 1")
+
+
+def test_assigning_a_variable_sets_its_data(scratch):
+    """``npf.k = 42.0`` is FloPy's setter; it must reach the file, not hide the data."""
+    a, _ = _pair("ex-gwf-sfr-p01")
+    a.get_model().npf.k = 42.0
+    assert isinstance(a.get_model().npf.k, flors._package.MFData)
+    _write(a, scratch, "ex-gwf-sfr-p01.npf")
+    k = flors.MFSimulation.load(sim_ws=scratch).get_model().npf.k.array
+    assert np.all(k == 42.0)
+
+
+def test_hyphenated_names_take_underscores_and_set_their_period(scratch):
+    a, b = _pair("ex-gwf-sfr-p01")
+    sto = a.get_model().sto
+    assert sto.steady_state.name == "steady-state"
+    assert sto.steady_state.get_data(0) is True
+    assert b.get_model().sto.steady_state.get_data(0) is True
+    sto.steady_state = {0: False}
+    sto.transient = {0: True}
+    path = _write(a, scratch, "ex-gwf-sfr-p01.sto")
+    assert _section(path, "period 1") == [["transient"]]
+    assert ["begin", "period"] not in [ln.split() for ln in path.read_text().lower().splitlines()]

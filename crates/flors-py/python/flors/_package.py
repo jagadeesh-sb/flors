@@ -202,7 +202,11 @@ class MFData:
             rows = [self._file_row(r) for r in data]
             self._p._native("set_rows", self.name, rows, kper)
         else:
-            self._p._native("set_scalar", self.name, data)
+            self._p._native("set_scalar", self.name, data, kper)
+
+
+# Attributes of the package object itself, never routed to a variable of the same name.
+_OWN = frozenset({"package_type", "filename", "package_name"})
 
 
 class MFPackage:
@@ -233,19 +237,31 @@ class MFPackage:
             self._vars = dict(self._native("variables"))
         return self._vars
 
+    def _lookup(self, name):
+        """(file name, info) of a variable, or None. FloPy spells STEADY-STATE as
+        steady_state, so an underscore may stand for a hyphen."""
+        found = self._variables()
+        for n in (name.lower(), name.lower().replace("_", "-")):
+            if n in found:
+                return n, found[n]
+        return None
+
     def __getattr__(self, name):
         if name.startswith("_"):
             raise AttributeError(name)
-        info = self._variables().get(name.lower())
-        if info is None:
+        hit = self._lookup(name)
+        if hit is None:
             raise AttributeError(f"{self.package_type} package has no variable '{name}'")
-        return MFData(self, name.lower(), info)
+        return MFData(self, *hit)
 
     def __setattr__(self, name, value):
-        if not name.startswith("_") and name in (self.__dict__.get("_vars") or {}):
-            getattr(self, name).set_data(value)
-        else:
+        hit = None
+        if not name.startswith("_") and name not in _OWN:
+            hit = self._lookup(name)
+        if hit is None:
             object.__setattr__(self, name, value)
+        else:
+            MFData(self, *hit).set_data(value)
 
     def _aux_names(self):
         aux = self._native("get", "auxiliary", None, 0)
