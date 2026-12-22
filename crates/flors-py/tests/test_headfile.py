@@ -88,3 +88,10 @@ def test_negative_and_bad_indices_behave_like_flopy(runs, case, name, text):
             f.get_ts((0, 0, -1))
         with pytest.raises(ValueError, match="out of range"):
             f.get_ts((a.nlay, 0, 0))
+
+
+@pytest.mark.parametrize("name", ["ex-gwf-advtidal.dis", "ex-gwf-advtidal.dis.grb"])
+def test_a_file_that_is_not_a_head_file_raises_eoferror_like_flopy(runs, name):
+    for lib in (flors, flopy):
+        with pytest.raises(EOFError):
+            lib.utils.HeadFile(runs["dis"] / name)

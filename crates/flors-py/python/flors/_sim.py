@@ -198,6 +198,10 @@ class MFSimulation:
         """Read ``mfsim.nam`` in ``sim_ws`` and every file it names."""
         if load_only is not None:
             raise NotImplementedError("load_only is not built yet; flors loads every package")
+        nam = Path(sim_ws) / "mfsim.nam"
+        if not nam.is_file():
+            # A missing file is FileNotFoundError, not the ValueError a bad file gives.
+            raise FileNotFoundError(f"no simulation name file at {nam}")
         self = cls.__new__(cls)
         self.name = sim_name
         self.exe_name = exe_name
