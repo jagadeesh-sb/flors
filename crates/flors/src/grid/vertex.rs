@@ -207,6 +207,10 @@ impl VertexGrid {
     pub fn get_node(&self, layer: usize, icell2d: usize) -> usize {
         layer * self.ncpl() + icell2d
     }
+
+    pub(crate) fn cell_polygons(&self) -> Vec<Vec<Xy>> {
+        (0..self.ncpl()).map(|c| self.cell_vertices(c)).collect()
+    }
 }
 
 /// FloPy transforms vertex-grid coordinates only when an offset or rotation is set.

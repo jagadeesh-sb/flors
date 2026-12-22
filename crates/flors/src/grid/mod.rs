@@ -1,17 +1,19 @@
-//! Model grids (structured, vertex, unstructured), matching FloPy's
-//! `flopy.discretization` grids. Intersecting shapes with cells is not built yet; the
-//! `GridIntersect` step will add it.
+//! Model grids (structured, vertex, unstructured) and cell intersection, matching FloPy's
+//! `flopy.discretization` grids and `flopy.utils.gridintersect.GridIntersect`.
 //!
 //! Grids are built from plain arrays. Building them from flors packages is not built yet;
 //! the loader step will add it.
+mod convex;
 mod coords;
 mod geom;
+mod intersect;
 mod structured;
 mod unstructured;
 mod vertex;
 
 pub use coords::{pairwise_sum, Georef};
 pub use geom::{locate, orient, Location, Xy};
+pub use intersect::{AreaHit, GridIntersect, LineHit, PointHit, PolygonShape};
 pub use structured::{Lrc, StructuredGrid};
 pub use unstructured::UnstructuredGrid;
 pub use vertex::{Cell2d, VertexGrid};

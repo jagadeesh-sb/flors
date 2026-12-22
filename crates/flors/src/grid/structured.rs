@@ -293,4 +293,13 @@ impl StructuredGrid {
             (x, y)
         }
     }
+
+    /// Every cell outline in real-world coordinates, NW, NE, SE, SW, for intersection.
+    pub(crate) fn cell_polygons(&self) -> Vec<Vec<Xy>> {
+        let (xv, yv) = self.xyvertices();
+        self.iverts()
+            .iter()
+            .map(|iv| iv.iter().map(|k| [xv[*k], yv[*k]]).collect())
+            .collect()
+    }
 }

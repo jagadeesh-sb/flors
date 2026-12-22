@@ -243,4 +243,10 @@ impl UnstructuredGrid {
         }
         None
     }
+
+    pub(crate) fn cell_polygons(&self) -> Vec<Vec<Xy>> {
+        (0..self.cell2d.len())
+            .map(|c| self.cell_vertices(c))
+            .collect()
+    }
 }

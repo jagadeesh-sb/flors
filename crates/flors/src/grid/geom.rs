@@ -45,6 +45,12 @@ pub fn orient(a: Xy, b: Xy, c: Xy) -> f64 {
         .unwrap_or(0.0)
 }
 
+/// [`orient`] with an accurate magnitude too, for placing crossings of nearly parallel
+/// lines, where the plain floating-point value can be wrong in its leading digits.
+pub fn orient_precise(a: Xy, b: Xy, c: Xy) -> f64 {
+    orient_exact(a, b, c).iter().sum()
+}
+
 /// The exact determinant as a non-overlapping expansion, smallest part first.
 fn orient_exact(a: Xy, b: Xy, c: Xy) -> Vec<f64> {
     let acx = two_sum(a[0], -c[0]);
@@ -123,6 +129,43 @@ pub fn locate(p: Xy, ring: &[Xy]) -> Location {
     }
 }
 
+/// Crossing point of segments `p1 -> p2` and `q1 -> q2` computed as GEOS does
+/// (`Intersection::intersection` about the overlap midpoint, then the envelope check of
+/// `LineIntersector`), so a crossing of nearly parallel lines lands where shapely puts it.
+pub fn geos_intersection(p1: Xy, p2: Xy, q1: Xy, q2: Xy) -> Xy {
+    let mid =
+        |a: f64, b: f64, c: f64, d: f64| (a.min(b).max(c.min(d)) + a.max(b).min(c.max(d))) / 2.0;
+    let (mx, my) = (
+        mid(p1[0], p2[0], q1[0], q2[0]),
+        mid(p1[1], p2[1], q1[1], q2[1]),
+    );
+    let (p1x, p1y, p2x, p2y) = (p1[0] - mx, p1[1] - my, p2[0] - mx, p2[1] - my);
+    let (q1x, q1y, q2x, q2y) = (q1[0] - mx, q1[1] - my, q2[0] - mx, q2[1] - my);
+    let (px, py, pw) = (p1y - p2y, p2x - p1x, p1x * p2y - p2x * p1y);
+    let (qx, qy, qw) = (q1y - q2y, q2x - q1x, q1x * q2y - q2x * q1y);
+    let w = px * qy - qx * py;
+    let (xi, yi) = ((py * qw - qy * pw) / w, (qx * pw - px * qw) / w);
+    let pt = [xi + mx, yi + my];
+    let in_env = |a: Xy, b: Xy| {
+        a[0].min(b[0]) <= pt[0]
+            && pt[0] <= a[0].max(b[0])
+            && a[1].min(b[1]) <= pt[1]
+            && pt[1] <= a[1].max(b[1])
+    };
+    if xi.is_finite() && yi.is_finite() && in_env(p1, p2) && in_env(q1, q2) {
+        return pt;
+    }
+    let cands = [(p1, q1, q2), (p2, q1, q2), (q1, p1, p2), (q2, p1, p2)];
+    let mut best = (f64::INFINITY, p1);
+    for (v, a, b) in cands {
+        let d = dist_to_segment(v, a, b);
+        if d < best.0 {
+            best = (d, v);
+        }
+    }
+    best.1
+}
+
 /// Shortest distance from `p` to the segment `a -> b`.
 pub fn dist_to_segment(p: Xy, a: Xy, b: Xy) -> f64 {
     let (dx, dy) = (b[0] - a[0], b[1] - a[1]);
@@ -151,4 +194,18 @@ pub fn signed_area(ring: &[Xy]) -> f64 {
         sum += x * (y2 - y1);
     }
     -sum / 2.0
+}
+
+/// Drop a repeated closing vertex and consecutive duplicates, so rings are open and clean.
+pub fn open_ring(pts: &[Xy]) -> Vec<Xy> {
+    let mut out: Vec<Xy> = Vec::with_capacity(pts.len());
+    for p in pts {
+        if out.last() != Some(p) {
+            out.push(*p);
+        }
+    }
+    while out.len() > 1 && out.first() == out.last() {
+        out.pop();
+    }
+    out
 }
