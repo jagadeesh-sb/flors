@@ -2,8 +2,9 @@
 
 A Python package with FloPy's names on top of flors, the Rust rewrite of FloPy for
 MODFLOW 6. Reading output, building grids, intersecting shapes, and loading, editing,
-writing and running a simulation keep FloPy 3.12.0's class names, arguments, array shapes
-and dtypes, so a MODFLOW 6 script can switch by changing its import.
+writing and running a simulation keep FloPy 3.12.0's class names, argument names, array
+shapes and dtypes, so a MODFLOW 6 script can switch by changing its import. Some arguments
+are accepted but have no effect yet; "Not wrapped yet" below lists them.
 
 The native part (`flors._flors`, built with PyO3 and the `numpy` crate) only moves data
 between flors and numpy. The FloPy-shaped behaviour lives in the pure-Python package
@@ -108,6 +109,12 @@ step 6 (this Python package); items marked "out of scope" stay in FloPy for now,
   NotImplementedError. Load an existing simulation instead.
 - `load_only`, `run_simulation(report=True)` and parallel runs (`processors`) raise
   NotImplementedError.
+- Arguments accepted and ignored: `MFSimulation.load`'s `strict`, `verbosity_level`,
+  `verify_data`, `write_headers`, `lazy_io` and `use_pandas`; `write_simulation`'s
+  `ext_file_action` and `silent`; `run_simulation`'s `silent`, `pause` and any other
+  keyword argument (MODFLOW 6's output is captured, never printed). flors always starts
+  each file with its own one-line header (`# gwf-npf written by flors 0.1.0`), also when
+  `write_headers=False`, where FloPy writes none.
 - Child packages named with FILEIN (time series, observations of a package, TAS): flors
   reads and writes them with their parent, but they are not separate package objects,
   while FloPy lists them in `packagelist`.
