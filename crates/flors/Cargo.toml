@@ -14,3 +14,16 @@ categories = ["science::geo", "simulation", "parser-implementations"]
 [dev-dependencies]
 serde_json = { version = "1", features = ["float_roundtrip"] }
 
+
+# The examples live in the repository's examples/ folder.
+[[example]]
+name = "build_and_run"
+path = "../../examples/build_and_run.rs"
+
+[[example]]
+name = "load_edit_run"
+path = "../../examples/load_edit_run.rs"
+
+[[example]]
+name = "read_outputs"
+path = "../../examples/read_outputs.rs"
