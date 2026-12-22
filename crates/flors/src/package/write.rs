@@ -109,7 +109,8 @@ impl Package {
     }
 
     /// Write the file into `dir` (the simulation folder), with its child packages, and copy the
-    /// data files it names (OPEN/CLOSE arrays and lists, files read as they are).
+    /// data files it names (OPEN/CLOSE arrays and lists, files read as they are). Refused
+    /// when a required variable is missing ([`Package::missing_required`]).
     pub fn write(&self, dir: &Path) -> Result<(), Error> {
         self.write_rows(dir, self.own_width())
     }
@@ -117,6 +118,7 @@ impl Package {
     /// [`Package::write`] with grid rows of `width` values, for packages of a model whose
     /// grid the caller knows.
     pub fn write_rows(&self, dir: &Path, width: usize) -> Result<(), Error> {
+        self.check_required()?;
         let dest = dir.join(&self.fname);
         if let Some(p) = dest.parent() {
             std::fs::create_dir_all(p)?;

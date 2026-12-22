@@ -6,14 +6,18 @@
 pub mod dfn;
 pub mod grid;
 pub mod load;
+pub mod model_grid;
 pub mod output;
 pub mod package;
 pub mod sim;
+pub mod time;
 pub mod value;
 
 pub use load::load_simulation;
+pub use model_grid::ModelGrid;
 pub use output::{read_heads, Record};
 pub use output::{CellBudgetFile, GrbFile, HeadFile, ListBudget, ObsFile, Selection};
 pub use package::{Error, Package};
 pub use sim::{Model, Simulation};
+pub use time::ModelTime;
 pub use value::{Array, Tok, Value};
