@@ -1,0 +1,115 @@
+{
+ "source": "bench/results/summary.json",
+ "repeats": [
+  "r1",
+  "r2",
+  "r3"
+ ],
+ "dates": {
+  "r1": [
+   "2026-12-22T23:34:57+05:30",
+   "2026-12-23T00:01:18+05:30"
+  ],
+  "r2": [
+   "2026-12-23T00:04:40+05:30",
+   "2026-12-23T00:30:33+05:30"
+  ],
+  "r3": [
+   "2026-12-23T00:32:05+05:30",
+   "2026-12-23T00:58:14+05:30"
+  ]
+ },
+ "machine": {
+  "cpu": "13th Gen Intel(R) Core(TM) i7-13620H",
+  "logical_cpus": 16,
+  "memory_gib": 23.6,
+  "os": "Windows-11-10.0.26300-SP0",
+  "python": "3.12.10"
+ },
+ "1_times_faster": {
+  "Import the package (fresh Python process)": {
+   "flopy_s": 1.5267772999359295,
+   "flors_s": 0.1983951999573037,
+   "times_faster": 7.695636286888517
+  },
+  "Load 113 examples": {
+   "flopy_s": 142.32782559923362,
+   "flors_s": 9.6258187,
+   "times_faster": 14.786048858289178
+  },
+  "Write 113 examples": {
+   "flopy_s": 123.64498289988842,
+   "flors_s": 7.5344476,
+   "times_faster": 16.410623507407287
+  },
+  "Read every output file": {
+   "flopy_s": 127.25835700007156,
+   "flors_s": 23.5152096,
+   "times_faster": 5.411746659492738
+  },
+  "Whole cycle: load, write, run MODFLOW 6, read": {
+   "flopy_s": 2314.416139300796,
+   "flors_s": 1912.6808508,
+   "times_faster": 1.2100378054879182
+  },
+  "MODFLOW 6 runs (same program both sides)": {
+   "flopy_s": 1916.2887321003946,
+   "flors_s": 1871.4018304,
+   "times_faster": 1.0239857100550127
+  }
+ },
+ "2_calibration_loop": {
+  "flopy": {
+   "total_s": 11.889911400037818,
+   "per_iteration_s": 0.23779822800075634,
+   "mf6_s": 6.833500400534831,
+   "mf6_share": 0.5747309774329433
+  },
+  "flors-py": {
+   "total_s": 7.03978490002919,
+   "per_iteration_s": 0.1407956980005838,
+   "mf6_s": 5.533059099456295,
+   "mf6_share": 0.7859699093126202
+  },
+  "flors-rs": {
+   "total_s": 4.840636300039478,
+   "per_iteration_s": 0.09681272600078955,
+   "mf6_s": 3.7454356,
+   "mf6_share": 0.7737486082086882
+  },
+  "mf6": {
+   "total_s": 4.485555499908514,
+   "per_iteration_s": 0.08971110999817028,
+   "mf6_s": 4.485382900689729,
+   "mf6_share": 0.9999615211050695
+  }
+ },
+ "3_per_example": {
+  "median_ratio": 16.71542084904836,
+  "min_ratio": 7.086281155970243,
+  "max_ratio": 718.60958677362,
+  "examples": 113
+ },
+ "4_agreement": {
+  "original": [
+   113,
+   113,
+   685,
+   685
+  ],
+  "flopy": [
+   113,
+   113,
+   685,
+   685,
+   3531,
+   3531
+  ],
+  "input_parity": [
+   113,
+   17107776,
+   0,
+   0
+  ]
+ }
+}
