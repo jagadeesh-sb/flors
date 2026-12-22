@@ -2,6 +2,7 @@
 mod access;
 mod data;
 mod error;
+mod keyed;
 mod write;
 
 pub use data::PeriodRows;
