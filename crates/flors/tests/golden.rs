@@ -7,6 +7,7 @@
 //! untouched input runs alongside when it is not cached), reads every output with the flors
 //! readers and compares: bytes and values with the original run, hashes and values with
 //! FloPy's run, and the numbers flors loads from FloPy's written input with the original's.
+//! Input parity fails when FloPy's input is not cached, unless FLORS_ALLOW_SKIP=1.
 //!
 //! Needs FLORS_MF6. FLORS_GOLDEN_ONLY narrows the run to examples whose name contains it;
 //! FLORS_BENCH_OUT names a JSON file for flors' timings (relative to the repository root).
@@ -63,6 +64,7 @@ fn context() -> Option<run::Ctx> {
         examples,
         cache: cache::root(),
         slots: mf6::Slots::new(JOBS),
+        allow_skip: std::env::var("FLORS_ALLOW_SKIP").is_ok_and(|v| v == "1"),
     })
 }
 
@@ -185,4 +187,9 @@ fn a_changed_reference_hash_fails() {
 #[test]
 fn input_parity_catches_a_changed_number() {
     plants::changed_input_number(&examples_dir());
+}
+
+#[test]
+fn input_parity_catches_lost_rows_packages_and_words() {
+    plants::lost_input_fails_parity(&examples_dir());
 }

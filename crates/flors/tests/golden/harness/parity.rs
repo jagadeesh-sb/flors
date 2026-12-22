@@ -4,7 +4,8 @@
 //! FloPy writes reals with 8 decimals, fixed (`{:15.8f}`) or scientific (`{:.8E}`)
 //! (pm/parity.md). A value agrees when its bits are equal (exact) or when FloPy's value is
 //! the original printed in one of those two forms and read back (rounded). Anything else is
-//! a mismatch. Variables, blocks or packages on one side only are counted, not compared.
+//! a mismatch. Variables, blocks or packages on one side only, and changed words, hold no
+//! number to compare but are still lost input: [`verdict`] fails on them.
 use flors::{Array, Package, Simulation, Tok, Value};
 
 /// Agreement counts for one or more simulations.
@@ -20,6 +21,8 @@ pub struct Parity {
     pub words_differ: usize,
     /// Packages, blocks or variables present on one side only, or shaped differently.
     pub unpaired: usize,
+    /// Every unpaired item, so known ones can be told from new ones.
+    pub unpaired_items: Vec<String>,
     /// The first few differences, for the report.
     pub notes: Vec<String>,
 }
@@ -32,6 +35,7 @@ impl Parity {
         self.mismatched += o.mismatched;
         self.words_differ += o.words_differ;
         self.unpaired += o.unpaired;
+        self.unpaired_items.extend(o.unpaired_items.iter().cloned());
         for n in &o.notes {
             self.note(n.clone());
         }
@@ -56,8 +60,52 @@ impl Parity {
 
     fn unpaired(&mut self, what: String) {
         self.unpaired += 1;
+        self.unpaired_items.push(what.clone());
         self.note(what);
     }
+}
+
+/// Unpaired items that change no run: `ex-gwe-geotherm` has OC period blocks 51 and 100 with
+/// NPER 50, and FloPy does not write period 100 (51 is empty). MODFLOW 6 never reaches them.
+pub const KNOWN_UNPAIRED: &[(&str, &str)] = &[(
+    "ex-gwe-geotherm",
+    "gwe-geotherm.oc: block period [Int(100)] not in FloPy's input",
+)];
+
+/// Problems and notes for the input parity of example `ex`. `p` is None when FloPy's input
+/// is not in the cache: nothing was compared, so that fails unless `allow_skip`.
+pub fn verdict(ex: &str, p: Option<&Parity>, allow_skip: bool) -> (Vec<String>, Vec<String>) {
+    let (mut problems, mut notes) = (Vec::new(), Vec::new());
+    let Some(p) = p else {
+        let why = "FloPy's input is not in the cache: input parity not checked \
+                   (run python scripts/golden.py, or set FLORS_ALLOW_SKIP=1)";
+        match allow_skip {
+            true => notes.push(why.into()),
+            false => problems.push(why.into()),
+        }
+        return (problems, notes);
+    };
+    if p.mismatched > 0 {
+        problems.push(format!(
+            "{} input numbers differ beyond FloPy's rounding: {:?}",
+            p.mismatched, p.notes
+        ));
+    }
+    if p.words_differ > 0 {
+        problems.push(format!(
+            "{} input words differ: {:?}",
+            p.words_differ, p.notes
+        ));
+    }
+    let known = |i: &String| KNOWN_UNPAIRED.contains(&(ex, i.as_str()));
+    let (old, new): (Vec<_>, Vec<_>) = p.unpaired_items.iter().partition(|i| known(i));
+    if !new.is_empty() {
+        problems.push(format!("{} input items unpaired: {new:?}", new.len()));
+    }
+    if !old.is_empty() {
+        notes.push(format!("{} known input items unpaired: {old:?}", old.len()));
+    }
+    (problems, notes)
 }
 
 /// `b` is `a` printed with 8 decimals, fixed or scientific, and read back.
