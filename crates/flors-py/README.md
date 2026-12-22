@@ -117,6 +117,10 @@ step 6 (this Python package); items marked "out of scope" stay in FloPy for now,
 - List data differences: entries that name a time series stay numbers when they are
   numbers (FloPy turns the whole column into strings), a missing boundname is None (FloPy
   gives NaN), and keywords in records keep the file's case (FloPy lowers them).
+- Record shapes FloPy gives that flors does not give yet: OBS `continuous` as a dict keyed
+  by output file (flors gives one record array), NPF `cvoptions` as a list, the `_label`
+  columns of print-format records such as `headprintrecord`, and float columns with NaN
+  for the ragged SFR `connectiondata` ids (flors gives whole numbers and None).
 - Array values without their FACTOR: flors applies FACTOR as it reads a file, so
   `get_data(apply_mult=False)` gives the same values as `.array` (FloPy gives the stored
   values), and `set_data(..., multiplier=m)` writes the values times `m` with no FACTOR.
