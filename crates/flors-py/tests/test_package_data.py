@@ -222,3 +222,16 @@ def test_get_package_finds_what_flopy_finds(example):
         mb.get_package("rch", type_only=True)
     )
     assert _names_of(ma.rch) == _names_of(mb.rch)
+
+
+def test_flopy_multiplier_keywords_are_taken(scratch):
+    """apply_mult and multiplier are FloPy keywords; flors folds FACTOR into the values."""
+    a, _ = _pair("ex-gwf-twri01")
+    m = a.get_model()
+    m.npf.k.set_data(0.5, multiplier=2.0)
+    assert np.all(m.npf.k.get_data(apply_mult=True) == 1.0)
+    assert np.array_equal(m.npf.k.get_data(apply_mult=False), m.npf.k.array)
+    assert len(m.wel.stress_period_data.get_data(0, apply_mult=True)) == 15
+    _write(a, scratch, "ex-gwf-twri01.npf")
+    sim = flopy.mf6.MFSimulation.load(sim_ws=scratch, verbosity_level=0)
+    assert np.all(sim.get_model().npf.k.array == 1.0)

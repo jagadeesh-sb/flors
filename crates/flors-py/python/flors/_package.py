@@ -169,9 +169,11 @@ class MFData:
             return bool(self._kpers())
         return self._raw(key)[0] is not None
 
-    def get_data(self, key=None):
+    def get_data(self, key=None, apply_mult=False):
         """The value; for period data with no ``key``, a dict from zero-based period (for
-        arrays every period, None where the file gives none, as FloPy keys them)."""
+        arrays every period, None where the file gives none, as FloPy keys them).
+        ``apply_mult`` is taken for FloPy's sake, but flors applies FACTOR as it reads a
+        file, so the values always carry it; keeping them without it is not built yet."""
         if self._periodic and key is None:
             kpers = self._kpers()
             if self._is_array:
@@ -207,11 +209,14 @@ class MFData:
         out = np.stack([fill if a is None else a for a in per])
         return out[:, np.newaxis] if "ncpl" in self._shape else out
 
-    def set_data(self, data, key=None):
-        """Replace the value; a dict sets several zero-based periods at once."""
+    def set_data(self, data, key=None, multiplier=None):
+        """Replace the value; a dict sets several zero-based periods at once. An array's
+        ``multiplier`` (FloPy's FACTOR) is folded into the values written."""
+        if multiplier is not None and not self._is_array:
+            raise TypeError(f"{self.name} is not an array, so it takes no multiplier")
         if isinstance(data, dict):
             for k, v in data.items():
-                self.set_data(v, k)
+                self.set_data(v, k, multiplier)
             return
         if self._periodic and key is None:
             key = 0
@@ -225,6 +230,8 @@ class MFData:
                 # ncol equals nlay and plain broadcasting would fill columns instead.
                 values = values.reshape(shape[:1] + (1,) * (len(shape) - 1))
             values = np.broadcast_to(values, shape or values.shape)
+            if multiplier is not None:
+                values = values * float(multiplier)
             if self.name in ONE_BASED:
                 values = values + 1
             ints = self._kind == "integer"

@@ -115,6 +115,9 @@ step 6 (this Python package); items marked "out of scope" stay in FloPy for now,
 - List data differences: entries that name a time series stay numbers when they are
   numbers (FloPy turns the whole column into strings), a missing boundname is None (FloPy
   gives NaN), and keywords in records keep the file's case (FloPy lowers them).
+- Array values without their FACTOR: flors applies FACTOR as it reads a file, so
+  `get_data(apply_mult=False)` gives the same values as `.array` (FloPy gives the stored
+  values), and `set_data(..., multiplier=m)` writes the values times `m` with no FACTOR.
 - `CellBudgetFile(modelgrid=...)` and IMETH 6 time series of anything but `q`.
 - `Mf6ListBudget.get_dataframes`, `get_model_runtime`, `get_reduced_pumping`, and time
   units other than days.
