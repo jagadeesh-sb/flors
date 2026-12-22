@@ -191,6 +191,56 @@ fn negative_zero_keeps_its_sign() {
     assert!(p.render().contains("CONSTANT  -0.0"), "{}", p.render());
 }
 
+#[test]
+fn array_references_and_auxiliary_arrays_survive() {
+    let text = "BEGIN options\n READASARRAYS\n AUXILIARY iface\n TAS6 FILEIN r.tas\nEND options\nBEGIN period 1\n recharge TIMEARRAYSERIES rch_series\n IFACE\n  CONSTANT 6\nEND period 1\n";
+    let p = parse("gwf-rcha", text, Some(3));
+    let r = p.get_in(1, "recharge").unwrap();
+    assert_eq!(
+        r,
+        &Value::Record(vec!["TIMEARRAYSERIES".into(), "rch_series".into()])
+    );
+    assert_eq!(p.get_array_in(1, "iface", 2), Some(vec![6.0, 6.0]));
+    let text = p.render();
+    assert!(
+        text.contains("recharge  TIMEARRAYSERIES rch_series"),
+        "{text}"
+    );
+    assert!(text.contains("iface\n    CONSTANT  6"), "{text}");
+    let nc = parse(
+        "gwf-npf",
+        "BEGIN griddata\n k NETCDF\nEND griddata\n",
+        Some(3),
+    );
+    assert_eq!(nc.get("k"), Some(&Value::Record(vec!["NETCDF".into()])));
+}
+
+#[test]
+fn time_array_series_blocks_hold_bare_arrays() {
+    let text = "BEGIN attributes\n NAME rch_series\n METHOD linear\nEND attributes\nBEGIN time 0.0\n CONSTANT 0.001\nEND time\nBEGIN time 10.5\n INTERNAL FACTOR 2.0\n 1.0 2.0\nEND time\n";
+    let p = parse("utl-tas", text, Some(3));
+    let times: Vec<_> = p.blocks().filter(|b| b.0 == "time").map(|b| b.1).collect();
+    assert_eq!(
+        times,
+        [
+            &[Tok::Str("0.0".into())][..],
+            &[Tok::Str("10.5".into())][..]
+        ]
+    );
+    let (_, _, vars) = p.blocks().nth(2).unwrap();
+    assert_eq!(vars[0].1, Value::Array(Array::Values(vec![2.0, 4.0])));
+    assert_eq!(parse("utl-tas", &p.render(), Some(3)), p);
+}
+
+#[test]
+fn mover_rows_without_model_names() {
+    let text = "BEGIN dimensions\n MAXMVR 1\n MAXPACKAGES 2\nEND dimensions\nBEGIN packages\n SFR-1\n MAW-1\nEND packages\nBEGIN period 1\n MAW-1 1 SFR-1 1 FACTOR 1.0\nEND period 1\n";
+    let p = parse("gwf-mvr", text, Some(3));
+    let row = &p.get_rows_in(1, "perioddata").unwrap()[0];
+    assert_eq!(row[1], Tok::Int(1));
+    assert_eq!(row[5], Tok::Num(1.0));
+}
+
 // Planted faults: each feeds input MODFLOW 6 would refuse and requires the parser to refuse it
 // too, naming the line, so the checks above are known to bite.
 
