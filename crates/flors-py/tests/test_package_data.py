@@ -202,3 +202,23 @@ def test_period_array_stacks_every_period(package, name):
     assert got.array.shape == want.array.shape == (3, 1, 15, 10)
     assert np.array_equal(got.array, want.array)
     assert list(got.get_data()) == list(want.get_data())
+
+
+def _names_of(found):
+    if found is None or isinstance(found, list):
+        return found if found is None else [p.package_name for p in found]
+    return found.package_name
+
+
+@pytest.mark.parametrize("example", ["ex-gwf-sfr-p01", "ex-gwf-advtidal"])
+def test_get_package_finds_what_flopy_finds(example):
+    """Name first, then type, file name and a name prefix: ``rch`` finds ``rcha_0``."""
+    a, b = _pair(example)
+    ma, mb = a.get_model(), b.get_model()
+    queries = ["rch", "evt", "wel", "wel_0", "oc", "rch-zone_2", "rch-zone", f"{example}.dis"]
+    for q in queries:
+        assert _names_of(ma.get_package(q)) == _names_of(mb.get_package(q)), q
+    assert _names_of(ma.get_package("rch", type_only=True)) == _names_of(
+        mb.get_package("rch", type_only=True)
+    )
+    assert _names_of(ma.rch) == _names_of(mb.rch)
