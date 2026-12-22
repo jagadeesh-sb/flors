@@ -47,9 +47,10 @@ Seconds, summed over the 113 examples, with the median of the per-example ratio
 | read outputs | 330.2 | 51.91 | 25.9 | 1.4 | 1164.5 |
 | MODFLOW 6 run | 4653.9 | 4979.5 | 0.8 | 0.2 | 4.2 |
 
-On top of these, every FloPy job pays `import flopy` in a fresh process: median 7.37 s over
-5 cold starts on 22 Dec (the first run of the same day measured 1.10 s, a sign of how much
-the load on the machine moved). flors has no import step.
+On top of these, every FloPy job pays `import flopy` in a fresh process. Timed inside the
+113 jobs (`import_s` in `bench/results/flopy_times.json`), that import took a median of
+4.19 s, from 2.06 s to 20.67 s. A separate test after the jobs, 5 cold starts in a row
+(`cold_import_s`), gave a median of 7.37 s. flors has no import step.
 
 What each step covers:
 
