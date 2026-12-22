@@ -95,6 +95,11 @@ class CellBudgetFile:
     def __len__(self):
         return len(self._f)
 
+    def get_nrecords(self):
+        """Number of records, as FloPy's deprecated ``get_nrecords``."""
+        warnings.warn("get_nrecords is deprecated; use len(obj) instead.", DeprecationWarning)
+        return len(self)
+
     def __enter__(self):
         return self
 

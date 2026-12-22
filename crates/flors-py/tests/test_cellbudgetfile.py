@@ -106,3 +106,13 @@ def test_record_numbers_count_from_the_end_and_check_range(runs, case, name):
             f.get_data(idx=len(a))
         with pytest.raises(IndexError):
             f.get_record(-len(a) - 1)
+
+
+def test_record_count_matches_flopy(runs):
+    a, b = _pair(runs, "dis", "ex-gwf-advtidal.cbc")
+    h = (flors.HeadFile(runs["dis"] / "ex-gwf-advtidal.hds"),)
+    h += (flopy.utils.HeadFile(runs["dis"] / "ex-gwf-advtidal.hds"),)
+    with pytest.warns(DeprecationWarning):
+        assert a.get_nrecords() == b.get_nrecords() == len(b)
+    with pytest.warns(DeprecationWarning):
+        assert h[0].get_nrecords() == h[1].get_nrecords() == len(h[1])
