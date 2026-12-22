@@ -4,6 +4,8 @@
 //! Fixtures come from `scripts/fixtures_api.py`: FloPy's view of every official example
 //! (examples.json) and of simulations FloPy built (built.json). Values are compared exactly;
 //! arrays through a hash of their IEEE 754 bits.
+#[path = "fixtures/api/data_checks.rs"]
+mod data_checks;
 #[path = "fixtures/api/manage_checks.rs"]
 mod manage_checks;
 #[path = "fixtures/api/model_checks.rs"]
@@ -194,5 +196,66 @@ fn added_exchange_and_solution_group_run_like_the_original() {
 fn set_sim_path_carries_data_files() {
     if let Some(mf6) = mf6() {
         manage_checks::sim_path_copies_files(&mf6);
+    }
+}
+
+/// FloPy's `get_data()` period dictionaries of six examples (structured, vertex and
+/// unstructured cell ids, time-series names, boundnames, keystring rows) equal flors'.
+#[test]
+fn period_dictionaries_match_flopy() {
+    if let Some(ex) = examples() {
+        let bad = data_checks::period_dicts(&ex, &fixture("examples"));
+        assert!(bad.is_empty(), "{}", bad.join("\n"));
+    }
+}
+
+/// Planted faults: a changed rate, a dropped row and a moved cell must each fail.
+#[test]
+fn changed_period_rows_fail_the_check() {
+    let Some(ex) = examples() else {
+        return;
+    };
+    let fx = fixture("examples");
+    let want = &fx["ex-gwf-twri01"]["models"][0]["periods"];
+    let wel = want
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|e| e[0] == "ex-gwf-twri01.wel");
+    let want = &wel.unwrap()[2];
+    let sim = load_simulation(ex.join("ex-gwf-twri01")).unwrap();
+    let p = sim.models[0].get_package("wel").unwrap();
+    assert_eq!(
+        data_checks::same_dict(p, "stress_period_data", want, false),
+        Ok(())
+    );
+    let rows = p.get_period_dict("stress_period_data");
+    let plants: [fn(&mut Vec<Vec<Tok>>); 3] = [
+        |r| r[0][1] = Tok::Num(-5.000001),
+        |r| {
+            r.pop();
+        },
+        |r| r[2][0] = Tok::Cell(vec![0, 0, 0]),
+    ];
+    for plant in plants {
+        let mut q = p.clone();
+        let mut d = rows.clone();
+        plant(d.get_mut(&0).unwrap());
+        q.set_period_dict("stress_period_data", d).unwrap();
+        assert!(data_checks::same_dict(&q, "stress_period_data", want, false).is_err());
+    }
+}
+
+/// OC records given as FloPy takes them (values only) equal FloPy's written OC file.
+#[test]
+fn records_from_values_match_flopy_oc() {
+    data_checks::oc_records(fixture("built")["oc"].as_str().unwrap());
+}
+
+/// Array layers read and replaced as FloPy's `get_data(layer=)` and `set_data(layer=)`.
+#[test]
+fn array_layers_get_and_set() {
+    if let Some(ex) = examples() {
+        data_checks::layers(&ex);
     }
 }
