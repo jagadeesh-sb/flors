@@ -75,8 +75,44 @@ impl PartialEq for Package {
     }
 }
 
+/// True when every value of `a` is stored as a whole number.
+fn whole(a: &Array) -> bool {
+    match a {
+        Array::Const(_) | Array::Values(_) => false,
+        Array::ConstInt(_) | Array::Ints(_) => true,
+        Array::Layered(ls) => ls.iter().all(whole),
+        Array::External(e) => whole(&e.data),
+    }
+}
+
+/// False when a number in `val` is NaN or infinite: the writer would put `NaN` or `inf` in
+/// the file, which the loader does not read back.
+fn finite(val: &Value) -> bool {
+    fn arr(a: &Array) -> bool {
+        match a {
+            Array::Const(x) => x.is_finite(),
+            Array::Values(vs) => vs.iter().all(|x| x.is_finite()),
+            Array::Layered(ls) => ls.iter().all(arr),
+            Array::External(e) => arr(&e.data),
+            Array::ConstInt(_) | Array::Ints(_) => true,
+        }
+    }
+    let toks = |ts: &[Tok]| {
+        ts.iter()
+            .all(|t| !matches!(t, Tok::Num(x) if !x.is_finite()))
+    };
+    match val {
+        Value::Num(x) => x.is_finite(),
+        Value::Array(a) => arr(a),
+        Value::Record(ts) => toks(ts),
+        Value::Rows(rs) => rs.iter().all(|r| toks(r)),
+        Value::Flag(_) | Value::Int(_) | Value::Str(_) => true,
+    }
+}
+
 fn fits(v: &VarSpec, val: &Value) -> bool {
     match (v.kind.as_str(), val) {
+        ("integer", Value::Array(a)) => v.is_array() && whole(a),
         (_, Value::Array(_)) => v.is_array(),
         // TIMEARRAYSERIES and NETCDF stand in place of array data.
         (_, Value::Record(_)) if v.is_array() => true,
@@ -132,6 +168,13 @@ impl Package {
                 kind: v.kind.clone(),
             });
         }
+        if !finite(val) {
+            return Err(Error::WrongKind {
+                component,
+                name: name.into(),
+                kind: format!("{} that must be finite", v.kind),
+            });
+        }
         Ok(v)
     }
 
@@ -153,10 +196,28 @@ impl Package {
         }
     }
 
+    /// Refuse a setter that does not suit `v`'s block: MODFLOW 6 stops on `BEGIN period`
+    /// with no number, and reads nothing from `BEGIN dimensions 3`.
+    fn check_block(&self, v: &VarSpec, numbered_call: bool) -> Result<(), Error> {
+        let hint = match (self.spec.block_variable(&v.block), numbered_call) {
+            (Some(b), false) if b.kind == "integer" => "use set_in with its number",
+            (Some(b), _) if b.kind != "integer" => "use set_at with its BEGIN line words",
+            (None, true) => "use set, as the block takes no number",
+            _ => return Ok(()),
+        };
+        Err(Error::WrongBlock {
+            component: self.spec.component.clone(),
+            name: v.name.clone(),
+            block: v.block.clone(),
+            hint,
+        })
+    }
+
     /// Set a variable of a non-indexed block (options, dimensions, griddata, ...).
     pub fn set(&mut self, name: &str, val: impl Into<Value>) -> Result<&mut Self, Error> {
         let val = val.into();
         let v = self.check(name, &val)?;
+        self.check_block(v, false)?;
         let block = v.block.clone();
         self.put(&block, Vec::new(), &v.name.clone(), val);
         Ok(self)
@@ -171,6 +232,7 @@ impl Package {
     ) -> Result<&mut Self, Error> {
         let val = val.into();
         let v = self.check(name, &val)?;
+        self.check_block(v, true)?;
         let block = v.block.clone();
         self.put(&block, vec![Tok::from(index)], &v.name.clone(), val);
         Ok(self)

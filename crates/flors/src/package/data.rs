@@ -159,17 +159,24 @@ impl Package {
         ncpl: usize,
         arr: Array,
     ) -> Result<&mut Self, Error> {
+        // Integer arrays stay integer: MODFLOW 6 and the loader refuse `1.0` in IDOMAIN.
+        let int = self.spec.var(name).is_some_and(|v| v.kind == "integer");
         let mut layers = match self.get(name) {
             Some(Value::Array(Array::Layered(ls))) if ls.len() == nlay => ls.clone(),
             Some(Value::Array(a)) => {
                 let all = a.values(nlay * ncpl);
-                let one = |k: usize| match a {
-                    Array::Const(c) => Array::Const(*c),
-                    Array::ConstInt(c) => Array::ConstInt(*c),
-                    _ => Array::Values(all[k * ncpl..(k + 1) * ncpl].to_vec()),
+                let one = |k: usize| {
+                    let part = &all[k * ncpl..(k + 1) * ncpl];
+                    match a {
+                        Array::Const(c) => Array::Const(*c),
+                        Array::ConstInt(c) => Array::ConstInt(*c),
+                        _ if int => Array::Ints(part.iter().map(|v| *v as i64).collect()),
+                        _ => Array::Values(part.to_vec()),
+                    }
                 };
                 (0..nlay).map(one).collect()
             }
+            _ if int => vec![Array::ConstInt(0); nlay],
             _ => vec![Array::Const(0.0); nlay],
         };
         let slot = layers.get_mut(layer).ok_or_else(|| Error::WrongKind {
@@ -183,6 +190,8 @@ impl Package {
 
     /// Every period's rows of list `name`, keyed by zero-based period as FloPy's
     /// `get_data()`. Periods without a block are absent: MODFLOW 6 reuses the last list.
+    /// Periods whose list sits in a binary OPEN/CLOSE file are absent too, since reading
+    /// binary lists is not built yet; [`Package::external_in`] names their files.
     pub fn get_period_dict(&self, name: &str) -> PeriodRows {
         let n = name.to_ascii_lowercase();
         let mut out = BTreeMap::new();
@@ -219,10 +228,17 @@ impl Package {
     }
 
     /// The rows MODFLOW 6 uses in one-based period `kper`: those of the last period block
-    /// at or before it.
+    /// at or before it. `None` when that block keeps its list in a binary OPEN/CLOSE file:
+    /// reading binary lists is not built yet, and the earlier rows would be wrong.
     pub fn active_rows(&self, name: &str, kper: usize) -> Option<Vec<Vec<Tok>>> {
-        let d = self.get_period_dict(name);
-        d.range(..kper).next_back().map(|(_, r)| r.clone())
+        let n = name.to_ascii_lowercase();
+        let last = self
+            .blocks
+            .iter()
+            .filter(|b| b.index().is_some_and(|i| (1..=kper).contains(&i)))
+            .filter(|b| b.external.is_some() || b.vars.iter().any(|(k, _)| *k == n))
+            .max_by_key(|b| b.index())?;
+        super::rows_of(&last.vars.iter().find(|(k, _)| *k == n)?.1)
     }
 
     /// The tokens of record `name`, e.g. `HEAD FILEOUT m.hds`.

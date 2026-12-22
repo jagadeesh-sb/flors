@@ -90,7 +90,7 @@ impl Package {
         self.put(&block, header, &var, val);
         // The writer keeps blocks without a period number in stored order, so the order
         // stored here is the order written. Loaded whole-number times are made reals so
-        // the writer does not sort them as period numbers ahead of the rest.
+        // every header is stored the same way.
         let mut timed: Vec<_> = Vec::new();
         let mut i = 0;
         while i < self.blocks.len() {
