@@ -13,8 +13,13 @@ ONE_BASED = frozenset(_ONE_BASED_WORDS.split())
 
 
 def _shift(name, value, step):
+    """One-based file id to FloPy's zero-based id (``step`` -1) or back (``step`` +1)."""
     if name not in ONE_BASED or isinstance(value, tuple) or not isinstance(value, int):
         return value
+    # A negative id (an SFR downstream reach) keeps its sign and shifts in size, as FloPy
+    # shifts it: -2 in the file is -1 in Python and goes back as -2.
+    if value < 0:
+        return value - step
     return value + step
 
 
