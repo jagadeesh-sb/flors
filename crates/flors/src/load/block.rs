@@ -84,6 +84,15 @@ fn header_tok(w: &Word) -> Tok {
     }
 }
 
+/// The words after the block name. MODFLOW 6 reads a block number as the first word and
+/// ignores the rest, so `period 02` and `period 2  # note` are both period 2.
+fn header_toks(spec: &Spec, block: &str, words: &[Word]) -> Vec<Tok> {
+    match words.first().and_then(|w| parse_i64(&w.text)) {
+        Some(i) if spec.is_numbered(block) => vec![Tok::Int(i)],
+        _ => words.iter().map(header_tok).collect(),
+    }
+}
+
 /// Names given by the AUXILIARY option, lower case.
 fn aux_names(pkg: &Package) -> Vec<String> {
     let toks = match pkg.get("auxiliary") {
@@ -165,7 +174,7 @@ pub(crate) fn load_block(
             format!("{} has no block called {block}", spec.component),
         ));
     }
-    let blk = pkg.begin_block(block, raw.header.iter().map(header_tok).collect());
+    let blk = pkg.begin_block(block, header_toks(spec, block, &raw.header));
     let open_close = raw
         .lines
         .first()

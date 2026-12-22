@@ -1,0 +1,83 @@
+//! Faults found in review of the core library. Each test failed before its fix.
+use flors::load::parse_package;
+use flors::{load_simulation, Package, Tok, Value};
+use std::path::{Path, PathBuf};
+
+fn scratch(name: &str) -> PathBuf {
+    let d = std::env::temp_dir().join("flors_review_core").join(name);
+    let _ = std::fs::remove_dir_all(&d);
+    std::fs::create_dir_all(&d).unwrap();
+    d
+}
+
+fn parse(component: &str, text: &str, dir: &Path) -> Result<Package, flors::Error> {
+    parse_package(component, "p.txt", text, dir, Some(3))
+}
+
+const WEL: &str = "BEGIN options\nEND options\nBEGIN dimensions\n MAXBOUND 2\nEND dimensions\n\
+BEGIN period 1\n 2 3 4 -1.0E+04\nEND period\nBEGIN period  HEADER\n 2 3 4 -3.5E+04\n 2 8 4 -3.5E+04\nEND period\n";
+
+fn wel(header: &str) -> String {
+    WEL.replace("HEADER", header)
+}
+
+#[test]
+fn period_header_with_comment_or_leading_zero_is_indexed() {
+    for h in ["2  # wells at full rate", "02", "2"] {
+        let p = parse("gwf-wel", &wel(h), Path::new(".")).unwrap();
+        assert_eq!(p.indices("period"), [1, 2], "{h}");
+        let d = p.get_period_dict("stress_period_data");
+        assert_eq!(d.keys().copied().collect::<Vec<_>>(), [0, 1], "{h}");
+        assert_eq!(p.active_rows("stress_period_data", 2).unwrap().len(), 2);
+        let text = p.render();
+        let (one, two) = (text.find("BEGIN period  1"), text.find("BEGIN period  2"));
+        assert!(
+            one.unwrap() < two.unwrap(),
+            "{h}: period 2 written first\n{text}"
+        );
+    }
+}
+
+#[test]
+fn set_in_replaces_a_loaded_period_with_a_comment() {
+    let mut p = parse("gwf-wel", &wel("2  # full rate"), Path::new(".")).unwrap();
+    let half = vec![vec![Tok::Cell(vec![1, 2, 3]), Tok::Num(-1.75e4)]];
+    p.set_in(2, "stress_period_data", Value::Rows(half.clone()))
+        .unwrap();
+    assert_eq!(p.render().matches("BEGIN period").count(), 2);
+    assert_eq!(p.get_rows_in(2, "stress_period_data"), Some(half));
+}
+
+/// The listing's WEL rate per period after a load and write with no edits. Needs FLORS_MF6
+/// and the official examples.
+#[test]
+fn loaded_and_written_wel_keeps_period_one_in_mf6() {
+    let (Ok(mf6), Some(ex)) = (std::env::var("FLORS_MF6"), examples()) else {
+        eprintln!("FLORS_MF6 or the examples folder missing; skipping");
+        return;
+    };
+    let src = scratch("bcf2ss_src");
+    for e in std::fs::read_dir(ex.join("ex-gwf-bcf2ss-p01a")).unwrap() {
+        let e = e.unwrap();
+        std::fs::copy(e.path(), src.join(e.file_name())).unwrap();
+    }
+    std::fs::write(src.join("ex-gwf-bcf2ss.wel"), wel("2  # full rate")).unwrap();
+    let mut sim = load_simulation(&src).unwrap();
+    let out = scratch("bcf2ss_out");
+    sim.set_sim_path(&out);
+    sim.write().unwrap();
+    assert!(sim.run(&mf6).unwrap());
+    let lst = std::fs::read_to_string(out.join("ex-gwf-bcf2ss.lst")).unwrap();
+    let rates: Vec<&str> = lst
+        .lines()
+        .filter(|l| l.trim_start().starts_with("WEL ="))
+        .filter_map(|l| l.split_whitespace().nth(5))
+        .collect();
+    assert_eq!(rates, ["0.0000", "10000.0000", "0.0000", "70000.0000"]);
+}
+
+fn examples() -> Option<PathBuf> {
+    let def = r"D:\Inbox\Research\output\modflow-tutorials\_mf6\mf6.8.2_win64\examples";
+    let p = PathBuf::from(std::env::var("FLORS_EXAMPLES").unwrap_or(def.into()));
+    p.join("runall.bat").exists().then_some(p)
+}

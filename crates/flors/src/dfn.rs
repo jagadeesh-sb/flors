@@ -100,6 +100,19 @@ impl Spec {
             .filter(|v| !v.in_record && !v.block_variable && !v.removed)
     }
 
+    /// The variable `block` reads from its BEGIN line (period number, TAS time, OBS output
+    /// file), when it has one.
+    pub fn block_variable(&self, block: &str) -> Option<&VarSpec> {
+        let (_, vars) = self.blocks.iter().find(|(b, _)| b == block)?;
+        vars.iter().find(|v| v.block_variable)
+    }
+
+    /// True when `block` is numbered on its BEGIN line, e.g. `period 2`, `solutiongroup 1`.
+    pub fn is_numbered(&self, block: &str) -> bool {
+        self.block_variable(block)
+            .is_some_and(|v| v.kind == "integer")
+    }
+
     /// The option keyword that turns a list package into its array form, when this is one:
     /// `readasarrays` for rcha/evta, `readarraygrid` for chdg/drng/ghbg/rivg/welg.
     pub fn array_switch(&self) -> Option<&'static str> {
