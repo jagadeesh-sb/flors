@@ -4,11 +4,14 @@
 //! library, so all 130 components can be written and every variable name is checked
 //! against its definition before anything reaches disk.
 pub mod dfn;
+pub mod grid;
+pub mod load;
 pub mod output;
 pub mod package;
 pub mod sim;
 pub mod value;
 
+pub use load::load_simulation;
 pub use output::{read_heads, Record};
 pub use package::{Error, Package};
 pub use sim::{Model, Simulation};
