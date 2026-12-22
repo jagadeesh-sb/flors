@@ -115,6 +115,8 @@ pub fn changed_reference_hash(ctx: &Ctx) {
         examples: ctx.examples.clone(),
         cache: empty.clone(),
         slots: mf6::Slots::new(2),
+        // These plants are about the hashes; parity without a cache has its own plant.
+        allow_skip: true,
     };
     let clean = problems(&bare, Ok(r.clone()));
     assert!(clean.is_empty(), "untouched, no cache: {clean:?}");
@@ -145,10 +147,6 @@ fn with_k(examples: &Path, k0: f64) -> flors::Simulation {
 /// Input parity counts a FloPy-rounded value as rounded and a changed value as a mismatch,
 /// both in memory and through a written file.
 pub fn changed_input_number(examples: &Path) {
-    if !examples.join(EX).exists() {
-        eprintln!("no examples at {}; skipping", examples.display());
-        return;
-    }
     let a = with_k(examples, 1.234_567_890_123_45);
     let same = parity::compare(&a, &a.clone());
     assert!(
@@ -171,6 +169,62 @@ pub fn changed_input_number(examples: &Path) {
     assert!(parity::rounded(1.234_567_891e-5, 1.234_567_89e-5));
     assert!(!parity::rounded(0.5, 0.500_000_1));
     changed_number_in_a_file(examples);
+}
+
+/// Problems the parity verdict gives `EX` when FloPy's input is `theirs`.
+fn parity_problems(orig: &flors::Simulation, theirs: &flors::Simulation) -> Vec<String> {
+    parity::verdict(EX, Some(&parity::compare(orig, theirs)), false).0
+}
+
+/// Only the listed item of the listed example passes unpaired, and a missing cache passes
+/// only when skips are allowed.
+fn known_items_and_missing_cache() {
+    let (ex, item) = parity::KNOWN_UNPAIRED[0];
+    let p = parity::Parity {
+        unpaired: 1,
+        unpaired_items: vec![item.to_string()],
+        ..Default::default()
+    };
+    assert!(parity::verdict(ex, Some(&p), false).0.is_empty());
+    assert!(!parity::verdict(EX, Some(&p), false).0.is_empty());
+    assert!(!parity::verdict(ex, None, false).0.is_empty());
+    let (problems, notes) = parity::verdict(ex, None, true);
+    assert!(problems.is_empty() && notes.len() == 1, "{notes:?}");
+}
+
+/// A package, list rows or a file name lost on FloPy's side holds no number that differs,
+/// yet the input is not the same: each must fail input parity.
+pub fn lost_input_fails_parity(examples: &Path) {
+    let orig = load_simulation(examples.join(EX)).unwrap();
+    assert_eq!(parity_problems(&orig, &orig.clone()), Vec::<String>::new());
+    let mut no_wel = orig.clone();
+    assert_eq!(no_wel.models[0].remove_package("wel").len(), 1);
+    assert!(
+        !parity_problems(&orig, &no_wel).is_empty(),
+        "lost WEL passed"
+    );
+    let mut cut = orig.clone();
+    let chd = cut.models[0].get_package_mut("chd").unwrap();
+    let mut rows = chd.get_rows_in(1, "stress_period_data").unwrap();
+    rows.truncate(1);
+    chd.set_in(1, "stress_period_data", Value::Rows(rows))
+        .unwrap();
+    assert!(
+        !parity_problems(&orig, &cut).is_empty(),
+        "cut CHD rows passed"
+    );
+    let mut renamed = orig.clone();
+    let oc = renamed.models[0].get_package_mut("oc").unwrap();
+    let Some(Value::Record(mut head)) = oc.get("head_filerecord").cloned() else {
+        panic!("no head file record: {:?}", oc.get("head_filerecord"));
+    };
+    *head.last_mut().unwrap() = flors::Tok::Str("other.hds".into());
+    oc.set("head_filerecord", Value::Record(head)).unwrap();
+    assert!(
+        !parity_problems(&orig, &renamed).is_empty(),
+        "renamed head file passed"
+    );
+    known_items_and_missing_cache();
 }
 
 /// A constant in a copy of the NPF file (K and K33 of layer 2), changed in its last written

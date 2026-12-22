@@ -10,6 +10,8 @@ mod data_checks;
 mod manage_checks;
 #[path = "fixtures/api/model_checks.rs"]
 mod model_checks;
+#[path = "fixtures/need.rs"]
+mod need;
 #[path = "fixtures/api/output_checks.rs"]
 mod output_checks;
 #[path = "fixtures/api/support.rs"]
@@ -18,7 +20,6 @@ mod support;
 mod write_checks;
 
 use flors::load::parse_package;
-use flors::sim::Model;
 use flors::{load_simulation, ModelGrid, Simulation, Tok, Value};
 use std::path::Path;
 use support::*;
@@ -27,7 +28,6 @@ use support::*;
 #[test]
 fn every_example_model_matches_flopy() {
     let Some(ex) = examples() else {
-        eprintln!("no examples folder; skipping");
         return;
     };
     let fx = fixture("examples");
@@ -126,20 +126,6 @@ fn rotated_grids_match_flopy() {
         let g = ModelGrid::from_package(&p).unwrap();
         model_checks::grid(&g, &case["grid"]).unwrap_or_else(|e| panic!("{name}: {e}"));
     }
-}
-
-fn names_of(m: &Model) -> Vec<[String; 2]> {
-    m.packages
-        .iter()
-        .zip(m.package_names())
-        .map(|(p, n)| [n, p.fname.clone()])
-        .collect()
-}
-
-fn json_pairs(j: &serde_json::Value) -> Vec<[String; 2]> {
-    let rows = j.as_array().unwrap();
-    let s = |r: &serde_json::Value, i: usize| r[i].as_str().unwrap().to_string();
-    rows.iter().map(|r| [s(r, 0), s(r, 1)]).collect()
 }
 
 /// `add_flopy` gives the package and file names FloPy gives, and the name file carries
@@ -397,4 +383,13 @@ fn model_output_files_open_after_a_run() {
     let mut got = o.obs.clone();
     got.sort();
     assert_eq!(got, want);
+}
+
+/// Without MODFLOW 6 or the examples these tests fail, unless the skip is wanted.
+#[test]
+fn a_test_without_mf6_or_examples_fails_unless_skips_are_allowed() {
+    need::fail_unless_skips_allowed(&[
+        "changed_period_rows_fail_the_check",
+        "set_sim_path_carries_data_files",
+    ]);
 }

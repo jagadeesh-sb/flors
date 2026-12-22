@@ -23,6 +23,8 @@ pub struct Ctx {
     pub cache: PathBuf,
     /// Cap on concurrent mf6 processes.
     pub slots: Slots,
+    /// A check that cannot run here (FloPy's input not cached) is a note, not a failure.
+    pub allow_skip: bool,
 }
 
 /// Load, write and run each simulation; the loaded originals are kept for input parity.
@@ -176,9 +178,11 @@ fn input_parity(
     sims: &[String],
     loaded: &[Simulation],
 ) {
-    let Some(e) = cache::lookup(&ctx.cache, ex, key, "flopy-input") else {
-        o.notes
-            .push("FloPy's input is not in the cache: input parity not checked".into());
+    let found = cache::lookup(&ctx.cache, ex, key, "flopy-input");
+    let Some(e) = found else {
+        let (problems, notes) = parity::verdict(ex, None, ctx.allow_skip);
+        o.problems.extend(problems);
+        o.notes.extend(notes);
         return;
     };
     let mut p = Parity::default();
@@ -190,17 +194,8 @@ fn input_parity(
                 .push(format!("flors cannot load FloPy's input of {s}: {err}")),
         }
     }
-    if p.mismatched > 0 {
-        o.problems.push(format!(
-            "{} input numbers differ beyond FloPy's rounding: {:?}",
-            p.mismatched, p.notes
-        ));
-    } else if p.unpaired > 0 {
-        // Unpaired items hold no number to compare: shown, not failed.
-        o.notes.push(format!(
-            "{} input items unpaired: {:?}",
-            p.unpaired, p.notes
-        ));
-    }
+    let (problems, notes) = parity::verdict(ex, Some(&p), ctx.allow_skip);
+    o.problems.extend(problems);
+    o.notes.extend(notes);
     o.parity = Some(p);
 }

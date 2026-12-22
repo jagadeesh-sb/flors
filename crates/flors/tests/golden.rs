@@ -7,8 +7,10 @@
 //! untouched input runs alongside when it is not cached), reads every output with the flors
 //! readers and compares: bytes and values with the original run, hashes and values with
 //! FloPy's run, and the numbers flors loads from FloPy's written input with the original's.
+//! Input parity fails when FloPy's input is not cached, unless FLORS_ALLOW_SKIP=1.
 //!
-//! Needs FLORS_MF6. FLORS_GOLDEN_ONLY narrows the run to examples whose name contains it;
+//! Needs FLORS_MF6 and the examples (fixtures/need.rs); without them the tests fail unless
+//! FLORS_ALLOW_SKIP=1. FLORS_GOLDEN_ONLY narrows the run to examples whose name contains it;
 //! FLORS_BENCH_OUT names a JSON file for flors' timings (relative to the repository root).
 #[path = "golden/harness/cache.rs"]
 mod cache;
@@ -20,6 +22,8 @@ mod diff;
 mod fnv;
 #[path = "golden/harness/mf6.rs"]
 mod mf6;
+#[path = "fixtures/need.rs"]
+mod need;
 #[path = "golden/harness/parity.rs"]
 mod parity;
 #[path = "golden/harness/plants.rs"]
@@ -37,32 +41,18 @@ use std::collections::VecDeque;
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 
-const DEFAULT_EXAMPLES: &str =
-    r"D:\Inbox\Research\output\modflow-tutorials\_mf6\mf6.8.2_win64\examples";
 /// MODFLOW 6 processes at a time: the machine is shared with other long jobs.
 const JOBS: usize = 4;
 
-fn examples_dir() -> PathBuf {
-    PathBuf::from(std::env::var("FLORS_EXAMPLES").unwrap_or(DEFAULT_EXAMPLES.into()))
-}
-
-/// Everything a run needs, or None (with the reason printed) when MODFLOW 6 or the
-/// examples are not on this machine.
-fn context() -> Option<run::Ctx> {
-    let Ok(mf6) = std::env::var("FLORS_MF6") else {
-        eprintln!("FLORS_MF6 not set; skipping the golden comparison");
-        return None;
-    };
-    let examples = examples_dir();
-    if !examples.join("runall.bat").exists() {
-        eprintln!("no examples at {}; skipping", examples.display());
-        return None;
-    }
+/// Everything a run on `examples` needs; None only when MODFLOW 6 is missing and skips
+/// are allowed (fixtures/need.rs).
+fn context(examples: PathBuf) -> Option<run::Ctx> {
     Some(run::Ctx {
-        mf6,
+        mf6: need::mf6()?,
         examples,
         cache: cache::root(),
         slots: mf6::Slots::new(JOBS),
+        allow_skip: need::allow_skip(),
     })
 }
 
@@ -109,11 +99,14 @@ fn run_all(ctx: Arc<run::Ctx>, order: Vec<(String, Vec<String>)>) -> Vec<report:
 
 #[test]
 fn every_example_against_flopy_and_the_original() {
-    let order = mf6::run_order(&examples_dir());
+    let Some(examples) = need::examples() else {
+        return;
+    };
+    let order = mf6::run_order(&examples);
     let names: Vec<String> = order.iter().map(|(e, _)| e.clone()).collect();
     let coverage = refs::coverage(&names, &refs::names(&refs::dir()));
     // Missing references fail even where MODFLOW 6 is not available to run the rest.
-    let Some(ctx) = context() else {
+    let Some(ctx) = context(examples) else {
         assert!(
             names.is_empty() || coverage.is_ok(),
             "{}",
@@ -122,10 +115,7 @@ fn every_example_against_flopy_and_the_original() {
         return;
     };
     let only = std::env::var("FLORS_GOLDEN_ONLY").ok();
-    let order: Vec<_> = order
-        .into_iter()
-        .filter(|(e, _)| only.as_ref().is_none_or(|o| e.contains(o.as_str())))
-        .collect();
+    let order = mf6::narrow(order, only.as_deref()).unwrap_or_else(|e| panic!("{e}"));
     let all = run_all(Arc::new(ctx), order);
     for o in &all {
         o.notes
@@ -172,17 +162,51 @@ fn fnv_matches_known_values() {
 }
 
 #[test]
+fn a_filter_matching_no_example_fails() {
+    let order = vec![(
+        "ex-gwf-twri01".to_string(),
+        vec!["ex-gwf-twri01".to_string()],
+    )];
+    assert_eq!(
+        mf6::narrow(order.clone(), Some("twri")).map(|o| o.len()),
+        Ok(1)
+    );
+    assert!(mf6::narrow(order, Some("ex-gwf-twri01x")).is_err());
+    assert!(mf6::narrow(Vec::new(), None).is_err());
+}
+
+#[test]
 fn a_missing_example_or_reference_fails() {
     plants::missing_example_or_reference();
 }
 
 #[test]
 fn a_changed_reference_hash_fails() {
-    let Some(ctx) = context() else { return };
+    let Some(ctx) = need::examples().and_then(context) else {
+        return;
+    };
     plants::changed_reference_hash(&ctx);
 }
 
 #[test]
 fn input_parity_catches_a_changed_number() {
-    plants::changed_input_number(&examples_dir());
+    if let Some(ex) = need::examples() {
+        plants::changed_input_number(&ex);
+    }
+}
+
+#[test]
+fn input_parity_catches_lost_rows_packages_and_words() {
+    if let Some(ex) = need::examples() {
+        plants::lost_input_fails_parity(&ex);
+    }
+}
+
+/// Without MODFLOW 6 or the examples these tests fail, unless the skip is wanted.
+#[test]
+fn a_test_without_mf6_or_examples_fails_unless_skips_are_allowed() {
+    need::fail_unless_skips_allowed(&[
+        "a_changed_reference_hash_fails",
+        "input_parity_catches_a_changed_number",
+    ]);
 }

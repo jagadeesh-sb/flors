@@ -87,22 +87,10 @@ pub fn copy_dir(from: &Path, to: &Path) {
 }
 
 /// Copy the case's example to a fresh folder named after `tag`, apply its patches and run
-/// mf6 there. `None` when FLORS_MF6 is not set.
+/// mf6 there. `None` only when MODFLOW 6 or the examples are missing and skips are allowed.
 pub fn run_case(fx: &J, tag: &str) -> Option<PathBuf> {
-    let Ok(mf6) = std::env::var("FLORS_MF6") else {
-        eprintln!("FLORS_MF6 not set; skipping the MODFLOW 6 run");
-        return None;
-    };
-    let examples = std::env::var("FLORS_EXAMPLES")
-        .map(PathBuf::from)
-        .unwrap_or_else(|_| {
-            Path::new(&mf6)
-                .parent()
-                .unwrap()
-                .parent()
-                .unwrap()
-                .join("examples")
-        });
+    let mf6 = crate::need::mf6()?;
+    let examples = crate::need::examples()?;
     let example = fx.get("example").s();
     let ws = std::env::temp_dir().join(format!("flors_readers_{tag}"));
     let _ = std::fs::remove_dir_all(&ws);
