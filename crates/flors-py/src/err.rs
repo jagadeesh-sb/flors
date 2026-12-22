@@ -16,3 +16,11 @@ pub fn open_err(e: io::Error) -> PyErr {
 pub fn query_err(e: io::Error) -> PyErr {
     PyValueError::new_err(e.to_string())
 }
+
+/// A refused package value, unreadable input or failed write.
+pub fn pkg_err(e: flors::Error) -> PyErr {
+    match e {
+        flors::Error::Io(io) => open_err(io),
+        other => PyValueError::new_err(other.to_string()),
+    }
+}

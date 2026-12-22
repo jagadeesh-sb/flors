@@ -8,8 +8,10 @@ mod grid;
 mod heads;
 mod intersect;
 mod raw;
+mod sim;
 mod text;
 mod ugrid;
+mod value;
 
 use pyo3::prelude::*;
 
@@ -24,6 +26,7 @@ fn _flors(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_class::<grid::VertexGrid>()?;
     m.add_class::<ugrid::UnstructuredGrid>()?;
     m.add_class::<intersect::GridIntersect>()?;
+    m.add_class::<sim::Simulation>()?;
     m.add_function(wrap_pyfunction!(grid::georef_coords, m)?)?;
     m.add_function(wrap_pyfunction!(raw::head_texts, m)?)?;
     m.add_function(wrap_pyfunction!(raw::budget_texts, m)?)?;

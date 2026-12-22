@@ -11,6 +11,7 @@ from ._grids import StructuredGrid
 from ._grids_poly import UnstructuredGrid, VertexGrid
 from ._headfile import HeadFile, UcnFile
 from ._intersect import GridIntersect
+from ._sim import MFModel, MFSimulation, Simulation
 from ._textfiles import CsvFile, Mf6ListBudget, Mf6Obs
 
 ListBudget = Mf6ListBudget
@@ -22,10 +23,13 @@ __all__ = [
     "GridIntersect",
     "HeadFile",
     "ListBudget",
+    "MFModel",
+    "MFSimulation",
     "Mf6ListBudget",
     "Mf6Obs",
     "MfGrdFile",
     "ObsFile",
+    "Simulation",
     "StructuredGrid",
     "UcnFile",
     "UnstructuredGrid",
