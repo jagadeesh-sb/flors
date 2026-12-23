@@ -93,6 +93,12 @@ class BuiltPackage(MFPackage):
         if not multi:
             for old in [p for p in model.packagelist if p.package_type == ptype]:
                 model.remove_package(old)
+        elif pname is not None and any(p.package_type == ptype for p in model.packagelist):
+            # FloPy's register_package: a given name already in the model replaces the
+            # latest package holding it, once a package of this type is there.
+            named = [p for p in model.packagelist if p.package_name == pname]
+            if named:
+                model.remove_package(named[-1])
         fname, pname = model_names(model, ptype, multi, filename, pname)
         i = _flors.add_package(parent.simulation._s, model.name, self.component, fname, pname)
         MFPackage.__init__(self, parent.simulation, model, i, self.component, fname, pname)

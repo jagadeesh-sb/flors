@@ -93,6 +93,27 @@ def test_package_names_are_lower_case_as_in_flopy(scratch):
     assert _names(a) == _names(b)
 
 
+def _named_twice(fp, ws):
+    """Two CHD packages given one name, after a WEL of another name."""
+    sim = fp.mf6.MFSimulation(sim_name="n", sim_ws=ws, verbosity_level=0)
+    fp.mf6.ModflowTdis(sim)
+    fp.mf6.ModflowIms(sim)
+    gwf = fp.mf6.ModflowGwf(sim, modelname="n")
+    fp.mf6.ModflowGwfdis(gwf, nlay=1, nrow=1, ncol=3)
+    fp.mf6.ModflowGwfwel(gwf, pname="w", stress_period_data=[((0, 0, 1), -1.0)])
+    fp.mf6.ModflowGwfchd(gwf, pname="C", stress_period_data=[((0, 0, 0), 1.0)])
+    fp.mf6.ModflowGwfchd(gwf, pname="c", stress_period_data=[((0, 0, 2), 2.0)])
+    return sim
+
+
+def test_a_package_given_a_name_already_there_replaces_it(scratch):
+    a, b = _named_twice(flors, scratch / "a"), _named_twice(flopy, scratch / "b")
+    assert _names(b) == [("n", "dis", "n.dis"), ("n", "w", "n.wel"), ("n", "c", "n.chd")]
+    assert _names(a) == _names(b)
+    rows = [s.get_model().chd.stress_period_data.get_data(key=0) for s in (a, b)]
+    assert [list(r["cellid"]) for r in rows] == [[(0, 0, 2)]] * 2
+
+
 def _solutions(sim):
     """The solution group as (file, models) rows, read from the written mfsim.nam."""
     sim.write_simulation()
