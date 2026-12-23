@@ -1,9 +1,11 @@
 # flors for Python
 
 A Python package with FloPy's names on top of flors, the Rust rewrite of FloPy for
-MODFLOW 6. Reading output, building grids, intersecting shapes, and loading, editing,
-writing and running a simulation keep FloPy 3.12.0's class names, argument names, array
-shapes and dtypes, so a MODFLOW 6 script can switch by changing its import. Some arguments
+MODFLOW 6. Reading output, building grids, intersecting shapes, building a simulation
+from nothing, and loading, editing, writing and running a simulation keep FloPy 3.12.0's
+class names, argument names, array shapes and dtypes, so a MODFLOW 6 script can switch by
+changing its import. The build classes and what they cover are in
+[docs/python.md](../../docs/python.md#building-a-simulation-from-nothing). Some arguments
 are accepted but have no effect yet; "Not wrapped yet" below lists them.
 
 The native part (`flors._flors`, built with PyO3 and the `numpy` crate) only moves data
@@ -111,8 +113,16 @@ Each item is not built yet. Unless marked otherwise, it belongs to a later pass 
 step 6 (this Python package); items marked "out of scope" stay in FloPy for now, as
 `pm/parity.md` records.
 
-- Building a simulation from nothing in Python: `MFSimulation()` raises
-  NotImplementedError. Load an existing simulation instead.
+- Parts of building a simulation from nothing in Python (each raises
+  NotImplementedError): the child packages TAS, ATS, TVK, TVS, NCF, GNC, HPC and the
+  exchange movers MVR, MVT and MVE; child classes such as `ModflowUtlts` made on their own
+  with a package as parent; `ModflowUtllaktab`, `ModflowUtlsfrtab`, `ModflowUtlspc` and
+  `ModflowUtlspca`; arrays given as a dict (FACTOR, IPRN, external files);
+  `loading_package=True`; `model_rel_path`; and simulation-level packages added to a
+  loaded simulation. The build arguments `verbosity_level`, `write_headers`, `use_pandas`
+  and `lazy_io` have no effect yet. `.empty()` templates and `get_package_list` are not
+  built yet. After `remove_package`, FloPy writes the other packages of the model name
+  file in reverse order; flors keeps their order.
 - `load_only`, `run_simulation(report=True)` and parallel runs (`processors`) raise
   NotImplementedError.
 - Arguments accepted and ignored: `MFSimulation.load`'s `strict`, `verbosity_level`,
