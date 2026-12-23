@@ -173,9 +173,10 @@ Linux x86_64 and macOS arm64 and x86_64 too, but those jobs have not run yet.
   a new `mf6` process.
 - Building a simulation from nothing in Python: `MFSimulation()` raises
   `NotImplementedError`. Load one, or build it in Rust.
-- Postprocessing, zone budgets, MODPATH, Gridgen and Triangle wrappers, PRT
-  track readers, external and binary array writing, and the model `output`
-  accessor in Python. [pm/parity.md](pm/parity.md) and
+- Postprocessing, FloPy's Python `ZoneBudget` class (zone budgets with zbud6,
+  `ZoneBudget6`, are built), MODPATH, Gridgen and Triangle wrappers, PRT track
+  readers, external and binary array writing, and the model `output` accessor in
+  Python. [pm/parity.md](pm/parity.md) and
   [crates/flors-py/README.md](crates/flors-py/README.md) have the full lists.
 - A release on crates.io or PyPI.
 

@@ -97,7 +97,9 @@ the full list is:
   `NotImplementedError`.
 - Some FloPy arguments are accepted and ignored, among them `strict`, `verbosity_level`,
   `write_headers` and `silent`.
-- The `output` accessor on models, ZoneBudget, MODPATH, Gridgen and Triangle,
+- The `output` accessor on models (so `model.output.zonebudget`; build
+  `flors.ZoneBudget6` and `flors.ZoneFile6` instead), `ZoneBudget6.load`,
+  `ZoneFile6.load`, FloPy's `ZoneBudget` class, MODPATH, Gridgen and Triangle,
   postprocessing, plotting and export.
 
 ## Tests

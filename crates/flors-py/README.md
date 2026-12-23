@@ -71,6 +71,10 @@ their FloPy modules, for the parts listed below.
   structured and vertex grids), `get_lrc`, `get_node` and `get_cell_vertices`.
 - `GridIntersect` (shapely method, world coordinates): points, lines and polygons,
   `min_area_fraction`, and `points_to_cellids`.
+- Zone budgets: `ZoneBudget6` and `ZoneFile6` (also `flors.utils.zonbud`) with
+  `add_package`, `write_input`, `run_model`, `get_budget` (`names`, `zones`, `net`,
+  `pivot`), `get_dataframes` and `get_volumetric_budget`; `ZoneFile6.layered = True` writes
+  IZONE LAYERED, which FloPy does not write.
 - `MFSimulation.load`, `get_model`, `get_package`, `model_names`, `set_sim_path`,
   `write_simulation`, `run_simulation`; `MFModel` packages by type, name or file name, and
   `modelgrid`; every package variable as a data object with `.array`, `get_data`,
@@ -88,7 +92,8 @@ ex-gwf-rad-disu for DISU, ex-gwt-mt3dms-p01a for GWT, ex-gwe-danckwerts for GWE)
 their output with FloPy 3.12.0 and with flors, and requires equal values, shapes and dtypes.
 Values stored in files compare exactly. GridIntersect lengths and areas are computed
 geometry and compare to a relative 1e-11. Each test file also plants a fault and requires
-the comparison to catch it. `FLORS_EXAMPLES` points at another examples folder.
+the comparison to catch it. `FLORS_EXAMPLES` points at another examples folder. The zone
+budget tests run zbud6 from the folder of `FLORS_MF6`.
 
 ## Speed
 
@@ -146,7 +151,9 @@ step 6 (this Python package); items marked "out of scope" stay in FloPy for now,
 - GridIntersect: GeoDataFrame results, `contains_centroid`, `handle_z`, `local=True`, and
   polygon pieces in `ixshapes` (the areas are there; the pieces are None).
 - `VertexGrid` built from `cell1d`.
-- The `output` accessor on models, ZoneBudget, MODPATH, Gridgen and Triangle wrappers.
+- The `output` accessor on models (so `model.output.zonebudget`), `ZoneBudget6.load`,
+  `ZoneFile6.load` and `ZoneBudget6.export`, FloPy's `ZoneBudget` class, MODPATH, Gridgen
+  and Triangle wrappers.
 - Out of scope: plotting (`PlotMapView`, `PlotCrossSection`), export (NetCDF,
   shapefiles, VTK), CRS handling and rasters.
 - MODFLOW 2005 and other pre-MODFLOW 6 models.

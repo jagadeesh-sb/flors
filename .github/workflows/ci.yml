@@ -54,7 +54,9 @@ jobs:
           if [ ! -f "$dist/examples/runall.bat" ]; then
             cp "$dist/examples/runall.sh" "$dist/examples/runall.bat"
           fi
-          chmod +x "$dist/bin/${{ matrix.mf6_exe }}"
+          # Python's zipfile drops the archive's file modes, so the programs are made
+          # executable here; the zone budget tests run zbud6 from the same folder.
+          chmod +x "$dist/bin/${{ matrix.mf6_exe }}" "$dist/bin/zbud6"*
           "$dist/bin/${{ matrix.mf6_exe }}" -v
           echo "FLORS_MF6=$dist/bin/${{ matrix.mf6_exe }}" >> "$GITHUB_ENV"
           echo "FLORS_EXAMPLES=$dist/examples" >> "$GITHUB_ENV"

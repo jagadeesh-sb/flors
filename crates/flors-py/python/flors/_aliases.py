@@ -12,6 +12,7 @@ from ._headfile import HeadFile, UcnFile
 from ._intersect import GridIntersect
 from ._sim import MFModel, MFSimulation
 from ._textfiles import CsvFile, Mf6ListBudget, Mf6Obs
+from ._zonbud import ZoneBudget6, ZoneFile6
 
 _LAYOUT = {
     "mf6": {"MFSimulation": MFSimulation, "MFModel": MFModel},
@@ -24,7 +25,10 @@ _LAYOUT = {
         "Mf6ListBudget": Mf6ListBudget,
         "Mf6Obs": Mf6Obs,
         "UcnFile": UcnFile,
+        "ZoneBudget6": ZoneBudget6,
+        "ZoneFile6": ZoneFile6,
     },
+    "utils.zonbud": {"ZoneBudget6": ZoneBudget6, "ZoneFile6": ZoneFile6},
     "utils.gridintersect": {"GridIntersect": GridIntersect},
     "utils.observationfile": {"CsvFile": CsvFile, "Mf6Obs": Mf6Obs},
     "utils.binaryfile": {
