@@ -15,11 +15,12 @@ There is no release on PyPI yet. Build the wheel from this repository. You need 
 python -m pip install maturin
 cd crates/flors-py
 python -m maturin build --release
-python -m pip install --force-reinstall ../../target/wheels/flors-0.1.0-cp312-cp312-win_amd64.whl
+python -m pip install --force-reinstall ../../target/wheels/flors-0.1.0-cp310-abi3-win_amd64.whl
 ```
 
-The wheel name follows your Python version and platform. Only a CPython 3.12 wheel for
-Windows x64 has been built and tested so far (`pyproject.toml` allows Python 3.9 or newer).
+The wheel uses Python's stable ABI (abi3), so one wheel per platform is tagged for CPython
+3.10 and newer; its name ends in your platform. Only the Windows x64 wheel has been built
+and tested so far, on CPython 3.12 (`pyproject.toml` allows Python 3.10 or newer).
 The CI workflow builds and tests a wheel on Linux too, but it has not run yet. shapely is
 optional; with it, point and line intersections carry shapely geometries in `ixshapes`.
 

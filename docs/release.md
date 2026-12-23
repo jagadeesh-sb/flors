@@ -139,9 +139,6 @@ required once they have passed.
 - [ ] `Cargo.lock` holds serde 1.0.229, which crates.io marks as yanked (`cargo package`
       warns about it). serde is used by the tests only, through `serde_json`; update it
       (`cargo update -p serde`) and rerun the tests.
-- [ ] `docs/python.md` still names the wheel built before abi3
-      (`flors-0.1.0-cp312-cp312-win_amd64.whl`); the abi3 wheel is
-      `flors-0.1.0-cp310-abi3-win_amd64.whl`.
 - [ ] `CHANGELOG.md`: replace "(unreleased)" with the date; `CITATION.cff`: add
       `date-released`; `README.md`: drop "Version 0.1.0 is not released yet" and the
       install-from-source steps once the packages are up.
