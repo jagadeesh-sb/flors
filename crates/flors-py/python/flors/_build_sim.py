@@ -167,15 +167,3 @@ def register_model(sim, model):
     sim._models.append(model)
     if st["solutions"]:
         register_solution(sim, st["solutions"][0], [model.name])
-
-
-def remove_sim_package(sim, pkg):
-    """Take a solution or an exchange out of the simulation."""
-    st = _state(sim)
-    _flors.remove_package(sim._s, None, pkg._i)
-    for key in ("solutions", "exchanges", "group"):
-        if pkg in st[key]:
-            st[key].remove(pkg)
-    st["models"].pop(id(pkg), None)
-    _reorder(sim)
-    _push_solutions(sim)
