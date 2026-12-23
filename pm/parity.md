@@ -1,6 +1,6 @@
 # FloPy 3.12.0 to flors parity checklist
 
-First written from the installed FloPy 3.12.0 (`C:\Users\saija\AppData\Local\Programs\Python\Python312\Lib\site-packages\flopy`), flors `crates/flors/src/*.rs`, `tests/*.rs`, `STATUS.md`, `pm/decisions/0001`, and the MODFLOW 6.8.2 Fortran source where noted, with probes run only in the scratchpad (`C:\Users\saija\AppData\Local\Temp\claude\s\071071594827\scratchpad\fp1` for a FloPy write, `...\scratchpad\probe` for a throwaway crate that uses flors by path).
+First written from the installed FloPy 3.12.0 (`<python>\Lib\site-packages\flopy`), flors `crates/flors/src/*.rs`, `tests/*.rs`, `STATUS.md`, `pm/decisions/0001`, and the MODFLOW 6.8.2 Fortran source where noted, with probes run only in the scratchpad (`<scratch>\fp1` for a FloPy write, `...\scratchpad\probe` for a throwaway crate that uses flors by path).
 
 Updated on 22 Dec 2026 against branch integrate/wave-b (merge d2c69f1). The first version (commit 617a79c) marked as not built several parts that already existed when it was committed, among them `load_simulation`; every flors note below was checked again against the source tree and the tests. Marks: `[x]` means built and covered by the test named on the line; words after "not built yet" on a ticked line name the parts still missing. `[ ]` means not built, or built only in part. Rust tests are in `crates/flors/tests` (`tests/api.rs` and so on); Python tests are `crates/flors-py/tests/test_*.py`; "golden" means `tests/golden.rs` with `scripts/golden.py`, whose results are in `bench/README.md`.
 

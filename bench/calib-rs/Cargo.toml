@@ -1,0 +1,15 @@
+[package]
+name = "flors-calib"
+description = "Calibration-loop benchmark: flors from Rust, for bench/scripts/calib_loop.py"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+# Its own workspace, so the main workspace's members and gates are left as they are.
+[workspace]
+
+[dependencies]
+flors = { path = "../../crates/flors" }
+
+[profile.release]
+debug = false

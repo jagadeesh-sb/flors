@@ -1,15 +1,17 @@
-# flors status (22 Dec 2026, branch integrate/wave-b)
+# flors status (22 Dec 2026, branch docs/project-files, from integrate/wave-c)
 
 flors = FloPy in Rust, for MODFLOW 6 only. Design: `pm/decisions/0001`. Feature by feature
-against FloPy 3.12.0: `pm/parity.md`. Paths below are under `crates/flors` unless named.
+against FloPy 3.12.0: `pm/parity.md`. Documentation: `docs/README.md`. Paths below are
+under `crates/flors` unless named. Licence: not chosen yet.
 
 ## Done and tested
 
 - All 130 MODFLOW 6.8.2 definition files embedded and parsed (`src/dfn.rs`);
-  `tests/definitions.rs`.
-- One writer for every component, checking names and kinds when set and refusing a package
-  that lacks a required variable; FloPy's defaults on request with `fill_defaults`
-  (`src/package/`); `tests/definitions.rs`, `tests/api.rs`.
+  `tests/definitions.rs`. They equal the release's `dfns` folder apart from line endings
+  (`NOTICE`).
+- One writer for every component, checking names, kinds and blocks when set, refusing NaN
+  and infinity, and refusing a package that lacks a required variable; FloPy's defaults on
+  request with `fill_defaults` (`src/package/`); `tests/definitions.rs`, `tests/api.rs`.
 - Simulation and model name files, solutions and solution groups, exchanges, finding,
   renaming and removing packages and models, `set_sim_path`, running mf6 (`src/sim/`);
   `tests/api.rs`, `tests/lesson2.rs`.
@@ -20,25 +22,33 @@ against FloPy 3.12.0: `pm/parity.md`. Paths below are under `crates/flors` unles
   (`src/output/`); `tests/readers.rs`.
 - Step 2, loading existing MODFLOW 6 input (`src/load/`, `load_simulation`); `tests/load.rs`,
   `tests/examples.rs`.
-- Step 3, all 113 official examples: flors loads, writes and runs each one, and its outputs
-  equal the original run and FloPy's run bit for bit (counts and timings in
-  `bench/README.md`); `tests/examples.rs`, `tests/golden.rs`.
+- Step 3, all 113 official examples (runs of 22 and 23 Dec 2026): flors loads, writes and
+  runs each one with output bit-identical to the original run (685 of 685 output files)
+  and to FloPy's run (3531 of 3531 series); input parity 17,107,776 numbers exact, 0
+  differ; FloPy loads, writes and runs 113 of 113. Counts and timings in
+  `bench/README.md`; `tests/examples.rs`, `tests/golden.rs`.
 - Step 5, grid tools: structured, vertex and unstructured grids, a model's grid from its
   DIS, DISV or DISU package, and GridIntersect for points, lines and polygons (`src/grid/`,
   `src/model_grid.rs`); `tests/grids.rs`, `tests/api.rs`.
 - Model time from TDIS (`src/time.rs`) and a model's output files and readers, as FloPy's
   `model.output` (`src/sim/output.rs`); `tests/api.rs`.
-- Step 6, first pass of the Python package with FloPy's names (`crates/flors-py`); its
-  tests are in `crates/flors-py/tests`, and `crates/flors-py/README.md` lists what is wrapped
-  and what is not wrapped yet.
+- Step 6, first pass of the Python package with FloPy's names (`crates/flors-py`); 212
+  Python tests passed. `crates/flors-py/README.md` lists what is wrapped and what is not
+  wrapped yet.
+- Review: an independent review found 36 issues; 35 are fixed (33 with a test that failed first, 2 in doc comments), and 1 is fixed only in part (Python column names for MAW, SFR and LAK; the rest is listed as not built) (`tests/review_core.rs` and the `fix(...)` commits of wave C).
+- Project files, 22 Dec 2026: `docs/` (inputs, outputs, Python, architecture,
+  differences), three Rust examples in `examples/` (each run with MODFLOW 6.8.2),
+  `NOTICE`, `CITATION.cff`, `CHANGELOG.md`, `CONTRIBUTING.md`, and a CI workflow
+  `.github/workflows/ci.yml` that has not run yet.
 
 ## Run the tests
 
 ```sh
 set FLORS_MF6=<path to mf6.exe>
-cargo test --release -p flors -- --skip every_example
+cargo test --release -p flors -- --skip every_example --test-threads=2
 ```
 
+Run on 22 Dec 2026 with FLORS_MF6 set: 91 passed, 0 failed, 4 filtered out, 49 s.
 `--skip every_example` leaves out the tests that go through all 113 examples:
 `every_example_gives_identical_output` (`tests/examples.rs`) and
 `every_example_against_flopy_and_the_original` (`tests/golden.rs`) run MODFLOW 6 on every
@@ -46,26 +56,14 @@ example and are slow; `every_example_model_matches_flopy` and
 `model_outputs_match_flopy_on_every_example` (`tests/api.rs`) load every example without
 running MODFLOW 6. To run one slow test on a few examples, set `FLORS_EXAMPLES_ONLY=NAME`
 (examples test) or `FLORS_GOLDEN_ONLY=NAME` (golden test); each keeps the examples whose
-name contains NAME. Run with `--skip every_example` on 22 Dec, FLORS_MF6 set: 70 passed,
-4 filtered out.
+name contains NAME. `CONTRIBUTING.md` has every variable and the golden steps.
 
-These tests need FLORS_MF6. Without it they return early and pass without checking
-anything:
-
-- `tests/lesson2.rs`: `lesson2_matches_flopy`, `changed_pumping_is_detected`.
-- `tests/readers.rs`: `dis_outputs_match_flopy`, `disv_outputs_match_flopy`,
-  `disu_outputs_match_flopy`, `gwt_outputs_match_flopy`, `gwe_outputs_match_flopy`,
-  `planted_value_changes_fail_the_comparison`.
-- `tests/api.rs`: `added_exchange_and_solution_group_run_like_the_original`,
-  `set_sim_path_carries_data_files`, `model_output_files_open_after_a_run`.
-- `tests/examples.rs`: `changed_input_is_detected`, `every_example_gives_identical_output`.
-- `tests/golden.rs`: `every_example_against_flopy_and_the_original`,
-  `a_changed_reference_hash_fails`.
-
-Tests that read the official examples look in FLORS_EXAMPLES, or in the MODFLOW 6.8.2
-`examples` folder on this machine, and return early when neither exists. The Python tests
-are run with `python -m pytest crates/flors-py/tests` after building the wheel (see
-`crates/flors-py/README.md`).
+Tests that run MODFLOW 6 or read the official examples find them through
+`tests/fixtures/need.rs` and fail when either is missing, unless `FLORS_ALLOW_SKIP=1` asks
+for the skip, which is then printed. The examples are found in FLORS_EXAMPLES, else beside
+the FLORS_MF6 distribution, else this machine's MODFLOW 6.8.2 folder. The Python tests
+are run with `python -m pytest crates/flors-py/tests` after building the wheel
+(`docs/python.md`).
 
 ## Not built yet, in order
 
@@ -78,5 +76,20 @@ Python, and others) are listed in `pm/parity.md`.
 
 ## Open
 
-- House gates (`smart-bhujal-code`) are Python-only. `cargo fmt` and `cargo clippy` are run
-  by hand before each commit; no Rust gate (CI job, hook or coverage floor) is set up yet.
+- CI has not run: the repository has had no GitHub Actions run. The YAML parses, each run
+  block passes `bash -n`, and the golden steps were tried on one example on this machine.
+  Linux has not been tried at all; on Linux, CI installs whatever numpy FloPy 3.12.0 pulls
+  in (2.2 or newer), while every local run used numpy 1.26.4.
+- `tests/review_core.rs` `loaded_and_written_wel_keeps_period_one_in_mf6` still returns
+  early and passes when FLORS_MF6 or the examples are missing; it does not use
+  `tests/fixtures/need.rs` like the other tests.
+- Without FLORS_GOLDEN_CACHE and LOCALAPPDATA (Linux), `scripts/golden_cache.py` uses
+  `~/.cache` and `tests/golden/harness/cache.rs` the temporary folder, so the two do not
+  share runs. CI sets FLORS_GOLDEN_CACHE.
+- `ruff check` reports 3 findings in `scripts/fixtures_grids.py` and
+  `scripts/fixtures_readers.py`, and `ruff format --check` 4 files in `scripts/`;
+  `crates/flors-py` is clean. CI runs no ruff step for that reason.
+- `crates/flors/Cargo.toml` names `README.md` at the repository root as the crate readme;
+  the root README was added in wave D.
+- Licence: not chosen yet (Apache-2.0 or CC0). The manifests still say `CC0-1.0`; they
+  were left as they are until the owner decides.

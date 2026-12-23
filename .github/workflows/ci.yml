@@ -1,0 +1,102 @@
+name: CI
+
+# Not run yet: written and checked with a YAML parser on 22 Dec 2026, before the
+# repository had a GitHub Actions run.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+env:
+  MF6_VERSION: "6.8.2"
+  CARGO_TERM_COLOR: always
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            mf6_dist: mf6.8.2_linux
+            mf6_exe: mf6
+          - os: windows-latest
+            mf6_dist: mf6.8.2_win64
+            mf6_exe: mf6.exe
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy, rustfmt
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: MODFLOW 6.8.2 from the official release
+        run: |
+          tmp=$(cd "$RUNNER_TEMP" && (pwd -W 2>/dev/null || pwd))
+          curl -sSfL -o "$tmp/mf6.zip" \
+            "https://github.com/MODFLOW-ORG/modflow6/releases/download/$MF6_VERSION/${{ matrix.mf6_dist }}.zip"
+          unzip -q "$tmp/mf6.zip" -d "$tmp"
+          dist="$tmp/${{ matrix.mf6_dist }}"
+          # The tests and scripts/golden.py take the run order from runall.bat. The Linux
+          # archive has the same cd lines in runall.sh.
+          if [ ! -f "$dist/examples/runall.bat" ]; then
+            cp "$dist/examples/runall.sh" "$dist/examples/runall.bat"
+          fi
+          chmod +x "$dist/bin/${{ matrix.mf6_exe }}"
+          "$dist/bin/${{ matrix.mf6_exe }}" -v
+          echo "FLORS_MF6=$dist/bin/${{ matrix.mf6_exe }}" >> "$GITHUB_ENV"
+          echo "FLORS_EXAMPLES=$dist/examples" >> "$GITHUB_ENV"
+          echo "FLORS_GOLDEN_CACHE=$tmp/golden-cache" >> "$GITHUB_ENV"
+
+      - name: Python packages
+        run: python -m pip install flopy==3.12.0 maturin==1.16.0 pytest shapely numba
+
+      - name: Format
+        run: cargo fmt --all --check
+
+      - name: Clippy
+        run: cargo clippy --workspace --all-targets -- -D warnings
+
+      # A subset, not all 113 examples: one full pass of scripts/golden.py took 2378 s
+      # on 22 Dec 2026, before the Rust side. ex-gwf-twri01 is also the example the
+      # planted golden tests use; ex-gwf-u1 picks six DISV and GWF-GWF exchange examples;
+      # ex-gwt-mt3dms-p01 picks four flow and transport examples.
+      - name: FloPy references for the golden subset
+        run: |
+          for only in ex-gwf-twri01 ex-gwf-u1 ex-gwt-mt3dms-p01; do
+            python scripts/golden.py --only "$only" --jobs 2
+          done
+
+      - name: Rust tests
+        run: cargo test --release -p flors -- --skip every_example --test-threads=2
+
+      - name: Golden subset, flors against FloPy and the original run
+        run: |
+          for only in ex-gwf-twri01 ex-gwf-u1 ex-gwt-mt3dms-p01; do
+            FLORS_GOLDEN_ONLY="$only" cargo test --release -p flors --test golden \
+              every_example_against_flopy_and_the_original -- --test-threads=2
+          done
+
+      - name: Examples
+        run: |
+          cargo run --release --example build_and_run
+          cargo run --release --example load_edit_run
+          cargo run --release --example read_outputs
+
+      - name: Python wheel
+        working-directory: crates/flors-py
+        run: |
+          python -m maturin build --release --out dist
+          python -m pip install --no-index --find-links dist flors
+
+      - name: Python tests
+        run: python -m pytest crates/flors-py/tests -q

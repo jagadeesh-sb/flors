@@ -4,8 +4,26 @@ description = "MODFLOW 6 model building, writing, running and reading in Rust, d
 version.workspace = true
 edition.workspace = true
 license.workspace = true
+repository = "https://github.com/jagadeesh-sb/flors"
+readme = "../../README.md"
+keywords = ["modflow", "groundwater", "hydrology", "flopy", "modflow6"]
+categories = ["science::geo", "simulation", "parser-implementations"]
 
 [dependencies]
 
 [dev-dependencies]
 serde_json = { version = "1", features = ["float_roundtrip"] }
+
+
+# The examples live in the repository's examples/ folder.
+[[example]]
+name = "build_and_run"
+path = "../../examples/build_and_run.rs"
+
+[[example]]
+name = "load_edit_run"
+path = "../../examples/load_edit_run.rs"
+
+[[example]]
+name = "read_outputs"
+path = "../../examples/read_outputs.rs"

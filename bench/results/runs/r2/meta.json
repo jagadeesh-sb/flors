@@ -1,0 +1,116 @@
+{
+ "run": "r2",
+ "machine": {
+  "cpu": "Intel64 Family 6 Model 186 Stepping 2, GenuineIntel",
+  "logical_cpus": 16,
+  "memory_gb": 25.4,
+  "os": "Windows-11-10.0.26300-SP0",
+  "python": "3.12.10"
+ },
+ "git_head": "1b6f78e4389e07abdfb98a9ab4e0e327b6fb48e0",
+ "flors_python_from": "<scratch>\\pylib\\flors\\__init__.py",
+ "started": "2026-12-23T00:04:40+05:30",
+ "steps": {
+  "import": {
+   "before": {
+    "time": "2026-12-23T00:04:46+05:30",
+    "processes": {
+     "mf6": 0,
+     "cargo": 0,
+     "rustc": 0,
+     "python": 2
+    },
+    "cpu_percent": 1.8,
+    "free_memory_gb": 7.38,
+    "busy": false
+   },
+   "wall_s": 23.76304650004022
+  },
+  "flors": {
+   "before": {
+    "time": "2026-12-23T00:05:13+05:30",
+    "processes": {
+     "mf6": 0,
+     "cargo": 0,
+     "rustc": 0,
+     "python": 3
+    },
+    "cpu_percent": 8.9,
+    "free_memory_gb": 7.37,
+    "busy": false
+   },
+   "wall_s": 651.4873433999019
+  },
+  "flopy": {
+   "before": {
+    "time": "2026-12-23T00:16:08+05:30",
+    "processes": {
+     "mf6": 0,
+     "cargo": 0,
+     "rustc": 0,
+     "python": 2
+    },
+    "cpu_percent": 7.8,
+    "free_memory_gb": 7.52,
+    "busy": false
+   },
+   "wall_s": 828.3119385000318
+  },
+  "calib": {
+   "before": {
+    "time": "2026-12-23T00:29:59+05:30",
+    "processes": {
+     "mf6": 0,
+     "cargo": 0,
+     "rustc": 0,
+     "python": 2
+    },
+    "cpu_percent": 2.0,
+    "free_memory_gb": 7.37,
+    "busy": false
+   },
+   "wall_s": 30.74268970009871
+  }
+ },
+ "wait": {
+  "before_wait": {
+   "time": "2026-12-23T00:04:43+05:30",
+   "processes": {
+    "mf6": 0,
+    "cargo": 0,
+    "rustc": 0,
+    "python": 2
+   },
+   "cpu_percent": 1.7,
+   "free_memory_gb": 7.38,
+   "busy": false
+  },
+  "at_start": {
+   "time": "2026-12-23T00:04:43+05:30",
+   "processes": {
+    "mf6": 0,
+    "cargo": 0,
+    "rustc": 0,
+    "python": 2
+   },
+   "cpu_percent": 1.7,
+   "free_memory_gb": 7.38,
+   "busy": false
+  },
+  "waited_s": 3.0,
+  "still_busy": false
+ },
+ "after": {
+  "time": "2026-12-23T00:30:33+05:30",
+  "processes": {
+   "mf6": 0,
+   "cargo": 0,
+   "rustc": 0,
+   "python": 2
+  },
+  "cpu_percent": 9.2,
+  "free_memory_gb": 7.26,
+  "busy": false
+ },
+ "finished": "2026-12-23T00:30:33+05:30"
+}
