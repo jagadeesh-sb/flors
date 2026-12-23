@@ -1,6 +1,6 @@
 """Build scripts written for the build tests (see test_build_cases.py): flow and
-transport, a vertex grid, heat transport, and every argument form. This file holds no
-tests."""
+transport, a vertex grid, heat transport, every argument form, an exchange, and child
+packages changed after their parent was built. This file holds no tests."""
 
 import numpy as np
 
@@ -288,5 +288,41 @@ def exg(fp, ws, mf6, fault=1.0):
         exchangedata=data,
         print_flows=True,
         observations={"exg.obs.csv": [("q1", "FLOW-JA-FACE", 1), ("q5", "FLOW-JA-FACE", 5)]},
+    )
+    return sim
+
+
+def children(fp, ws, mf6, fault=1.0):
+    """Child packages changed after their parent was built: the time series given to the
+    constructor replaced with ``ts.initialize``, then the observations of the same package
+    changed through ``pkg.obs``."""
+    sim = fp.mf6.MFSimulation(sim_name="kids", sim_ws=ws, exe_name=mf6)
+    fp.mf6.ModflowTdis(sim, nper=1, perioddata=[(10.0, 5, 1.0)])
+    fp.mf6.ModflowIms(sim)
+    gwf = fp.mf6.ModflowGwf(sim, modelname="kids", save_flows=True)
+    fp.mf6.ModflowGwfdis(gwf, nlay=1, nrow=1, ncol=10, delr=10.0, top=10.0, botm=0.0)
+    fp.mf6.ModflowGwfnpf(gwf, k=1.0)
+    fp.mf6.ModflowGwfic(gwf, strt=5.0)
+    chd = fp.mf6.ModflowGwfchd(
+        gwf,
+        stress_period_data=[((0, 0, 0), "lvl"), ((0, 0, 9), 2.0)],
+        timeseries={
+            "time_series_namerecord": "lvl",
+            "interpolation_methodrecord": "linear",
+            "timeseries": [(0.0, 9.0), (10.0, 8.0)],
+        },
+        observations={"kids.chd.csv": [("q0", "CHD", (0, 0, 0))]},
+    )
+    chd.ts.initialize(
+        time_series_namerecord="lvl",
+        interpolation_methodrecord="linear",
+        timeseries=[(0.0, 7.0 * fault), (10.0, 6.0)],
+    )
+    chd.obs.digits = 10
+    fp.mf6.ModflowGwfoc(
+        gwf,
+        head_filerecord="kids.hds",
+        budget_filerecord="kids.cbc",
+        saverecord=[("HEAD", "ALL"), ("BUDGET", "ALL")],
     )
     return sim

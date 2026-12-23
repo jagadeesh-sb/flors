@@ -115,8 +115,9 @@ What is built:
 The tests (`crates/flors-py/tests/test_build_*.py`) build each script twice, once with
 FloPy 3.12.0 and once with flors: FloPy's `mf6_tutorial01.py`, its data tutorials 01 to
 03 (`mf6_data_tutorial01.py` to `03.py`), a flow and transport model with two solutions,
-a DISV model, a heat transport model, a model with every argument form above, and two
-flow models joined by an exchange. FloPy writes with headers off and 17 significant
+a DISV model, a heat transport model, a model with every argument form above, two
+flow models joined by an exchange, and a package whose time series are replaced with
+`ts.initialize` before its observations are changed through `pkg.obs`. FloPy writes with headers off and 17 significant
 digits. Both folders are then read with FloPy's loader and every value of every package is
 compared, number by number. MODFLOW 6 is run on both, except for data tutorials 02 and 03
 (their model names are longer than the 16 characters MODFLOW 6.8.2 allows, for FloPy's

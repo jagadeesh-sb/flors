@@ -17,6 +17,7 @@ CASES = {
     "gwe": c2.gwe,
     "forms": c2.forms,
     "exg": c2.exg,
+    "children": c2.children,
 }
 # The documentation does not run these two, and MODFLOW 6.8.2 refuses both, for FloPy's
 # files and for flors': their model names are longer than the 16 characters it allows.

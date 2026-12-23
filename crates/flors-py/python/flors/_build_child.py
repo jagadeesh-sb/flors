@@ -97,11 +97,20 @@ class ChildGroup:
         owner = None if p._model is None else p._model.name
         _flors.remove_children(p._sim._s, owner, p._i, BUILT[self._ctype])
         self._items.clear()
+        _renumber(p)
         return self._new(filename, data)
 
     def append_package(self, filename=None, pname=None, **data):
         """Add one more child of this type."""
         return self._new(filename, data)
+
+
+def _renumber(parent):
+    """Native positions of the children left after a removal. The native list keeps their
+    order, so a child of another type that sat after the removed ones moves up."""
+    kids = sorted((c for g in parent._children.values() for c in g._items), key=lambda c: c._j)
+    for j, child in enumerate(kids):
+        child._j = j
 
 
 def _var(component, arg):
