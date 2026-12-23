@@ -131,7 +131,11 @@ class ZoneBudget6:
         if nam_file is None:
             nam_file = os.path.join(self._name + self._extension)
         exe = _resolve_exe(exe_name)
-        success, _ = _flors.zonbud_run(exe, str(nam_file), str(self._model_ws), silent)
+        success, lines = _flors.zonbud_run(exe, str(nam_file), str(self._model_ws), True)
+        # Printed here, not by Rust, so the lines go to sys.stdout as FloPy's do.
+        if not silent:
+            for line in lines:
+                print(line)
         return success, []
 
     def _zonenames(self):

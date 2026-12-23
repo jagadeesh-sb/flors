@@ -135,3 +135,17 @@ def test_run_model_finds_the_program_as_flopy_does(runs, tmp_path, monkeypatch):
     for zb in (theirs, ours):
         with pytest.raises(FileNotFoundError):
             zb.run_model(exe_name="no_such_zbud6", silent=True)
+
+
+def test_run_model_prints_zbud6_output_as_flopy_does(runs, tmp_path, capsys):
+    """Not silent, both print zbud6's lines through Python's print, so a notebook or
+    ``capsys`` sees them; FloPy prints the program's path first."""
+    theirs, ours, *_ = build_pair(runs["disv"], tmp_path, "mod3")
+    capsys.readouterr()
+    theirs.run_model(exe_name=ZBUD6)
+    want = capsys.readouterr().out.splitlines()
+    ours.run_model(exe_name=ZBUD6)
+    got = capsys.readouterr().out.splitlines()
+    assert want[0].startswith("FloPy is using") and len(want) > 2
+    assert got == want[1:]
+    assert got[:-1] != want[1:]
