@@ -222,6 +222,12 @@ impl ZoneBudget6 {
             ));
         }
         let arg = Path::new(&nam).file_name().unwrap_or_default();
+        // A relative path names a program from the caller's folder, as in FloPy; left
+        // relative, Linux would look for it from `model_ws`, where zbud6 runs.
+        let exe = match Path::new(exe) {
+            p if p.is_relative() && p.components().count() > 1 => std::env::current_dir()?.join(p),
+            p => p.to_path_buf(),
+        };
         let out = Command::new(exe)
             .arg(arg)
             .current_dir(&self.model_ws)

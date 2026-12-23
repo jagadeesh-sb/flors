@@ -378,3 +378,22 @@ fn changed_computed_budget_fails_against_zbud6() {
     lost.rows.clear();
     assert!(direct::same_as_zbud6(&lost, csv).is_err());
 }
+
+/// A relative program path is taken from the caller's folder, as FloPy takes it, though
+/// zbud6 runs in the zone budget folder (zbud6 starts, then stops on the empty name file).
+#[test]
+fn relative_program_path_is_from_the_callers_folder() {
+    let Some(zbud6) = zbud6() else {
+        return;
+    };
+    let ws = scratch("relative_program");
+    std::fs::write(
+        ws.join("zonebud.zbnam"),
+        "BEGIN ZONEBUDGET\nEND ZONEBUDGET\n",
+    )
+    .unwrap();
+    let rel = flors::zonebudget::relpath(&zbud6, &std::env::current_dir().unwrap()).unwrap();
+    let zb = ZoneBudget6::new("zonebud", &ws, &rel, ".zbnam");
+    let (_, lines) = zb.run_model(None, None, true).unwrap();
+    assert!(lines.iter().any(|l| l.contains("ZONEBUDGET")), "{lines:?}");
+}

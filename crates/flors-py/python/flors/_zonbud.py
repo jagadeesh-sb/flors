@@ -5,6 +5,9 @@ FloPy's names, arguments and attribute rules, and builds the record arrays FloPy
 """
 
 import os
+import shutil
+import sys
+from pathlib import Path
 
 import numpy as np
 
@@ -12,6 +15,34 @@ from . import _flors
 from ._budgetfile import CellBudgetFile
 from ._grdfile import MfGrdFile
 from ._zonbud_tables import pivot_recarray, recarray_to_dataframe, records, volumetric_flux
+
+
+def _resolve_exe(exe_name):
+    """The program's absolute path, found as FloPy's ``mbase.resolve_exe`` finds it: on
+    PATH, else from the caller's folder, with or without ``.exe``. zbud6 runs in
+    ``model_ws``, so a name left relative would be looked up from there instead."""
+
+    def resolve(name, checked):
+        path, name = Path(name), str(name)
+        if name in checked:
+            return None
+        checked.add(name)
+        if exe := shutil.which(name):
+            return shutil.which(str(Path(exe).resolve()))
+        if not path.is_absolute() and (
+            exe := shutil.which(str(path.expanduser().resolve()), mode=0)
+        ):
+            return exe
+        if name.lower().endswith(".exe"):
+            return resolve(name[:-4], checked)
+        if sys.platform.startswith("win") and "." not in path.stem:
+            return resolve(f"{name}.exe", checked)
+        return None
+
+    exe = resolve(exe_name, set())
+    if exe is None:
+        raise FileNotFoundError(f"The program {exe_name} does not exist or is not executable.")
+    return str(exe)
 
 
 class ZoneBudget6:
@@ -99,7 +130,8 @@ class ZoneBudget6:
             exe_name = self._exe_name
         if nam_file is None:
             nam_file = os.path.join(self._name + self._extension)
-        success, _ = _flors.zonbud_run(str(exe_name), str(nam_file), str(self._model_ws), silent)
+        exe = _resolve_exe(exe_name)
+        success, _ = _flors.zonbud_run(exe, str(nam_file), str(self._model_ws), silent)
         return success, []
 
     def _zonenames(self):

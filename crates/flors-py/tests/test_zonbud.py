@@ -119,3 +119,19 @@ def test_planted_changes_are_caught(pair, tmp_path):
     got["name"][0] = "OTHER"
     with pytest.raises(AssertionError):
         assert_same(got, want)
+
+
+def test_run_model_finds_the_program_as_flopy_does(runs, tmp_path, monkeypatch):
+    """FloPy's ``resolve_exe`` finds a bare program name or a relative path in the caller's
+    folder, though zbud6 runs in ``model_ws``; a missing program fails in both."""
+    theirs, ours, *_ = build_pair(runs["disv"], tmp_path / "pair", "mod3")
+    local = tmp_path / "caller"
+    local.mkdir()
+    shutil.copy(ZBUD6, local / Path(ZBUD6).name)
+    monkeypatch.chdir(local)
+    for exe in ("zbud6", str(Path(".") / Path(ZBUD6).name)):
+        got = ours.run_model(exe_name=exe, silent=True)
+        assert got == theirs.run_model(exe_name=exe, silent=True) == (True, []), exe
+    for zb in (theirs, ours):
+        with pytest.raises(FileNotFoundError):
+            zb.run_model(exe_name="no_such_zbud6", silent=True)
