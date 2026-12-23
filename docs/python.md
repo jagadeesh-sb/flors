@@ -109,21 +109,25 @@ What is built:
   id as a tuple or spread over the row; options as booleans, strings and records.
 - `observations=` and `timeseries=` on a package, `pkg.obs.initialize`,
   `pkg.ts.initialize` and `pkg.ts.append_package`, and a model's own `ModflowUtlobs`.
-- FloPy's package names (`chd_0`, `chd_1`) and file names (`model.chd`, `model_0.chd`),
-  and `remove_package` by package, name, type or file name.
+- FloPy's package names (`chd_0`, `chd_1`, given names in lower case) and file names
+  (`model.chd`, `model_0.chd`); a package or solution given a name already there
+  replaces the one holding it, as in FloPy; and a model's `remove_package` by package,
+  name, type or file name.
 
 The tests (`crates/flors-py/tests/test_build_*.py`) build each script twice, once with
 FloPy 3.12.0 and once with flors: FloPy's `mf6_tutorial01.py`, its data tutorials 01 to
 03 (`mf6_data_tutorial01.py` to `03.py`), a flow and transport model with two solutions,
-a DISV model, a heat transport model, a model with every argument form above, two
-flow models joined by an exchange, and a package whose time series are replaced with
-`ts.initialize` before its observations are changed through `pkg.obs`. FloPy writes with headers off and 17 significant
-digits. Both folders are then read with FloPy's loader and every value of every package is
-compared, number by number. MODFLOW 6 is run on both, except for data tutorials 02 and 03
-(their model names are longer than the 16 characters MODFLOW 6.8.2 allows, for FloPy's
-files too), and every output file other than the listing files must be equal byte for
-byte; heads and budgets are also read and compared. Each case is run again with one value
-changed by one part in 2**40, and both comparisons must catch it.
+a DISV model, a heat transport model, a model with every argument form above, two flow
+models joined by an exchange, and a package whose time series are replaced with
+`ts.initialize` before its observations are changed through `pkg.obs`. FloPy writes with
+headers off and 17 significant digits. Both folders are then read with FloPy's loader and
+every value of every package is compared, number by number. MODFLOW 6 is run on both,
+except for data tutorials 02 and 03 (their model names are longer than the 16 characters
+MODFLOW 6.8.2 allows, for FloPy's files too; with shorter names, data tutorial 03 still
+stops in MODFLOW 6 because its time series `wl` starts at time 1.0), and every output
+file other than the listing files must be equal byte for byte; heads and budgets are also
+read and compared. Each case is run again with one value changed by one part in 2**40,
+and both comparisons must catch it.
 
 flors still writes its one-line header in every file, and it writes numbers in the
 shortest form that reads back to the same double, so the files are not byte-equal to
@@ -143,10 +147,18 @@ Not built yet, and raising `NotImplementedError` when given:
   packages added to a loaded simulation.
 
 Accepted with no effect yet: `verbosity_level`, `write_headers`, `use_pandas` and
-`lazy_io`. Also not built yet: `.empty()` templates, `get_package_list`, cell ids spread
-over the row in exchange data (give them as tuples), and FloPy's habit of writing the
+`lazy_io`. Also not built yet: `MFSimulation.remove_package` (for a built or a loaded
+simulation), `.empty()` templates, `get_package_list`, cell ids spread over the row in
+exchange data (give them as tuples), and FloPy's habit of writing the
 packages of a model name file in reverse order after `remove_package` (flors keeps their
 order; the tests compare those rows as a set).
+
+Two FloPy 3.12.0 results that flors does not copy, because FloPy loses a package the
+script made: a second solution made without `pname` takes the place of the first (from
+two unnamed IMS packages in simulation `p`, FloPy writes only `p_0.ims` and lists it
+for every model; flors writes `p.ims` and `p_0.ims`), and a second exchange of the same
+type made without `filename` is dropped (FloPy's mfsim.nam lists only the first pair of
+models; flors writes `p.gwfgwf` and `p_0.gwfgwf`).
 
 ## What the module paths are
 

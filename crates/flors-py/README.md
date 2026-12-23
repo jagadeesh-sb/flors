@@ -120,9 +120,9 @@ step 6 (this Python package); items marked "out of scope" stay in FloPy for now,
   `ModflowUtlspca`; arrays given as a dict (FACTOR, IPRN, external files);
   `loading_package=True`; `model_rel_path`; and simulation-level packages added to a
   loaded simulation. The build arguments `verbosity_level`, `write_headers`, `use_pandas`
-  and `lazy_io` have no effect yet. `.empty()` templates and `get_package_list` are not
-  built yet. After `remove_package`, FloPy writes the other packages of the model name
-  file in reverse order; flors keeps their order.
+  and `lazy_io` have no effect yet. `.empty()` templates, `get_package_list` and
+  `MFSimulation.remove_package` are not built yet. After `remove_package`, FloPy writes
+  the other packages of the model name file in reverse order; flors keeps their order.
 - `load_only`, `run_simulation(report=True)` and parallel runs (`processors`) raise
   NotImplementedError.
 - Arguments accepted and ignored: `MFSimulation.load`'s `strict`, `verbosity_level`,
