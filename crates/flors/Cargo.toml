@@ -4,10 +4,23 @@ description = "MODFLOW 6 model building, writing, running and reading in Rust, d
 version.workspace = true
 edition.workspace = true
 license.workspace = true
-repository = "https://github.com/jagadeesh-sb/flors"
+repository.workspace = true
+documentation = "https://docs.rs/flors"
 readme = "../../README.md"
 keywords = ["modflow", "groundwater", "hydrology", "flopy", "modflow6"]
 categories = ["science::geo", "simulation", "parser-implementations"]
+# The tests need MODFLOW 6.8.2, its examples folder and FloPy's references, so they run
+# from the repository, not from the published crate. LICENSE, NOTICE and the JTS licence
+# text NOTICE points to are copies of the repository's (scripts/release_check.py keeps them
+# equal).
+include = [
+    "/build.rs",
+    "/src/**/*.rs",
+    "/dfn/*.dfn",
+    "/LICENSE",
+    "/NOTICE",
+    "/licenses/JTS-EDL-1.0.txt",
+]
 
 [dependencies]
 

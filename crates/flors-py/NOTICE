@@ -1,0 +1,107 @@
+flors
+Copyright 2026 Piezoline Technologies Private Limited (Smart Bhujal)
+
+Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+MODFLOW 6 definition files
+--------------------------
+
+The 130 files in crates/flors/dfn/ are the MODFLOW 6 definition (.dfn) files
+of MODFLOW 6 version 6.8.2, released by the U.S. Geological Survey on
+30 October 2026 (https://github.com/MODFLOW-ORG/modflow6/releases/tag/6.8.2).
+They were taken from the dfns/ folder of the release archive
+mf6.8.2_win64.zip. On 22 December 2026 they were compared with that folder:
+the contents are identical, apart from line endings, which this repository
+stores as LF (diff --strip-trailing-cr reports no difference).
+
+MODFLOW 6 is a work of the U.S. Geological Survey. Its code.json lists its
+licence as "Public Domain, CC0-1.0"
+(https://code.usgs.gov/usgs/modflow/modflow6/blob/master/LICENSE.md).
+The files are embedded in the library unchanged; flors reads them at run time
+to decide what every package may hold and how it is written.
+
+The input loader (crates/flors/src/load/) follows the reading rules of
+MODFLOW 6's own Fortran readers (u9rdcom, URWORD, the block parser and
+ArrayReaders.f90). It was written from those rules; no Fortran code is
+included.
+
+FloPy
+-----
+
+FloPy 3.12.0 (https://github.com/modflowpy/flopy), by the FloPy team at the
+U.S. Geological Survey, is the reference flors is tested against. FloPy is
+in the public domain in the United States and dedicated worldwide under
+CC0-1.0 (its LICENSE.md).
+
+No FloPy source file is copied into this repository. Several parts of flors
+do repeat FloPy's computations, in FloPy's operation order, so that results
+match FloPy bit for bit. These are reimplementations in Rust of FloPy's
+logic, and are listed here so the debt is plain:
+
+- crates/flors/src/grid/coords.rs: offset, rotation and cell area as in
+  FloPy's Grid.get_coords, Grid.get_local_coords, geometry.rotate and
+  Grid.area.
+- crates/flors/src/grid/ (structured.rs, vertex.rs, unstructured.rs) and
+  crates/flors/src/model_grid.rs: FloPy's grid properties, vertex order and
+  ncpl_from_ihc.
+- crates/flors/src/grid/intersect/: which cell FloPy's GridIntersect gives a
+  point or a line piece on a shared edge, and its minimum area fraction.
+- crates/flors/src/time.rs: FloPy's ModelTime arithmetic.
+- crates/flors/src/output/listbudget.rs: the listing-file parse of FloPy's
+  ListBudget, line by line, with its entry names.
+- crates/flors/src/output/ (head, budget, grb and obs readers): FloPy's
+  record selection, names and error cases for HeadFile, CellBudgetFile,
+  MfGrdFile and Mf6Obs.
+- crates/flors/src/sim/lookup.rs and crates/flors/src/sim/manage.rs: FloPy's
+  package search order and its default file and package names.
+- crates/flors/src/package/defaults.rs: the default values FloPy writes for
+  a package built without them.
+
+The Python package (crates/flors-py/python/flors) keeps FloPy's class names,
+method signatures and some error messages on purpose, so a FloPy script can
+switch by changing its import. A line-by-line check on 22 December 2026
+found 27 of its 662 non-comment lines of 40 characters or more also present
+in FloPy 3.12.0's source; they are method signatures, error messages and
+short expressions such as record dtypes.
+
+JTS Topology Suite (the geometry behind GEOS and shapely)
+---------------------------------------------------------
+
+crates/flors/src/grid/geom.rs follows three short routines of the JTS Topology
+Suite so that results agree with shapely, whose GEOS library is a C++ port of
+JTS: the crossing point of two segments (JTS Intersection.intersectionFP and
+the envelope check of LineIntersector), the point-in-ring ray-crossing rule
+(RayCrossingCounter.countSegment) and the signed ring area (Area.ofRingSigned).
+They are written out in Rust; no JTS or GEOS code is linked.
+
+JTS is Copyright (c) 2016 Vivid Solutions and Copyright (c) 2019 Martin Davis,
+and is made available under the Eclipse Public License 2.0 and the Eclipse
+Distribution License 1.0. flors uses these routines under the Eclipse
+Distribution License 1.0, whose text is in licenses/JTS-EDL-1.0.txt.
+https://github.com/locationtech/jts
+
+crates/flors/src/grid/mod.rs (contains_mpl) reproduces the answer of
+Matplotlib's Path.contains_point with FloPy's radius of 1e-9, which FloPy uses
+in its vertex and unstructured grid intersect. The behaviour is reproduced;
+no Matplotlib code is included.
+
+Test data
+---------
+
+crates/flors/tests/golden/*.json and crates/flors/tests/fixtures/ hold values
+and hashes produced by FloPy 3.12.0 and MODFLOW 6.8.2 from the official
+MODFLOW 6 examples and from small test models. The example inputs themselves
+are not in this repository; they ship with MODFLOW 6.
+
+Dependencies
+------------
+
+The flors library has no dependencies outside the Rust standard library. The
+Python bindings (crates/flors-py) use pyo3 (MIT OR Apache-2.0) and the numpy
+crate (BSD-2-Clause). Their own dependencies are under MIT, Apache-2.0
+(one build-time crate, target-lexicon, with the LLVM exception),
+BSD-2-Clause, Unlicense or Unicode-3.0 terms (cargo metadata, 22 December
+2026). The tests use serde_json (MIT OR Apache-2.0).
+
+flors is not an official USGS product, and it is not part of FloPy or
+MODFLOW 6.

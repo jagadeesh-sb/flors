@@ -1,26 +1,42 @@
 [build-system]
-requires = ["maturin>=1.5,<2"]
+requires = ["maturin>=1.9,<2"]
 build-backend = "maturin"
 
 [project]
 name = "flors"
 description = "MODFLOW 6 model loading, writing, running and output reading with a FloPy-like API, Rust inside"
 readme = "README.md"
-requires-python = ">=3.9"
+# abi3-py310 in Cargo.toml: one wheel per platform for CPython 3.10 and newer.
+requires-python = ">=3.10"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE", "licenses/JTS-EDL-1.0.txt"]
+authors = [
+    { name = "Sai Jagadeesh Gaddam", email = "jagadeesh@smartbhujal.com" },
+    { name = "Chitimireddy Sindhura" },
+]
 keywords = ["MODFLOW", "MODFLOW 6", "groundwater", "hydrology", "FloPy"]
 classifiers = [
     "Development Status :: 3 - Alpha",
     "Intended Audience :: Science/Research",
+    "Operating System :: Microsoft :: Windows",
+    "Operating System :: POSIX :: Linux",
+    "Operating System :: MacOS",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
     "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: Implementation :: CPython",
     "Programming Language :: Rust",
     "Topic :: Scientific/Engineering :: Hydrology",
 ]
-dependencies = ["numpy>=1.21"]
-license = { text = "Apache-2.0" }
+# The Python tests passed under numpy 1.26.4 and 2.5.5.
+dependencies = ["numpy>=1.26"]
 dynamic = ["version"]
 
 [project.urls]
 Repository = "https://github.com/jagadeesh-sb/flors"
+Documentation = "https://github.com/jagadeesh-sb/flors/tree/main/docs"
+Changelog = "https://github.com/jagadeesh-sb/flors/blob/main/CHANGELOG.md"
+Issues = "https://github.com/jagadeesh-sb/flors/issues"
 
 [tool.maturin]
 python-source = "python"

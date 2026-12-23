@@ -171,6 +171,7 @@ Package types the official examples use, read from their name files and FILEIN r
 
 - [ ] get_modflow executable downloader (utils/get_modflow.py) | flors: not needed | test needed: none
 - [ ] generate_classes from dfn (mf6/utils/generate_classes.py) | flors: replaced by embedded dfn (decision 0001) | test needed: none
+- [ ] Releases on PyPI and crates.io (FloPy is on PyPI) | flors: packaging built on 24 Dec 2026 (crate metadata, PyPI metadata, abi3 wheels for CPython 3.10 and newer, CI wheel jobs, `release.yml`, `docs/release.md`); not published yet, and the CI wheel jobs and `release.yml` have not run yet | checks: `cargo publish -p flors --dry-run`, `scripts/smoke_wheel.py` with `--plant`, `scripts/release_check.py --self-test`
 - [ ] libmf6 run as a library (libmf6.dll ships in the mf6.8.2 bin folder; FloPy itself does not wrap it) | flors: not built (STATUS step 7) | test needed: heads from the library equal heads from mf6.exe
 
 ## Test infrastructure
