@@ -142,6 +142,8 @@ def _init(self, bound):
     if given.pop("loading_package", False):
         raise NotImplementedError("loading_package=True is not built yet; use load")
     filename, pname = given.pop("filename", None), given.pop("pname", None)
+    # FloPy stores a given package name in lower case, and matches names that way.
+    pname = None if pname is None else pname.lower()
     kind = parent_kind(self.component)
     if (
         self.component in _NOT_BUILT_PARENTS

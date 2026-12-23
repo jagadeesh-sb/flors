@@ -10,6 +10,7 @@ import numpy as np
 import pytest
 from conftest import MF6, assert_same
 from test_build_cases import tutorial01
+from test_build_cases2 import gwt
 
 # FloPy makes the name-file classes itself and never asks a script for them.
 NAME_FILES = {"ModflowNam", "ModflowGwfnam", "ModflowGwtnam", "ModflowGwenam", "ModflowPrtnam"}
@@ -74,6 +75,22 @@ def test_built_list_reads_back_like_flopy(scratch):
     assert [p.filename for p in a.get_model().packagelist] == [
         p.filename for p in b.get_model().packagelist
     ]
+
+
+def _names(sim):
+    """(model, package name, file name) of every model package."""
+    return [
+        (m, p.package_name, p.filename)
+        for m in sim.model_names
+        for p in sim.get_model(m).packagelist
+    ]
+
+
+def test_package_names_are_lower_case_as_in_flopy(scratch):
+    """FloPy keeps ``pname`` in lower case: gwt() names its CHD package "CHD-1"."""
+    a, b = gwt(flors, scratch / "a", MF6), gwt(flopy, scratch / "b", MF6)
+    assert ("flow", "chd-1", "flow.chd") in _names(b)
+    assert _names(a) == _names(b)
 
 
 def _solutions(sim):
