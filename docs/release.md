@@ -82,13 +82,15 @@ Not tried: the Linux and macOS wheels, any Python other than 3.12 (CI smoke-test
 
 ## What CI does with the wheels
 
-On every pull request the `wheels` job builds the four wheels with PyO3/maturin-action
-(pinned by commit, maturin 1.16.0, Rust 1.100.1) and the `sdist` job builds the sdist and a
-wheel from it. Each wheel is installed on Python 3.10 and on Python 3.15 and smoke-tested:
-`scripts/smoke_wheel.py` writes a small head file laid out as MODFLOW 6 writes it, reads
-it with `flors.utils.HeadFile`, and requires the times, steps, shape and every bit written,
-and `flors.__version__` equal to the installed version. Each of its five planted faults
-must be reported. The wheels and the sdist are uploaded as artifacts of the run.
+Not run yet: the jobs below are written and checked with actionlint only. They are set to
+run on every pull request. The `wheels` job is to build the four wheels with
+PyO3/maturin-action (pinned by commit, maturin 1.16.0, Rust 1.100.1), install each on
+Python 3.10 and on Python 3.15 and smoke-test it; the `sdist` job is to build the sdist,
+build a wheel from it and smoke-test that wheel on Python 3.12. `scripts/smoke_wheel.py`
+writes a small head file laid out as MODFLOW 6 writes it, reads it with
+`flors.utils.HeadFile`, and requires the times, steps, shape and every bit written, and
+`flors.__version__` equal to the installed version. Each of its five planted faults
+must be reported. The wheels and the sdist are to be uploaded as artifacts of the run.
 
 The required checks on `main` are still the two test jobs only; the wheel jobs can be made
 required once they have passed.
