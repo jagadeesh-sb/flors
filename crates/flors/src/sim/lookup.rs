@@ -8,10 +8,10 @@ use crate::package::Package;
 type PackagePath = Vec<usize>;
 
 fn walk(p: &Package, path: PackagePath, out: &mut Vec<PackagePath>) {
-    for i in 0..p.children.len() {
+    for (i, child) in p.children.iter().enumerate() {
         let mut c = path.clone();
         c.push(i);
-        walk(&p.children[i], c, out);
+        walk(child, c, out);
     }
     out.push(path);
 }
@@ -47,8 +47,8 @@ impl Model {
             return vec![vec![i]];
         }
         let mut all = Vec::new();
-        for i in 0..self.packages.len() {
-            walk(&self.packages[i], vec![i], &mut all);
+        for (i, package) in self.packages.iter().enumerate() {
+            walk(package, vec![i], &mut all);
         }
         let of_type: Vec<PackagePath> = all
             .iter()

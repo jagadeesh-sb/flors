@@ -44,7 +44,8 @@ jobs:
           tmp=$(cd "$RUNNER_TEMP" && (pwd -W 2>/dev/null || pwd))
           curl -sSfL -o "$tmp/mf6.zip" \
             "https://github.com/MODFLOW-ORG/modflow6/releases/download/$MF6_VERSION/${{ matrix.mf6_dist }}.zip"
-          unzip -q "$tmp/mf6.zip" -d "$tmp"
+          # Windows runners have no unzip; Python is set up in the step before.
+          python -m zipfile -e "$tmp/mf6.zip" "$tmp"
           dist="$tmp/${{ matrix.mf6_dist }}"
           # The tests and scripts/golden.py take the run order from runall.bat. The Linux
           # archive has the same cd lines in runall.sh.
