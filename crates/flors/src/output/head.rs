@@ -116,7 +116,9 @@ impl HeadFile {
                 kstpkper.push((h.kstp, h.kper));
             }
             offsets.push(c.pos);
-            c.skip(8 * h.ncol * h.nrow)?;
+            // A corrupt header can claim more bytes than usize holds.
+            let size = h.ncol.checked_mul(h.nrow).and_then(|n| n.checked_mul(8));
+            c.skip(size.ok_or_else(|| bad("record size in header overflows"))?)?;
             headers.push(h);
         }
         let first = headers.first().ok_or_else(|| bad("no records"))?;

@@ -180,10 +180,15 @@ fn control(v: &VarSpec, cur: &mut Cursor, ctx: &Ctx) -> Result<Array, Error> {
             let path = ctx.dir.join(&fname.text);
             let f = o.factor.filter(|f| *f != 0.0).unwrap_or(1.0);
             let vals = if o.binary {
-                read_binary(&path, int)?
+                read_binary(&path, int)
             } else {
-                read_text(&path, int)?
+                read_text(&path, int)
             };
+            // A bare OS error names neither the data file nor the input file pointing to it.
+            let vals = vals.map_err(|e| match e {
+                Error::Io(e) => cur.fail(l.no, format!("cannot read {}: {e}", path.display())),
+                other => other,
+            })?;
             Ok(Array::External(Box::new(ExtArray {
                 file: ExtFile {
                     fname: fname.text.clone(),
@@ -240,9 +245,11 @@ fn read_binary(path: &std::path::Path, int: bool) -> Result<Vec<f64>, Error> {
     while pos < b.len() {
         let (m1, m2) = (i4(pos + 40).ok_or_else(bad)?, i4(pos + 44).ok_or_else(bad)?);
         pos += 52;
-        let n = (m1.max(0) * m2.max(0)) as usize;
-        let data = b.get(pos..pos + n * size).ok_or_else(bad)?;
-        pos += n * size;
+        // A corrupt header can claim more values than i32 or usize holds.
+        let n = (m1.max(0) as usize).checked_mul(m2.max(0) as usize);
+        let end = n.and_then(|n| n.checked_mul(size)?.checked_add(pos));
+        let data = end.and_then(|e| b.get(pos..e)).ok_or_else(bad)?;
+        pos += data.len();
         for c in data.chunks(size) {
             out.push(if int {
                 i32::from_le_bytes(c.try_into().unwrap()) as f64

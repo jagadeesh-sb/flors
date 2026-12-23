@@ -2,8 +2,9 @@
 
 A Python package with FloPy's names on top of flors, the Rust rewrite of FloPy for
 MODFLOW 6. Reading output, building grids, intersecting shapes, and loading, editing,
-writing and running a simulation keep FloPy 3.12.0's class names, arguments, array shapes
-and dtypes, so a MODFLOW 6 script can switch by changing its import.
+writing and running a simulation keep FloPy 3.12.0's class names, argument names, array
+shapes and dtypes, so a MODFLOW 6 script can switch by changing its import. Some arguments
+are accepted but have no effect yet; "Not wrapped yet" below lists them.
 
 The native part (`flors._flors`, built with PyO3 and the `numpy` crate) only moves data
 between flors and numpy. The FloPy-shaped behaviour lives in the pure-Python package
@@ -50,16 +51,18 @@ cells = gi.intersect(line).cellids              cells = gi.intersect(line).celli
 ```
 
 The right-hand column is the left-hand column with one line changed. `flors.mf6`,
-`flors.mf6.utils`, `flors.utils`, `flors.utils.gridintersect`,
-`flors.utils.observationfile` and `flors.discretization` hold the same names as their
-FloPy modules, for the parts listed below.
+`flors.mf6.utils`, `flors.utils`, `flors.utils.binaryfile`, `flors.utils.mflistfile`,
+`flors.utils.gridintersect`, `flors.utils.observationfile`, `flors.discretization` and
+its `structuredgrid`, `vertexgrid` and `unstructuredgrid` modules hold the same names as
+their FloPy modules, for the parts listed below.
 
 ## What is wrapped
 
 - Output readers: `HeadFile`, `UcnFile`, `CellBudgetFile`, `MfGrdFile`, `Mf6ListBudget`,
   `Mf6Obs` and `CsvFile`, with `get_data`, `get_alldata`, `get_times`, `get_kstpkper`,
   `get_ts`, `get_record`, `get_indices`, `get_unique_record_names`,
-  `get_unique_package_names`, `recordarray`, `list_records` and the list-budget methods.
+  `get_unique_package_names`, `recordarray`, `list_records`, `get_nrecords` and the
+  list-budget methods.
 - Grids: `StructuredGrid`, `VertexGrid` and `UnstructuredGrid` with cell centres,
   vertices, elevations, thickness, area, extent, coordinates, `intersect` (with z for
   structured and vertex grids), `get_lrc`, `get_node` and `get_cell_vertices`.
@@ -96,8 +99,7 @@ file, on a Windows 11 machine shared with other MODFLOW jobs at the time:
 | 100 reads of `ex-gwf-advtidal.hds` (1.36 MB, 1083 records), median of 5 | 0.90 s | 19.25 s |
 
 The machine was busy, so the times are long and noisy (FloPy's import ranged from
-17.1 s to 22.6 s). An earlier run under lighter load gave 1.82 s against 3.58 s for the
-import and 0.91 s against 11.62 s for the reads. Most of flors' import time is numpy's.
+17.1 s to 22.6 s). Most of flors' import time is numpy's.
 
 ## Not wrapped yet
 
@@ -109,13 +111,28 @@ step 6 (this Python package); items marked "out of scope" stay in FloPy for now,
   NotImplementedError. Load an existing simulation instead.
 - `load_only`, `run_simulation(report=True)` and parallel runs (`processors`) raise
   NotImplementedError.
+- Arguments accepted and ignored: `MFSimulation.load`'s `strict`, `verbosity_level`,
+  `verify_data`, `write_headers`, `lazy_io` and `use_pandas`; `write_simulation`'s
+  `ext_file_action` and `silent`; `run_simulation`'s `silent`, `pause` and any other
+  keyword argument (MODFLOW 6's output is captured, never printed). flors always starts
+  each file with its own one-line header (`# gwf-npf written by flors 0.1.0`), also when
+  `write_headers=False`, where FloPy writes none.
 - Child packages named with FILEIN (time series, observations of a package, TAS): flors
   reads and writes them with their parent, but they are not separate package objects,
   while FloPy lists them in `packagelist`.
 - List data differences: entries that name a time series stay numbers when they are
   numbers (FloPy turns the whole column into strings), a missing boundname is None (FloPy
   gives NaN), and keywords in records keep the file's case (FloPy lowers them).
+- Record shapes FloPy gives that flors does not give yet: OBS `continuous` as a dict keyed
+  by output file (flors gives one record array), NPF `cvoptions` as a list, the `_label`
+  columns of print-format records such as `headprintrecord`, and float columns with NaN
+  for the ragged SFR `connectiondata` ids (flors gives whole numbers and None).
+- Array values without their FACTOR: flors applies FACTOR as it reads a file, so
+  `get_data(apply_mult=False)` gives the same values as `.array` (FloPy gives the stored
+  values), and `set_data(..., multiplier=m)` writes the values times `m` with no FACTOR.
 - `CellBudgetFile(modelgrid=...)` and IMETH 6 time series of anything but `q`.
+- `headers` and `get_position` on `HeadFile` and `CellBudgetFile` (flors keeps no byte
+  positions of records), and the `flopy.utils.postprocessing` module.
 - `Mf6ListBudget.get_dataframes`, `get_model_runtime`, `get_reduced_pumping`, and time
   units other than days.
 - Single precision files (MODFLOW 6 writes double precision only).

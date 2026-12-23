@@ -12,7 +12,12 @@ PATHS = {
     "utils": ["CellBudgetFile", "GridIntersect", "HeadFile", "Mf6ListBudget", "Mf6Obs", "UcnFile"],
     "utils.gridintersect": ["GridIntersect"],
     "utils.observationfile": ["CsvFile", "Mf6Obs"],
+    "utils.binaryfile": ["CellBudgetFile", "HeadFile", "UcnFile"],
+    "utils.mflistfile": ["Mf6ListBudget"],
     "discretization": ["StructuredGrid", "UnstructuredGrid", "VertexGrid"],
+    "discretization.structuredgrid": ["StructuredGrid"],
+    "discretization.vertexgrid": ["VertexGrid"],
+    "discretization.unstructuredgrid": ["UnstructuredGrid"],
 }
 
 
@@ -38,3 +43,10 @@ def test_planted_missing_name_is_caught():
     """A name FloPy has there but flors does not serve must fail the lookup."""
     with pytest.raises(AttributeError):
         flors.utils.ZoneBudget  # noqa: B018
+
+
+def test_binaryfile_module_imports_as_in_mf6_examples():
+    """``import flopy.utils.binaryfile as bf`` is the usual idiom in MODFLOW 6 scripts."""
+    bf = importlib.import_module("flors.utils.binaryfile")
+    assert bf.HeadFile is flors.HeadFile
+    assert flors.utils.binaryfile is bf

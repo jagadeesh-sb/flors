@@ -169,6 +169,8 @@ pub fn tok(t: &Tok) -> String {
     match t {
         Tok::Int(i) => i.to_string(),
         Tok::Num(f) => num(*f),
+        // The no-cell id `0 0 0` must stay three words; quoted, MODFLOW 6 would read one.
+        Tok::Str(s) if s.split(' ').all(|p| p == "0") => s.clone(),
         Tok::Str(s) => quote(s),
         Tok::Cell(c) => c
             .iter()

@@ -19,6 +19,14 @@ pub enum Error {
         name: String,
         kind: String,
     },
+    /// The setter does not suit the variable's block, e.g. `set` for a period list;
+    /// `hint` names the one that does.
+    WrongBlock {
+        component: String,
+        name: String,
+        block: String,
+        hint: &'static str,
+    },
     /// An input file MODFLOW 6 would not accept; `line` is one-based, 0 for the whole file.
     Parse {
         file: String,
@@ -60,6 +68,12 @@ impl std::fmt::Display for Error {
                     "'{name}' in {component} is a {kind}; the value given does not fit"
                 )
             }
+            Error::WrongBlock {
+                component,
+                name,
+                block,
+                hint,
+            } => write!(f, "'{name}' in {component} is in block {block}; {hint}"),
             Error::Parse { file, line, msg } => write!(f, "{file}, line {line}: {msg}"),
             Error::Io(e) => write!(f, "{e}"),
         }

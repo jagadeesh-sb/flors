@@ -1,8 +1,8 @@
 //! Model grids (structured, vertex, unstructured) and cell intersection, matching FloPy's
 //! `flopy.discretization` grids and `flopy.utils.gridintersect.GridIntersect`.
 //!
-//! Grids are built from plain arrays. Building them from flors packages is not built yet;
-//! the loader step will add it.
+//! Grids are built from plain arrays here; `model_grid.rs` builds them from a model's DIS,
+//! DISV or DISU package.
 mod convex;
 mod coords;
 mod geom;

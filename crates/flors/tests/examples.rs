@@ -1,8 +1,12 @@
 //! Public surface: load every official MODFLOW 6 example, write it back, run MODFLOW 6 on the
 //! original and on the copy, and require every output file to match byte for byte.
 //!
-//! Needs FLORS_MF6 (path to mf6). The examples folder is FLORS_EXAMPLES, or the MODFLOW 6.8.2
-//! distribution's `examples` folder on this machine.
+//! Needs FLORS_MF6 (path to mf6) and the examples folder (fixtures/need.rs finds it); without
+//! them the tests fail unless FLORS_ALLOW_SKIP=1. An example whose original run fails or
+//! takes too long compared nothing, so it fails the run unless FLORS_ALLOW_SKIP=1.
+#[path = "fixtures/need.rs"]
+mod need;
+
 use flors::{load_simulation, Tok, Value};
 use std::collections::VecDeque;
 use std::path::{Path, PathBuf};
@@ -10,13 +14,11 @@ use std::process::{Command, Stdio};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
-const DEFAULT_EXAMPLES: &str =
-    r"D:\Inbox\Research\output\modflow-tutorials\_mf6\mf6.8.2_win64\examples";
-
-/// Longest original run tested; FLORS_EXAMPLES_TIMEOUT (seconds) overrides the 120 s default.
+/// Longest original run tested; FLORS_EXAMPLES_TIMEOUT (seconds) overrides the 1800 s
+/// default, which the golden test also uses: the slowest examples take over 600 s of mf6.
 fn time_limit() -> Duration {
     let s = std::env::var("FLORS_EXAMPLES_TIMEOUT").ok();
-    Duration::from_secs(s.and_then(|s| s.parse().ok()).unwrap_or(120))
+    Duration::from_secs(s.and_then(|s| s.parse().ok()).unwrap_or(1800))
 }
 
 /// How one example came out.
@@ -183,14 +185,10 @@ fn compare_outputs(input: &Path, a: &Path, b: &Path) -> Result<usize, String> {
 /// a pass above proves nothing.
 #[test]
 fn changed_input_is_detected() {
-    let Ok(mf6) = std::env::var("FLORS_MF6") else {
+    let (Some(mf6), Some(src)) = (need::mf6(), need::examples()) else {
         return;
     };
-    let src = PathBuf::from(std::env::var("FLORS_EXAMPLES").unwrap_or(DEFAULT_EXAMPLES.into()));
     let ex = src.join("ex-gwf-twri01");
-    if !ex.exists() {
-        return;
-    }
     let work = std::env::temp_dir().join("flors_examples_plant");
     let _ = std::fs::remove_dir_all(&work);
     copy_dir(&ex, &work.join("A"));
@@ -239,26 +237,19 @@ fn round_trip(mut sim: flors::Simulation, dir: &Path) -> Result<(), String> {
 
 #[test]
 fn every_example_gives_identical_output() {
-    let Ok(mf6) = std::env::var("FLORS_MF6") else {
-        eprintln!("FLORS_MF6 not set; skipping the MODFLOW 6 examples");
+    let (Some(mf6), Some(src)) = (need::mf6(), need::examples()) else {
         return;
     };
-    let src = PathBuf::from(std::env::var("FLORS_EXAMPLES").unwrap_or(DEFAULT_EXAMPLES.into()));
-    if !src.join("runall.bat").exists() {
-        eprintln!("no examples at {}; skipping", src.display());
-        return;
-    }
-    let mut order = run_order(&src);
     // FLORS_EXAMPLES_ONLY narrows the run to examples whose name contains it.
-    if let Ok(only) = std::env::var("FLORS_EXAMPLES_ONLY") {
-        order.retain(|(ex, _)| ex.contains(&only));
-    }
+    let only = std::env::var("FLORS_EXAMPLES_ONLY").ok();
+    let order = narrow(run_order(&src), only.as_deref()).unwrap_or_else(|e| panic!("{e}"));
     let work = std::env::temp_dir().join("flors_examples");
     std::fs::create_dir_all(&work).unwrap();
     let queue = Arc::new(Mutex::new(order.into_iter().collect::<VecDeque<_>>()));
     let results = Arc::new(Mutex::new(Vec::new()));
-    // Half the logical cores: busier machines slow the original runs past the time limit.
-    let workers = std::thread::available_parallelism().map_or(4, |n| (n.get() / 2).max(1));
+    // Half the logical cores, at most four as in the golden test: the machine is shared, and
+    // a busier one slows the original runs past the time limit.
+    let workers = std::thread::available_parallelism().map_or(4, |n| (n.get() / 2).clamp(1, 4));
     let handles: Vec<_> = (0..workers)
         .map(|_| {
             let (q, r) = (queue.clone(), results.clone());
@@ -294,6 +285,57 @@ fn every_example_gives_identical_output() {
         results.len()
     );
     bad.iter().for_each(|b| eprintln!("{b}"));
-    let differ: Vec<_> = bad.iter().filter(|b| b.starts_with("DIFFER")).collect();
-    assert!(differ.is_empty(), "{} examples differ", differ.len());
+    let allow_skip = std::env::var("FLORS_ALLOW_SKIP").is_ok_and(|v| v == "1");
+    let failed = failures(&bad, allow_skip);
+    assert!(failed.is_empty(), "{} examples failed", failed.len());
+}
+
+/// Examples of `order` whose name contains `only` (all of them when None). Err when none is
+/// left: a run that checks no example would pass.
+fn narrow(
+    order: Vec<(String, Vec<String>)>,
+    only: Option<&str>,
+) -> Result<Vec<(String, Vec<String>)>, String> {
+    let left: Vec<_> = order
+        .into_iter()
+        .filter(|(e, _)| only.is_none_or(|o| e.contains(o)))
+        .collect();
+    match left.is_empty() {
+        true => Err(format!("no example to check (filter {only:?})")),
+        false => Ok(left),
+    }
+}
+
+#[test]
+fn a_filter_matching_no_example_fails() {
+    let order = vec![(
+        "ex-gwf-twri01".to_string(),
+        vec!["ex-gwf-twri01".to_string()],
+    )];
+    assert_eq!(narrow(order.clone(), Some("twri")).map(|o| o.len()), Ok(1));
+    assert!(narrow(order, Some("ex-gwf-twri01x")).is_err());
+    assert!(narrow(Vec::new(), None).is_err());
+}
+
+/// The lines of `bad` that fail the run. A skipped example compared nothing, so it fails too
+/// unless `allow_skip` (FLORS_ALLOW_SKIP=1) says skips are wanted.
+fn failures(bad: &[String], allow_skip: bool) -> Vec<&String> {
+    bad.iter()
+        .filter(|b| !allow_skip || b.starts_with("DIFFER"))
+        .collect()
+}
+
+#[test]
+fn a_skipped_example_fails_unless_skips_are_allowed() {
+    let bad = ["SKIPPED ex-a: original run of ex-a took more than 0 s".to_string()];
+    assert_eq!(failures(&bad, false).len(), 1);
+    assert!(failures(&bad, true).is_empty());
+    let differ = ["DIFFER  ex-b: x.hds: differs from byte 8".to_string()];
+    assert_eq!(failures(&differ, true).len(), 1);
+}
+
+/// Without MODFLOW 6 or the examples these tests fail, unless the skip is wanted.
+#[test]
+fn a_test_without_mf6_or_examples_fails_unless_skips_are_allowed() {
+    need::fail_unless_skips_allowed(&["changed_input_is_detected"]);
 }
