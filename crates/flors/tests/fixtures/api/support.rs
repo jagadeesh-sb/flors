@@ -52,6 +52,52 @@ pub fn same_hash(what: &str, got: &[f64], want: &J) -> Result<(), String> {
     Ok(())
 }
 
+/// Largest gap, in units in the last place, allowed off Windows between a rotated grid's
+/// coordinates and FloPy's. The fixtures were made on Windows, and sin and cos round
+/// differently in other C libraries.
+const ULPS_OFF_WINDOWS: u64 = 4;
+
+/// Coordinates that went through sin and cos: bit for bit on Windows, where the fixtures
+/// were made, and within `ULPS_OFF_WINDOWS` of the stored values elsewhere.
+pub fn same_coords(what: &str, got: &[f64], want: &J) -> Result<(), String> {
+    let exact = same_hash(what, got, want);
+    if exact.is_ok() || cfg!(windows) {
+        return exact;
+    }
+    within_ulps(what, got, want, ULPS_OFF_WINDOWS)
+}
+
+/// `got` against the stored `values` of `want`, each within `ulps` units in the last place.
+pub fn within_ulps(what: &str, got: &[f64], want: &J, ulps: u64) -> Result<(), String> {
+    let Some(values) = want["values"].as_array() else {
+        return Err(format!(
+            "{what}: values differ from FloPy (no stored values)"
+        ));
+    };
+    let want: Vec<f64> = values.iter().map(|x| x.as_f64().unwrap()).collect();
+    if got.len() != want.len() {
+        return Err(format!(
+            "{what}: {} values, FloPy {}",
+            got.len(),
+            want.len()
+        ));
+    }
+    let key = |x: f64| {
+        let b = x.to_bits() as i64;
+        if b < 0 {
+            i64::MIN - b
+        } else {
+            b
+        }
+    };
+    for (i, (g, w)) in got.iter().zip(&want).enumerate() {
+        if key(*g).abs_diff(key(*w)) > ulps {
+            return Err(format!("{what}[{i}]: {g} vs FloPy {w}"));
+        }
+    }
+    Ok(())
+}
+
 /// Run mf6 in `dir`; true on normal termination.
 pub fn run(mf6: &str, dir: &Path) -> bool {
     let out = std::process::Command::new(mf6)
@@ -103,4 +149,20 @@ pub fn floats(j: &J) -> Vec<f64> {
     j.as_array()
         .map(|a| a.iter().map(|x| x.as_f64().unwrap()).collect())
         .unwrap_or_default()
+}
+
+/// Planted shifts: 4 units in the last place pass the off-Windows check, 5 do not, on
+/// positive and negative values.
+#[test]
+fn coordinate_tolerance_is_four_ulps() {
+    let want = serde_json::json!({"n": 2, "hash": "0", "values": [1234.5, -250.25]});
+    let shift = |n: u64| -> Vec<f64> {
+        [1234.5f64, -250.25]
+            .map(|x| f64::from_bits(x.to_bits() + n))
+            .to_vec()
+    };
+    assert_eq!(within_ulps("x", &shift(0), &want, 4), Ok(()));
+    assert_eq!(within_ulps("x", &shift(4), &want, 4), Ok(()));
+    assert!(within_ulps("x", &shift(5), &want, 4).is_err());
+    assert!(within_ulps("x", &[1234.5], &want, 4).is_err());
 }
