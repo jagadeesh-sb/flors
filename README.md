@@ -81,7 +81,7 @@ All of this ran on Windows 11 only. Linux and macOS have not been tried.
 
 ### Rust
 
-The repository is private for now, so a git dependency needs access to it:
+flors is not on crates.io yet, so add it as a git dependency:
 
 ```toml
 [dependencies]

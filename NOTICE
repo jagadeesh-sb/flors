@@ -64,15 +64,21 @@ found 27 of its 662 non-comment lines of 40 characters or more also present
 in FloPy 3.12.0's source; they are method signatures, error messages and
 short expressions such as record dtypes.
 
-GEOS and Matplotlib behaviour
------------------------------
+JTS Topology Suite (the geometry behind GEOS and shapely)
+---------------------------------------------------------
 
-crates/flors/src/grid/geom.rs (geos_intersection) computes the crossing point
-of two segments with the arithmetic of GEOS's Intersection::intersection and
-the envelope check of LineIntersector, so line lengths agree with shapely.
-GEOS is licensed under LGPL-2.1. No GEOS code is linked or included; the
-short formula is written out in Rust. Whether this needs anything under the
-LGPL has not been checked.
+crates/flors/src/grid/geom.rs follows three short routines of the JTS Topology
+Suite so that results agree with shapely, whose GEOS library is a C++ port of
+JTS: the crossing point of two segments (JTS Intersection.intersectionFP and
+the envelope check of LineIntersector), the point-in-ring ray-crossing rule
+(RayCrossingCounter.countSegment) and the signed ring area (Area.ofRingSigned).
+They are written out in Rust; no JTS or GEOS code is linked.
+
+JTS is Copyright (c) 2016 Vivid Solutions and Copyright (c) 2019 Martin Davis,
+and is made available under the Eclipse Public License 2.0 and the Eclipse
+Distribution License 1.0. flors uses these routines under the Eclipse
+Distribution License 1.0, whose text is in licenses/JTS-EDL-1.0.txt.
+https://github.com/locationtech/jts
 
 crates/flors/src/grid/mod.rs (contains_mpl) reproduces the answer of
 Matplotlib's Path.contains_point with FloPy's radius of 1e-9, which FloPy uses
