@@ -202,4 +202,4 @@ python -m pytest crates/flors-py/tests
 The tests run official examples with MODFLOW 6, read every output with FloPy 3.12.0 and
 with flors, and require equal values, shapes and dtypes. Each test file also plants a
 fault and requires the comparison to catch it. On 22 and 23 Dec 2026, 212 tests passed;
-on 24 Dec 2026, with the build tests, 249 passed under numpy 1.26.4 and under numpy 2.5.5.
+on 24 Dec 2026, with the build tests, 257 passed under numpy 1.26.4 and under numpy 2.5.5.

@@ -37,7 +37,7 @@ under `crates/flors` unless named. Licence: Apache-2.0.
   wrapped yet.
 - Step 6, building a simulation from nothing in Python with FloPy's classes and
   arguments (`crates/flors-py/python/flors/_build_*.py`, `crates/flors-py/src/build*.rs`);
-  `crates/flors-py/tests/test_build_*.py`; 249 Python tests passed on 24 Dec 2026 under
+  `crates/flors-py/tests/test_build_*.py`; 257 Python tests passed on 24 Dec 2026 under
   numpy 1.26.4 and numpy 2.5.5. What is built and not built yet:
   `docs/python.md`.
 - Review: an independent review found 36 issues; 35 are fixed (33 with a test that failed first, 2 in doc comments), and 1 is fixed only in part (Python column names for MAW, SFR and LAK; the rest is listed as not built) (`tests/review_core.rs` and the `fix(...)` commits of wave C).
