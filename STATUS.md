@@ -41,7 +41,7 @@ under `crates/flors` unless named. Licence: Apache-2.0.
   `NOTICE`, `CITATION.cff`, `CHANGELOG.md`, `CONTRIBUTING.md`, and a CI workflow
   `.github/workflows/ci.yml`.
 - Release packaging, 24 Dec 2026 (`docs/release.md`): crates.io metadata and an include
-  list (`cargo publish -p flors --dry-run` passes: 180 files, 203.7 KiB compressed), PyPI
+  list (`cargo publish -p flors --dry-run` passes: 181 files, 204.6 KiB compressed), PyPI
   metadata and abi3 wheels (`cp310-abi3`, Python 3.10 or newer); the Windows wheel and the
   sdist built, and the 212 Python tests passed on that wheel under numpy 1.26.4 and 2.5.5.
   `scripts/smoke_wheel.py` and `scripts/release_check.py` each catch their planted faults.

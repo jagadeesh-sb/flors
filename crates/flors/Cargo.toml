@@ -10,9 +10,17 @@ readme = "../../README.md"
 keywords = ["modflow", "groundwater", "hydrology", "flopy", "modflow6"]
 categories = ["science::geo", "simulation", "parser-implementations"]
 # The tests need MODFLOW 6.8.2, its examples folder and FloPy's references, so they run
-# from the repository, not from the published crate. LICENSE and NOTICE are copies of the
-# repository's (scripts/release_check.py keeps them equal).
-include = ["/build.rs", "/src/**/*.rs", "/dfn/*.dfn", "/LICENSE", "/NOTICE"]
+# from the repository, not from the published crate. LICENSE, NOTICE and the JTS licence
+# text NOTICE points to are copies of the repository's (scripts/release_check.py keeps them
+# equal).
+include = [
+    "/build.rs",
+    "/src/**/*.rs",
+    "/dfn/*.dfn",
+    "/LICENSE",
+    "/NOTICE",
+    "/licenses/JTS-EDL-1.0.txt",
+]
 
 [dependencies]
 

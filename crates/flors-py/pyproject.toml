@@ -9,7 +9,7 @@ readme = "README.md"
 # abi3-py310 in Cargo.toml: one wheel per platform for CPython 3.10 and newer.
 requires-python = ">=3.10"
 license = "Apache-2.0"
-license-files = ["LICENSE", "NOTICE"]
+license-files = ["LICENSE", "NOTICE", "licenses/JTS-EDL-1.0.txt"]
 authors = [
     { name = "Sai Jagadeesh Gaddam", email = "jagadeesh@smartbhujal.com" },
     { name = "Chitimireddy Sindhura" },

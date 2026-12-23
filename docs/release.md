@@ -21,18 +21,23 @@ answered 404.
 ### The crate
 
 The crate holds `build.rs`, the 42 source files under `src/`, the 130 definition files under
-`dfn/`, `LICENSE`, `NOTICE` and the repository's `README.md`. On 24 Dec 2026
-`cargo package -p flors` printed `Packaged 180 files, 1.1MiB (203.7KiB compressed)`; the
-`.crate` file was 208,632 bytes, against the crates.io limit of 10 MB.
+`dfn/`, `LICENSE`, `NOTICE`, `licenses/JTS-EDL-1.0.txt` and the repository's `README.md`. On
+24 Dec 2026 `cargo package -p flors` printed
+`Packaged 181 files, 1.1MiB (204.6KiB compressed)`; the `.crate` file was 209,478 bytes,
+against the crates.io limit of 10 MB.
 
 The tests and the three examples are left out. The tests need MODFLOW 6.8.2, its examples
 folder and the FloPy references (`crates/flors/tests` is 3.4 MB), so they run from the
 repository. cargo prints `ignoring test ...` and `ignoring example ...` warnings for them
 when it packages the crate; they are expected.
 
-`LICENSE` and `NOTICE` are copies of the files at the repository root, because cargo and
-maturin only package files inside the crate folder. `scripts/release_check.py` fails when a
-copy differs from the root file; CI runs it, with planted faults (`--self-test`).
+`LICENSE`, `NOTICE` and `licenses/JTS-EDL-1.0.txt` are copies of the files at the
+repository root, because cargo and maturin only package files inside the crate folder.
+NOTICE points to the JTS text, and the Eclipse Distribution License asks that binaries
+carry it, so the crate, the sdist and every wheel ship it (the wheel under
+`flors-0.1.0.dist-info/licenses/`). `scripts/release_check.py` fails when a copy differs
+from the root file or is left out of the crate's `include` list or the wheel's
+`license-files`; CI runs it, with planted faults (`--self-test`).
 
 ### The Python package
 

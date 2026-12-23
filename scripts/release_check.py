@@ -1,13 +1,16 @@
-"""Checks a release needs that no build step makes: the LICENSE and NOTICE copies that go
-into the crate and the wheel equal the repository's, and a release tag names the version
-in Cargo.toml and CITATION.cff.
+"""Checks a release needs that no build step makes: the licence copies that go into the
+crate and the wheel equal the repository's and are named in the package lists, and a
+release tag names the version in Cargo.toml and CITATION.cff.
 
 cargo and maturin can only package files inside the crate folder, so crates/flors and
-crates/flors-py keep copies of LICENSE and NOTICE; this check stops them drifting apart.
+crates/flors-py keep copies of LICENSE, NOTICE and the JTS licence text that NOTICE points
+to; this check stops them drifting apart or dropping out of the include list and
+license-files.
 
 --self-test copies the files into a temporary folder, plants one fault at a time (a changed
-byte in a copy, a missing copy, a wrong tag, a different CITATION.cff version) and requires
-each to be reported, so a check that cannot fail is found out.
+byte in a copy, a missing copy, a file left out of either package list, a wrong tag, a
+different CITATION.cff version) and requires each to be reported, so a check that cannot
+fail is found out.
 
 Usage: python scripts/release_check.py [--tag vX.Y.Z] [--self-test]
 """
@@ -23,7 +26,10 @@ import tomllib
 
 ROOT = Path(__file__).resolve().parents[1]
 COPIES = ["crates/flors", "crates/flors-py"]
-LEGAL = ["LICENSE", "NOTICE"]
+# NOTICE names licenses/JTS-EDL-1.0.txt; EDL-1.0 asks binaries to carry its text.
+LEGAL = ["LICENSE", "NOTICE", "licenses/JTS-EDL-1.0.txt"]
+CRATE_TOML = "crates/flors/Cargo.toml"
+PYPROJECT = "crates/flors-py/pyproject.toml"
 
 
 def copy_problems(root):
@@ -35,6 +41,20 @@ def copy_problems(root):
                 found.append(f"{folder}/{name} is missing")
             elif copy.read_bytes() != (root / name).read_bytes():
                 found.append(f"{folder}/{name} differs from {name}")
+    return found
+
+
+def list_problems(root):
+    crate = tomllib.loads((root / CRATE_TOML).read_text(encoding="utf-8"))
+    wheel = tomllib.loads((root / PYPROJECT).read_text(encoding="utf-8"))
+    crate_list = crate["package"].get("include", [])
+    wheel_list = wheel["project"].get("license-files", [])
+    found = [
+        f"{CRATE_TOML} include lacks /{n}" for n in LEGAL if f"/{n}" not in crate_list
+    ]
+    found += [
+        f"{PYPROJECT} license-files lacks {n}" for n in LEGAL if n not in wheel_list
+    ]
     return found
 
 
@@ -59,16 +79,22 @@ def tag_problems(root, tag):
 
 
 def problems(root, tag):
-    return copy_problems(root) + tag_problems(root, tag)
+    return copy_problems(root) + list_problems(root) + tag_problems(root, tag)
 
 
 def scratch_copy(dest):
-    for name in [*LEGAL, "Cargo.toml", "CITATION.cff"]:
+    names = [*LEGAL, "Cargo.toml", "CITATION.cff", CRATE_TOML, PYPROJECT]
+    names += [f"{folder}/{name}" for folder in COPIES for name in LEGAL]
+    for name in names:
+        (dest / name).parent.mkdir(parents=True, exist_ok=True)
         shutil.copy(ROOT / name, dest / name)
-    for folder in COPIES:
-        (dest / folder).mkdir(parents=True)
-        for name in LEGAL:
-            shutil.copy(ROOT / folder / name, dest / folder / name)
+
+
+def drop_text(path, text):
+    """Remove `text`, which must be there, so a plant that misses fails loudly."""
+    content = path.read_text(encoding="utf-8")
+    assert text in content, f"{text} not in {path}"
+    path.write_text(content.replace(text, "", 1), encoding="utf-8")
 
 
 def flip_byte(path):
@@ -101,6 +127,24 @@ def self_test():
             lambda r: (r / "crates/flors-py/LICENSE").unlink(),
             None,
             "missing",
+        ),
+        (
+            "JTS text missing",
+            lambda r: (r / "crates/flors/licenses/JTS-EDL-1.0.txt").unlink(),
+            None,
+            "JTS-EDL-1.0.txt is missing",
+        ),
+        (
+            "crate include list",
+            lambda r: drop_text(r / CRATE_TOML, '"/licenses/JTS-EDL-1.0.txt",'),
+            None,
+            "include lacks /licenses/JTS-EDL-1.0.txt",
+        ),
+        (
+            "wheel license-files",
+            lambda r: drop_text(r / PYPROJECT, ', "licenses/JTS-EDL-1.0.txt"'),
+            None,
+            "license-files lacks licenses/JTS-EDL-1.0.txt",
         ),
         ("wrong tag", None, "v9.9.9", "tag v9.9.9"),
         (
