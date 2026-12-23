@@ -112,16 +112,21 @@ def test_flopy_module_path_serves_flors():
 
 
 def test_get_budget_reads_another_csv(pair, tmp_path):
-    """``get_budget(f=...)`` reads the file given; a changed number there is read."""
-    theirs, ours, _, a, _ = pair
+    """``get_budget(f=...)`` reads the file given; a changed number there is read. Both
+    read their own CSV again at the end, as the module's other tests share them."""
+    theirs, ours, _, a, b = pair
     src = (a / "zonebud.csv").read_text()
     lines = src.splitlines()
     fields = lines[1].split(",")
     fields[4] = "12345.5"
     lines[1] = ",".join(fields)
     (tmp_path / "other.csv").write_text("\n".join(lines) + "\n")
-    got = ours.get_budget(f=str(tmp_path / "other.csv"))
-    want = theirs.get_budget(f=str(tmp_path / "other.csv"))
-    assert_same(got, want)
-    assert got[0]["ZONE_1"] == 12345.5
-    assert isinstance(pd.DataFrame.from_records(got), pd.DataFrame)
+    try:
+        got = ours.get_budget(f=str(tmp_path / "other.csv"))
+        want = theirs.get_budget(f=str(tmp_path / "other.csv"))
+        assert_same(got, want)
+        assert got[0]["ZONE_1"] == 12345.5
+        assert isinstance(pd.DataFrame.from_records(got), pd.DataFrame)
+    finally:
+        ours.get_budget(f=str(b / "zonebud.csv"))
+        theirs.get_budget(f=str(a / "zonebud.csv"))
