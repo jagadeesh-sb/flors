@@ -4,6 +4,8 @@ description = "Python bindings for flors: a FloPy-like API for MODFLOW 6 with Ru
 version.workspace = true
 edition.workspace = true
 license.workspace = true
+repository.workspace = true
+# Published to PyPI as the `flors` wheel (pyproject.toml), never to crates.io.
 publish = false
 
 [lib]
@@ -17,4 +19,5 @@ doctest = false
 [dependencies]
 flors = { path = "../flors" }
 numpy = "0.30"
-pyo3 = { version = "0.30", features = ["extension-module"] }
+# abi3-py310: one wheel per platform for CPython 3.10 and newer (docs/release.md says why).
+pyo3 = { version = "0.30", features = ["extension-module", "abi3-py310"] }
