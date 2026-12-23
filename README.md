@@ -81,7 +81,8 @@ All of this ran on Windows 11 only. Linux and macOS have not been tried.
 
 ### Rust
 
-flors is not on crates.io yet, so add it as a git dependency:
+flors is not on crates.io yet ([docs/release.md](docs/release.md) has the release
+steps), so add it as a git dependency:
 
 ```toml
 [dependencies]
@@ -129,8 +130,11 @@ maturin:
 python -m pip install maturin
 cd crates/flors-py
 python -m maturin build --release
-python -m pip install --force-reinstall ../../target/wheels/flors-0.1.0-cp312-cp312-win_amd64.whl
+python -m pip install --force-reinstall ../../target/wheels/flors-0.1.0-cp310-abi3-win_amd64.whl
 ```
+
+The wheel uses Python's stable ABI (abi3), so one wheel per platform is tagged for
+CPython 3.10 and newer; its name ends in your platform, `win_amd64` on Windows x64.
 
 Then a FloPy script runs with one line changed:
 
@@ -153,8 +157,10 @@ print(f"head in layer 1, row 8, column 8: {h[0, 7, 7]:.4f}")
 
 Run on 23 December 2026 with the wheel built from this branch, and again with
 `import flopy` (FloPy 3.12.0), both printed `45.5260`. The head files of the
-two runs, and of the Rust program above, are equal in all 1,125 values. Only a
-CPython 3.12 wheel for Windows x64 has been built and tested.
+two runs, and of the Rust program above, are equal in all 1,125 values. Only the
+Windows x64 wheel has been built and tested, on CPython 3.12 (the 212 Python tests
+passed on the abi3 wheel on 24 December 2026). CI builds and smoke-tests wheels for
+Linux x86_64 and macOS arm64 and x86_64 too, but those jobs have not run yet.
 
 ## Not built yet
 

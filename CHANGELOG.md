@@ -28,6 +28,9 @@ First version. Licence: Apache-2.0.
 - An independent review found 36 issues; 35 are fixed (33 with a test that failed first, 2 in doc comments), and 1 is fixed only in part (Python column names for MAW, SFR and LAK; the rest is listed as not built).
 - Documentation (`docs/`), three Rust examples (`examples/`), NOTICE, CITATION.cff,
   CONTRIBUTING.md and a CI workflow for Linux and Windows, which has not run yet.
+- Packaging for crates.io and PyPI (`docs/release.md`): crate metadata, abi3 wheels for
+  CPython 3.10 and newer, wheel and sdist jobs in CI with a smoke test, and a release
+  workflow for tags. Nothing is published yet, and the new CI jobs have not run yet.
 
 Not built yet: generated typed structs per package, MODFLOW 6 run as a library (libmf6),
 building a simulation from nothing in Python, and the FloPy features listed as not built

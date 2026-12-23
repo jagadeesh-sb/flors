@@ -12,18 +12,21 @@ between flors and numpy. The FloPy-shaped behaviour lives in the pure-Python pac
 
 ## Install
 
-You need Rust (stable), Python with numpy, and maturin. Python 3.12 is the only version
-tested; `pyproject.toml` allows 3.9 or newer.
+There is no release on PyPI yet; build the wheel from the repository. You need Rust
+(stable), Python with numpy, and maturin. Python 3.12 is the only version tested;
+`pyproject.toml` allows 3.10 or newer.
 
 ```bash
 python -m pip install --user maturin
 cd crates/flors-py
 python -m maturin build --release
-python -m pip install --user --force-reinstall ../../target/wheels/flors-0.1.0-cp312-cp312-win_amd64.whl
+python -m pip install --user --force-reinstall ../../target/wheels/flors-0.1.0-cp310-abi3-win_amd64.whl
 ```
 
-The wheel name follows your Python version and platform. Only a CPython 3.12 wheel for
-Windows x64 has been built and tested so far. shapely is optional: with it, point and line
+The wheel uses Python's stable ABI (abi3): one wheel per platform is tagged for CPython
+3.10 and newer, and its name ends in your platform. Only the Windows x64 wheel has been
+built and tested so far, on CPython 3.12. CI builds and smoke-tests wheels for Linux and
+macOS too, but those jobs have not run yet. shapely is optional: with it, point and line
 intersections carry shapely geometries in `ixshapes`.
 
 ## FloPy and flors side by side
@@ -103,7 +106,7 @@ The machine was busy, so the times are long and noisy (FloPy's import ranged fro
 
 These are from 22 December 2026 on a busy machine and are kept as a record. The timings
 on a quiet machine (23 December 2026: import median of 30, flors 0.209 s, FloPy 1.572 s,
-numpy alone 0.199 s) are in [docs/performance.md](../../docs/performance.md).
+numpy alone 0.199 s) are in [docs/performance.md](https://github.com/jagadeesh-sb/flors/blob/main/docs/performance.md).
 
 ## Not wrapped yet
 
