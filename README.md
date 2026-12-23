@@ -200,7 +200,7 @@ https://doi.org/10.3133/tm6A55
 
 ## Licence
 
-Licence: not chosen yet.
+Apache License 2.0 (see [LICENSE](LICENSE)).
 
 The MODFLOW 6 definition files embedded in the library are a work of the U.S.
 Geological Survey; [NOTICE](NOTICE) gives their source and licence and lists the

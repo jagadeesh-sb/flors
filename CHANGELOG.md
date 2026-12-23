@@ -2,7 +2,7 @@
 
 ## 0.1.0 (unreleased)
 
-First version. Licence: not chosen yet.
+First version. Licence: Apache-2.0.
 
 - The 130 MODFLOW 6.8.2 definition files embedded and parsed; one generic package for
   every component they define, with names, kinds, record members and blocks checked when

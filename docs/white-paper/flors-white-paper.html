@@ -15,7 +15,7 @@
 <div>Sai Jagadeesh Gaddam (corresponding author, jagadeesh@smartbhujal.com) and Chitimireddy Sindhura</div>
 <div>Smart Bhujal (Piezoline Technologies Pvt. Ltd.), India</div>
 <div>December 2026</div>
-<div>Software licence: not chosen yet</div>
+<div>Software licence: Apache-2.0</div>
 <div>All measurements made on 22 and 23 December 2026 and reproducible from the repository</div>
 <div>&copy; 2026 Piezoline Technologies Private Limited. flors is not an official USGS product and is not part of FloPy or MODFLOW 6.</div>
 </div>
@@ -172,7 +172,7 @@ h = flopy.utils.HeadFile("twri01_k2/ex-gwf-twri01.hds").get_data()</pre>
 <p>Plotting, export (NetCDF, shapefiles, VTK) and models other than MODFLOW 6 (MODFLOW-2005, MODFLOW-USG, MT3D, SEAWAT) are out of scope; FloPy does these. Some FloPy arguments are accepted by the Python package and have no effect yet; the package's README lists them. Agreement has been shown for the 113 examples on Windows 11, with MODFLOW 6.8.2 and FloPy 3.12.0. A new MODFLOW 6 release needs its definition files and a new set of golden runs, and a new FloPy release needs the golden runs again. The continuous integration workflow for Linux and Windows is written and has not run yet.</p>
 
 <h2>7 Availability</h2>
-<p>flors is at <code>https://github.com/jagadeesh-sb/flors</code>, private for now. Licence: not chosen yet. The MODFLOW 6 definition files in the library are a work of the U.S. Geological Survey; the NOTICE file gives their source and licence. The repository holds documentation of inputs and outputs, the Python package, the architecture, every deliberate difference from FloPy, the validation and the performance measurements, with the raw timings of each repeat and the scripts that draw every figure in this paper. The checks can be repeated with:</p>
+<p>flors is at <code>https://github.com/jagadeesh-sb/flors</code>, private for now. Licence: Apache-2.0. The MODFLOW 6 definition files in the library are a work of the U.S. Geological Survey; the NOTICE file gives their source and licence. The repository holds documentation of inputs and outputs, the Python package, the architecture, every deliberate difference from FloPy, the validation and the performance measurements, with the raw timings of each repeat and the scripts that draw every figure in this paper. The checks can be repeated with:</p>
 <pre>set FLORS_MF6=&lt;path to mf6.exe&gt;
 python scripts/golden.py                      # FloPy reference runs
 cargo test --release -p flors --test golden   # flors against FloPy and the original
