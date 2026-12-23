@@ -111,4 +111,4 @@ The tests need `FLORS_MF6`, FloPy 3.12.0 and shapely. See [docs/python.md](docs/
 
 ## Licence
 
-Licence: not chosen yet.
+Apache License 2.0. Contributions are accepted under the same licence.

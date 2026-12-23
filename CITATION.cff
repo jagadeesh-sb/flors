@@ -1,5 +1,5 @@
-# Licence: not chosen yet. A license field is added when it is.
 cff-version: 1.2.0
+license: Apache-2.0
 message: >-
   If you use flors, please cite the software, and the FloPy and MODFLOW 6
   papers it is tested against.

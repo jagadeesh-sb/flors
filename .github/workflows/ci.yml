@@ -84,7 +84,7 @@ jobs:
         run: |
           for only in ex-gwf-twri01 ex-gwf-u1 ex-gwt-mt3dms-p01; do
             FLORS_GOLDEN_ONLY="$only" cargo test --release -p flors --test golden \
-              every_example_against_flopy_and_the_original -- --test-threads=2
+              every_example_against_flopy_and_the_original -- --test-threads=2 --nocapture
           done
 
       - name: Examples

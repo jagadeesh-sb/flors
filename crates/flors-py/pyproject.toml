@@ -16,7 +16,7 @@ classifiers = [
     "Topic :: Scientific/Engineering :: Hydrology",
 ]
 dependencies = ["numpy>=1.21"]
-license = { text = "CC0-1.0" }
+license = { text = "Apache-2.0" }
 dynamic = ["version"]
 
 [project.urls]

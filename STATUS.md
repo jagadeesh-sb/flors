@@ -2,7 +2,7 @@
 
 flors = FloPy in Rust, for MODFLOW 6 only. Design: `pm/decisions/0001`. Feature by feature
 against FloPy 3.12.0: `pm/parity.md`. Documentation: `docs/README.md`. Paths below are
-under `crates/flors` unless named. Licence: not chosen yet.
+under `crates/flors` unless named. Licence: Apache-2.0.
 
 ## Done and tested
 
@@ -91,5 +91,4 @@ Python, and others) are listed in `pm/parity.md`.
   `crates/flors-py` is clean. CI runs no ruff step for that reason.
 - `crates/flors/Cargo.toml` names `README.md` at the repository root as the crate readme;
   the root README was added in wave D.
-- Licence: not chosen yet (Apache-2.0 or CC0). The manifests still say `CC0-1.0`; they
-  were left as they are until the owner decides.
+- Licence: Apache-2.0, chosen by the owner on 23 Dec 2026, as for aquacrop-rs.
