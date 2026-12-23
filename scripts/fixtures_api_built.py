@@ -162,7 +162,7 @@ def grids(ws):
     out = {}
     for name, ext in (("s", "dis"), ("v", "disv"), ("u", "disu")):
         out[name] = {"component": f"gwf-{ext}", "text": text(ws, f"{name}.{ext}"),
-                     "grid": grid_fixture(back.get_model(name))}
+                     "grid": grid_fixture(back.get_model(name), values=True)}
     return out
 
 

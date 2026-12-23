@@ -1,5 +1,5 @@
 //! One model against FloPy's view of it: package names, modelgrid and modeltime.
-use super::support::{floats, same_hash};
+use super::support::{floats, same_coords, same_hash};
 use flors::sim::Model;
 use flors::{ModelGrid, ModelTime};
 use serde_json::Value as J;
@@ -74,15 +74,15 @@ pub fn grid(g: &ModelGrid, fx: &J) -> Result<(), String> {
         return Err(format!("nnodes {} vs {}", g.nnodes(), fx["nnodes"]));
     }
     let (xc, yc) = g.xycellcenters();
-    same_hash("xcellcenters", &xc, &fx["xcellcenters"])?;
-    same_hash("ycellcenters", &yc, &fx["ycellcenters"])?;
-    same_hash("xvertices", &xv, &fx["xvertices"])?;
-    same_hash("yvertices", &yv, &fx["yvertices"])?;
+    same_coords("xcellcenters", &xc, &fx["xcellcenters"])?;
+    same_coords("ycellcenters", &yc, &fx["ycellcenters"])?;
+    same_coords("xvertices", &xv, &fx["xvertices"])?;
+    same_coords("yvertices", &yv, &fx["yvertices"])?;
     same_hash("top", &top, &fx["top"])?;
     same_hash("botm", &botm, &fx["botm"])?;
     same_hash("idomain", &idom, &fx["idomain"])?;
     same_hash("zcellcenters", &z, &fx["zcellcenters"])?;
-    same_hash("extent", &g.extent(), &fx["extent"])
+    same_coords("extent", &g.extent(), &fx["extent"])
 }
 
 /// Periods, steps, units, steady state and every step time.

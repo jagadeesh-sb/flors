@@ -81,7 +81,7 @@ class MFData:
         if raw is None:
             return None
         if self._is_array:
-            out = raw.astype(int) if self._kind == "integer" else raw
+            out = raw.astype(np.int32) if self._kind == "integer" else raw
             if self.name in ONE_BASED:
                 out = out - 1
             return out.reshape(shape) if shape and out.size == np.prod(shape) else out

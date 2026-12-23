@@ -66,10 +66,12 @@ class GridIntersect:
         rec.cellid = cellids
         if structured:
             ncol = self.mfgrid.ncol
-            rec.row = [c // ncol for c in cellids]
-            rec.col = [c % ncol for c in cellids]
+            # FloPy zips numpy int arrays, so the tuples hold numpy ints, not Python ints.
+            row = np.asarray(cellids, dtype=int) // ncol
+            col = np.asarray(cellids, dtype=int) % ncol
+            rec.row, rec.col = row, col
             tuples = np.empty(n, dtype=object)
-            tuples[:] = [(c // ncol, c % ncol) for c in cellids]
+            tuples[:] = list(zip(row, col))
             rec.cellids = tuples
         else:
             rec.cellids = cellids

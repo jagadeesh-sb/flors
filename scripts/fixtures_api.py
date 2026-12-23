@@ -87,7 +87,12 @@ def plain(x):
     return x
 
 
-def grid_fixture(model):
+# Coordinates of a rotated grid go through sin and cos, which differ in the last digit
+# between C libraries, so the built grids keep their values as well as the hash.
+COORDS = ("xcellcenters", "ycellcenters", "xvertices", "yvertices", "extent")
+
+
+def grid_fixture(model, values=False):
     g = model.modelgrid
     out = {"grid_type": g.grid_type}
     for key in ("xoffset", "yoffset", "angrot", "nnodes", "nlay", "ncpl"):
@@ -96,6 +101,8 @@ def grid_fixture(model):
                 "idomain", "extent", "zcellcenters"):
         try:
             out[key] = hashed(getattr(g, key))
+            if values and key in COORDS:
+                out[key]["values"] = flat(getattr(g, key))
         except Exception as e:  # noqa: BLE001 - some need cell2d; record which
             out[key] = {"error": type(e).__name__}
     return out
