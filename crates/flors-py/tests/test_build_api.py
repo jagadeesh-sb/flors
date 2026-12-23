@@ -20,8 +20,18 @@ def _flopy_classes():
     return {n for n in dir(flopy.mf6) if n.startswith("Modflow")} - NAME_FILES
 
 
+def _plain(value):
+    """A default in a form both sides compare in: FloPy gives TDIS ``perioddata`` as a
+    list of lists, flors as a tuple of tuples, with the same numbers."""
+    if isinstance(value, (list, tuple)):
+        return tuple(_plain(v) for v in value)
+    return value
+
+
 def _params(cls):
-    return [p for p in inspect.signature(cls.__init__).parameters if p != "self"]
+    """(name, default) of each constructor argument, in order."""
+    params = inspect.signature(cls.__init__).parameters
+    return [(n, _plain(p.default)) for n, p in params.items() if n != "self"]
 
 
 def mismatched(ours, theirs):
@@ -30,7 +40,7 @@ def mismatched(ours, theirs):
 
 
 def _all_params(module):
-    return {n: _params(getattr(module, n)) for n in _flopy_classes()}
+    return {n: _params(getattr(module, n)) for n in _flopy_classes() | {"MFSimulation"}}
 
 
 def test_every_flopy_class_is_there():
@@ -45,9 +55,11 @@ def test_arguments_are_flopys_in_flopys_order():
 
 def test_planted_argument_change_is_caught():
     ours = _all_params(flors.mf6)
-    ours["ModflowGwfchd"] = [p for p in ours["ModflowGwfchd"] if p != "boundnames"]
+    ours["ModflowGwfchd"] = [p for p in ours["ModflowGwfchd"] if p[0] != "boundnames"]
     ours["ModflowGwfdis"] = ours["ModflowGwfdis"][::-1]
-    assert mismatched(ours, _all_params(flopy.mf6)) == ["ModflowGwfchd", "ModflowGwfdis"]
+    ours["ModflowGwfic"] = [(n, 2.0 if n == "strt" else d) for n, d in ours["ModflowGwfic"]]
+    want = ["ModflowGwfchd", "ModflowGwfdis", "ModflowGwfic"]
+    assert mismatched(ours, _all_params(flopy.mf6)) == want
 
 
 def test_module_paths_are_flopys():
