@@ -78,7 +78,7 @@ jobs:
           done
 
       - name: Rust tests
-        run: cargo test --release -p flors -- --skip every_example --test-threads=2
+        run: cargo test --release -p flors --no-fail-fast -- --skip every_example --test-threads=2
 
       - name: Golden subset, flors against FloPy and the original run
         run: |
