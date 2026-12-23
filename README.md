@@ -75,7 +75,10 @@ hash, a changed input number, lost rows, packages and words) check that each
 comparison can fail. The Python package has its own tests against FloPy on five
 examples: 212 passed. An independent review of the code found 36 issues; 35 are fixed (33 with a test that failed first, 2 in doc comments), and 1 is fixed only in part (Python column names for MAW, SFR and LAK; the rest is listed as not built).
 
-All of this ran on Windows 11 only. Linux and macOS have not been tried.
+All of this ran on Windows 11. The CI workflow (`.github/workflows/ci.yml`) has run on
+ubuntu-latest and windows-latest since pull request #6: the Rust tests, the golden subset
+its three `--only` filters pick, and the Python tests (212 passed on Linux on 23 December
+2026). macOS has not been tried.
 
 ## Quick start
 
@@ -158,7 +161,7 @@ print(f"head in layer 1, row 8, column 8: {h[0, 7, 7]:.4f}")
 Run on 23 December 2026 with the wheel built from this branch, and again with
 `import flopy` (FloPy 3.12.0), both printed `45.5260`. The head files of the
 two runs, and of the Rust program above, are equal in all 1,125 values. Only the
-Windows x64 wheel has been built and tested, on CPython 3.12 (the 212 Python tests
+Windows x64 abi3 wheel has been built and tested, on CPython 3.12 (the 212 Python tests
 passed on the abi3 wheel on 24 December 2026). CI builds and smoke-tests wheels for
 Linux x86_64 and macOS arm64 and x86_64 too, but those jobs have not run yet.
 
@@ -175,8 +178,6 @@ Linux x86_64 and macOS arm64 and x86_64 too, but those jobs have not run yet.
   accessor in Python. [pm/parity.md](pm/parity.md) and
   [crates/flors-py/README.md](crates/flors-py/README.md) have the full lists.
 - A release on crates.io or PyPI.
-- A run of the CI workflow (`.github/workflows/ci.yml`): it is written for Linux
-  and Windows and has not run yet.
 
 Out of scope: plotting, export (NetCDF, shapefiles, VTK), and models other than
 MODFLOW 6 (MODFLOW-2005, MODFLOW-USG, MT3D, SEAWAT). FloPy does these.

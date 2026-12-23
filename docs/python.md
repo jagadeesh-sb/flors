@@ -19,9 +19,10 @@ python -m pip install --force-reinstall ../../target/wheels/flors-0.1.0-cp310-ab
 ```
 
 The wheel uses Python's stable ABI (abi3), so one wheel per platform is tagged for CPython
-3.10 and newer; its name ends in your platform. Only the Windows x64 wheel has been built
-and tested so far, on CPython 3.12 (`pyproject.toml` allows Python 3.10 or newer).
-The CI workflow builds and tests a wheel on Linux too, but it has not run yet. shapely is
+3.10 and newer; its name ends in your platform. Only the Windows x64 abi3 wheel has been
+built and tested so far, on CPython 3.12 (`pyproject.toml` allows Python 3.10 or newer).
+The CI test job also builds a wheel on Linux and runs the Python tests on it; it has run
+on GitHub since pull request #6, so far with the cp312 wheel built before abi3. shapely is
 optional; with it, point and line intersections carry shapely geometries in `ixshapes`.
 
 ## FloPy and flors side by side
