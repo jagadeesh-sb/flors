@@ -3,7 +3,9 @@ arguments and the ``pkg.obs`` and ``pkg.ts`` groups with ``initialize`` and
 ``append_package``. Only OBS and TS children are built; the others (TAS, ATS, TVK, TVS,
 NCF, HPC, GNC and the exchange MVR, MVT and MVE) are not built yet."""
 
+import inspect
 import os
+from functools import cache
 
 from . import _build_spec as spec
 from . import _flors
@@ -91,18 +93,46 @@ class ChildGroup:
         _fill(child, self._ctype, data)
         return child
 
-    def initialize(self, filename=None, pname=None, **data):
+    def _initialize(self, data):
         """Replace every child of this type with one built from ``data``."""
         p = self._parent
         owner = None if p._model is None else p._model.name
         _flors.remove_children(p._sim._s, owner, p._i, BUILT[self._ctype])
         self._items.clear()
         _renumber(p)
-        return self._new(filename, data)
+        return self._new(data.pop("filename", None), data)
 
-    def append_package(self, filename=None, pname=None, **data):
+    def _append(self, data):
         """Add one more child of this type."""
-        return self._new(filename, data)
+        return self._new(data.pop("filename", None), data)
+
+
+@cache
+def group_class(ctype):
+    """FloPy's ``UtlobsPackages`` or ``UtltsPackages``: ``initialize`` and
+    ``append_package`` take the child's variables in definition order, then ``filename``
+    and ``pname``, so positional arguments bind as in FloPy."""
+    par = inspect.Parameter
+    names = [v.arg for v in spec.variables(BUILT[ctype])] + ["filename", "pname"]
+    params = [par("self", par.POSITIONAL_OR_KEYWORD)]
+    params += [par(n, par.POSITIONAL_OR_KEYWORD, default=None) for n in names]
+    sig = inspect.Signature(params)
+
+    def given(args, kwargs):
+        data = dict(sig.bind(*args, **kwargs).arguments)
+        data.pop("self")
+        data.pop("pname", None)
+        return data
+
+    def initialize(*args, **kwargs):
+        return args[0]._initialize(given(args, kwargs))
+
+    def append_package(*args, **kwargs):
+        return args[0]._append(given(args, kwargs))
+
+    initialize.__signature__ = append_package.__signature__ = sig
+    body = {"initialize": initialize, "append_package": append_package}
+    return type(f"Utl{ctype}Packages", (ChildGroup,), body)
 
 
 def _renumber(parent):
@@ -151,7 +181,7 @@ def build_child(parent, var, value):
         raise NotImplementedError(
             f"{var.arg}: {var.child.upper()} child packages are not built yet"
         )
-    group = groups.setdefault(var.child, ChildGroup(parent, var.child, var.name))
+    group = groups.setdefault(var.child, group_class(var.child)(parent, var.child, var.name))
     if value is None:
         return
     if not isinstance(value, dict):
@@ -171,4 +201,5 @@ def ensure_groups(parent):
     initialize(...)`` works when the constructor gave no data, as in FloPy."""
     for var in spec.variables(parent.component):
         if var.child in BUILT:
-            parent._children.setdefault(var.child, ChildGroup(parent, var.child, var.name))
+            group = group_class(var.child)(parent, var.child, var.name)
+            parent._children.setdefault(var.child, group)

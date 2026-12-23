@@ -120,6 +120,44 @@ def test_positional_arguments_bind_as_in_flopy(scratch):
     assert tdis.time_units.get_data().lower() == "days"
 
 
+def _chd(fp, ws):
+    sim = fp.mf6.MFSimulation(sim_name="c", sim_ws=ws)
+    fp.mf6.ModflowTdis(sim)
+    fp.mf6.ModflowIms(sim)
+    gwf = fp.mf6.ModflowGwf(sim, modelname="c")
+    fp.mf6.ModflowGwfdis(gwf, nlay=1, nrow=1, ncol=2)
+    return fp.mf6.ModflowGwfchd(gwf, stress_period_data=[((0, 0, 0), 1.0)])
+
+
+def _child_methods(chd):
+    """``pkg.obs.initialize`` and the TS methods, each as its list of parameters."""
+    out = {}
+    for group, method in [("obs", "initialize"), ("ts", "initialize"), ("ts", "append_package")]:
+        params = inspect.signature(getattr(getattr(chd, group), method)).parameters
+        out[f"{group}.{method}"] = [str(p) for p in params.values()]
+    return out
+
+
+def test_child_methods_take_flopys_arguments(scratch):
+    ours, theirs = (
+        _child_methods(_chd(flors, scratch / "a")),
+        _child_methods(_chd(flopy, scratch / "b")),
+    )
+    assert mismatched(ours, theirs) == []
+    ours["ts.initialize"] = ours["ts.initialize"][1:]
+    assert mismatched(ours, theirs) == ["ts.initialize"]
+
+
+def test_child_initialize_binds_positional_arguments_as_flopy(scratch):
+    got = []
+    for fp in (flors, flopy):
+        chd = _chd(fp, scratch / fp.__name__)
+        chd.obs.initialize(7, True, {"c.csv": [("q", "CHD", (0, 0, 0))]})
+        chd.ts.initialize("s", "linear", None, None, None, [(0.0, 1.0), (1.0, 2.0)])
+        got.append((chd.obs.digits.get_data(), chd.ts.filename))
+    assert got[0] == got[1] == (7, "c.chd.ts")
+
+
 def test_unbuilt_parts_raise(scratch):
     sim = flors.mf6.MFSimulation(sim_ws=scratch)
     flors.mf6.ModflowTdis(sim)
