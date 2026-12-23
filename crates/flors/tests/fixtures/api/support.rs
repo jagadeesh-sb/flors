@@ -52,9 +52,10 @@ pub fn same_hash(what: &str, got: &[f64], want: &J) -> Result<(), String> {
     Ok(())
 }
 
-/// Largest gap, in units in the last place, allowed off Windows between a rotated grid's
-/// coordinates and FloPy's. The fixtures were made on Windows, and sin and cos round
-/// differently in other C libraries.
+/// Largest gap allowed off Windows between a rotated grid's coordinates and FloPy's, in
+/// units in the last place of the grid's largest coordinate. The fixtures were made on
+/// Windows, and sin and cos round differently in other C libraries. A coordinate near zero
+/// is a difference of terms as large as the grid, so its error is measured on that scale.
 const ULPS_OFF_WINDOWS: u64 = 4;
 
 /// Coordinates that went through sin and cos: bit for bit on Windows, where the fixtures
@@ -67,7 +68,8 @@ pub fn same_coords(what: &str, got: &[f64], want: &J) -> Result<(), String> {
     within_ulps(what, got, want, ULPS_OFF_WINDOWS)
 }
 
-/// `got` against the stored `values` of `want`, each within `ulps` units in the last place.
+/// `got` against the stored `values` of `want`, each within `ulps` units in the last place
+/// of the largest stored value.
 pub fn within_ulps(what: &str, got: &[f64], want: &J, ulps: u64) -> Result<(), String> {
     let Some(values) = want["values"].as_array() else {
         return Err(format!(
@@ -82,16 +84,10 @@ pub fn within_ulps(what: &str, got: &[f64], want: &J, ulps: u64) -> Result<(), S
             want.len()
         ));
     }
-    let key = |x: f64| {
-        let b = x.to_bits() as i64;
-        if b < 0 {
-            i64::MIN - b
-        } else {
-            b
-        }
-    };
+    let scale = want.iter().fold(0.0f64, |m, x| m.max(x.abs()));
+    let tol = ulps as f64 * (f64::from_bits(scale.to_bits() + 1) - scale);
     for (i, (g, w)) in got.iter().zip(&want).enumerate() {
-        if key(*g).abs_diff(key(*w)) > ulps {
+        if (g - w).abs() > tol {
             return Err(format!("{what}[{i}]: {g} vs FloPy {w}"));
         }
     }
@@ -151,8 +147,8 @@ pub fn floats(j: &J) -> Vec<f64> {
         .unwrap_or_default()
 }
 
-/// Planted shifts: 4 units in the last place pass the off-Windows check, 5 do not, on
-/// positive and negative values.
+/// Planted shifts of the largest value: 4 units in its last place pass the off-Windows
+/// check, 5 do not; so does a gap of 5 such units on a value near zero.
 #[test]
 fn coordinate_tolerance_is_four_ulps() {
     let want = serde_json::json!({"n": 2, "hash": "0", "values": [1234.5, -250.25]});
@@ -165,4 +161,11 @@ fn coordinate_tolerance_is_four_ulps() {
     assert_eq!(within_ulps("x", &shift(4), &want, 4), Ok(()));
     assert!(within_ulps("x", &shift(5), &want, 4).is_err());
     assert!(within_ulps("x", &[1234.5], &want, 4).is_err());
+    let unit = f64::from_bits(1234.5f64.to_bits() + 1) - 1234.5;
+    let near_zero = serde_json::json!({"n": 2, "hash": "0", "values": [1234.5, -0.75]});
+    assert_eq!(
+        within_ulps("x", &[1234.5, -0.75 + 4.0 * unit], &near_zero, 4),
+        Ok(())
+    );
+    assert!(within_ulps("x", &[1234.5, -0.75 + 5.0 * unit], &near_zero, 4).is_err());
 }
