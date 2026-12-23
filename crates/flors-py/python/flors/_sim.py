@@ -172,13 +172,49 @@ def _ncpl_from_ihc(ihc, iac):
 
 
 class MFSimulation:
-    """A MODFLOW 6 simulation loaded from files: FloPy's ``MFSimulation`` for scripts that
-    load, change, write and run."""
+    """A MODFLOW 6 simulation: FloPy's ``MFSimulation``, built from nothing with the
+    package classes of ``flors.mf6``, or loaded from files."""
 
-    def __init__(self, *args, **kwargs):
-        raise NotImplementedError(
-            "building a simulation from Python is not built yet; use MFSimulation.load"
-        )
+    def __init__(
+        self,
+        sim_name="sim",
+        version="mf6",
+        exe_name="mf6",
+        sim_ws=os.curdir,
+        verbosity_level=1,
+        write_headers=True,
+        use_pandas=True,
+        lazy_io=False,
+        continue_=None,
+        nocheck=None,
+        memory_print_option=None,
+        profile_option=None,
+        maxerrors=None,
+        print_input=None,
+        hpc_data=None,
+    ):
+        """An empty simulation. ``verbosity_level``, ``write_headers``, ``use_pandas`` and
+        ``lazy_io`` are accepted and have no effect yet."""
+        from . import _build_sim
+
+        options = {
+            "continue_": continue_,
+            "nocheck": nocheck,
+            "memory_print_option": memory_print_option,
+            "profile_option": profile_option,
+            "maxerrors": maxerrors,
+            "print_input": print_input,
+            "hpc_data": hpc_data,
+        }
+        _build_sim.init(self, sim_name, version, exe_name, sim_ws, options)
+
+    def register_ims_package(self, solution_file, model_list):
+        """Solve the models of ``model_list`` with ``solution_file``, as FloPy does."""
+        from . import _build_sim
+
+        _build_sim.register_solution(self, solution_file, model_list)
+
+    register_solution_package = register_ims_package
 
     @classmethod
     def load(

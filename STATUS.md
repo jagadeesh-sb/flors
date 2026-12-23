@@ -35,6 +35,11 @@ under `crates/flors` unless named. Licence: Apache-2.0.
 - Step 6, first pass of the Python package with FloPy's names (`crates/flors-py`); 212
   Python tests passed. `crates/flors-py/README.md` lists what is wrapped and what is not
   wrapped yet.
+- Step 6, building a simulation from nothing in Python with FloPy's classes and
+  arguments (`crates/flors-py/python/flors/_build_*.py`, `crates/flors-py/src/build*.rs`);
+  `crates/flors-py/tests/test_build_*.py`; 257 Python tests passed on 24 Dec 2026 under
+  numpy 1.26.4 and numpy 2.5.5. What is built and not built yet:
+  `docs/python.md`.
 - Review: an independent review found 36 issues; 35 are fixed (33 with a test that failed first, 2 in doc comments), and 1 is fixed only in part (Python column names for MAW, SFR and LAK; the rest is listed as not built) (`tests/review_core.rs` and the `fix(...)` commits of wave C).
 - Zone budgets, 24 Dec 2026: FloPy's `ZoneBudget6` and `ZoneFile6` (`src/zonebudget/`,
   `model_output(..).zonebudget(..)`, Python `flors.ZoneBudget6`): the zone and name files
@@ -85,8 +90,9 @@ are run with `python -m pytest crates/flors-py/tests` after building the wheel
 7. Run MODFLOW 6 as a library (libmf6) for fast calibration loops.
 
 The FloPy features not built yet beyond these two steps (postprocessing, FloPy's
-Python `ZoneBudget` class, Gridgen and Triangle wrappers, PRT track readers, building a simulation from nothing in
-Python, and others) are listed in `pm/parity.md`.
+Python `ZoneBudget` class, Gridgen and Triangle wrappers, PRT track readers, the parts of
+building a simulation from nothing in Python listed in `docs/python.md`, and others) are
+listed in `pm/parity.md`.
 
 ## Open
 

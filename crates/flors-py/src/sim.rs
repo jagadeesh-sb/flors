@@ -17,7 +17,7 @@ type Member = (String, String, String, bool);
 /// A MODFLOW 6 simulation held in memory.
 #[pyclass(module = "flors._flors")]
 pub struct Simulation {
-    inner: flors::Simulation,
+    pub(crate) inner: flors::Simulation,
 }
 
 fn sim_packages(s: &flors::Simulation) -> Vec<&Package> {
