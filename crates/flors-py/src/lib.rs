@@ -12,6 +12,7 @@ mod sim;
 mod text;
 mod ugrid;
 mod value;
+mod zonbud;
 
 use pyo3::prelude::*;
 
@@ -30,6 +31,10 @@ fn _flors(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(grid::georef_coords, m)?)?;
     m.add_function(wrap_pyfunction!(raw::head_texts, m)?)?;
     m.add_function(wrap_pyfunction!(raw::budget_texts, m)?)?;
+    m.add_class::<zonbud::ZoneBudgetTable>()?;
+    m.add_function(wrap_pyfunction!(zonbud::zonbud_write_zone, m)?)?;
+    m.add_function(wrap_pyfunction!(zonbud::zonbud_write_input, m)?)?;
+    m.add_function(wrap_pyfunction!(zonbud::zonbud_run, m)?)?;
     m.add("__version__", env!("CARGO_PKG_VERSION"))?;
     Ok(())
 }

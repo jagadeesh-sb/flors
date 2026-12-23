@@ -14,6 +14,7 @@ from ._headfile import HeadFile, UcnFile
 from ._intersect import GridIntersect
 from ._sim import MFModel, MFSimulation, Simulation
 from ._textfiles import CsvFile, Mf6ListBudget, Mf6Obs
+from ._zonbud import ZoneBudget6, ZoneFile6
 
 ListBudget = Mf6ListBudget
 ObsFile = Mf6Obs
@@ -37,6 +38,8 @@ __all__ = [
     "UcnFile",
     "UnstructuredGrid",
     "VertexGrid",
+    "ZoneBudget6",
+    "ZoneFile6",
     "__version__",
     "discretization",
     "mf6",
