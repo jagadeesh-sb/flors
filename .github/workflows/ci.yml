@@ -1,12 +1,14 @@
 name: CI
 
-# Not run yet: written and checked with a YAML parser on 22 Dec 2026, before the
-# repository had a GitHub Actions run.
+# The test job has run on GitHub since pull request #6. The wheels and sdist jobs
+# below were added on 24 Dec 2026 and have not run yet.
 
 on:
   push:
     branches: [main]
   pull_request:
+  # release.yml runs this whole workflow before it publishes anything.
+  workflow_call:
 
 env:
   MF6_VERSION: "6.8.2"
@@ -101,3 +103,130 @@ jobs:
 
       - name: Python tests
         run: python -m pytest crates/flors-py/tests -q
+
+  # The wheels and sdist jobs were added on 24 Dec 2026 and have not run yet: they were
+  # checked with a YAML parser and actionlint only. release.yml calls this workflow, so a
+  # tag publishes the wheels and sdist built and smoke-tested here.
+  wheels:
+    name: wheel (${{ matrix.platform }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: manylinux x86_64
+            os: ubuntu-latest
+            target: x86_64-unknown-linux-gnu
+            manylinux: "2_28"
+            artifact: wheels-linux-x86_64
+          - platform: macOS arm64
+            os: macos-15
+            target: aarch64-apple-darwin
+            manylinux: ""
+            artifact: wheels-macos-arm64
+          - platform: macOS x86_64
+            os: macos-15-intel
+            target: x86_64-apple-darwin
+            manylinux: ""
+            artifact: wheels-macos-x86_64
+          - platform: Windows x86_64
+            os: windows-latest
+            target: x86_64-pc-windows-msvc
+            manylinux: ""
+            artifact: wheels-windows-x86_64
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      # abi3-py310 (crates/flors-py/Cargo.toml): one wheel per platform installs on
+      # CPython 3.10 and newer.
+      - name: Build the wheel
+        uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b # v1.51.0
+        with:
+          maturin-version: v1.16.0
+          rust-toolchain: "1.100.1"
+          target: ${{ matrix.target }}
+          manylinux: ${{ matrix.manylinux }}
+          working-directory: crates/flors-py
+          args: --release --out dist
+
+      # The oldest and the newest Python the wheel claims. The smoke test runs outside the
+      # checkout so that `import flors` finds the installed wheel, not the source.
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.10"
+
+      - name: Smoke test on Python 3.10, with planted faults
+        run: |
+          python -m pip install crates/flors-py/dist/*.whl
+          cd "$RUNNER_TEMP"
+          python "$GITHUB_WORKSPACE/scripts/smoke_wheel.py"
+          for kind in value time step shape version; do
+            python "$GITHUB_WORKSPACE/scripts/smoke_wheel.py" --plant "$kind"
+          done
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.15"
+
+      - name: Smoke test on Python 3.15, with planted faults
+        run: |
+          python -m pip install crates/flors-py/dist/*.whl
+          cd "$RUNNER_TEMP"
+          python "$GITHUB_WORKSPACE/scripts/smoke_wheel.py"
+          for kind in value time step shape version; do
+            python "$GITHUB_WORKSPACE/scripts/smoke_wheel.py" --plant "$kind"
+          done
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ matrix.artifact }}
+          path: crates/flors-py/dist/*.whl
+          if-no-files-found: error
+
+  sdist:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Licence copies and versions, with planted faults
+        run: |
+          python scripts/release_check.py
+          python scripts/release_check.py --self-test
+
+      - name: Build the sdist
+        uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b # v1.51.0
+        with:
+          maturin-version: v1.16.0
+          rust-toolchain: "1.100.1"
+          command: sdist
+          working-directory: crates/flors-py
+          args: --out dist
+
+      - name: Build a wheel from the sdist and smoke-test it, with planted faults
+        run: |
+          python -m pip install crates/flors-py/dist/*.tar.gz
+          cd "$RUNNER_TEMP"
+          python "$GITHUB_WORKSPACE/scripts/smoke_wheel.py"
+          for kind in value time step shape version; do
+            python "$GITHUB_WORKSPACE/scripts/smoke_wheel.py" --plant "$kind"
+          done
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: sdist
+          path: crates/flors-py/dist/*.tar.gz
+          if-no-files-found: error
