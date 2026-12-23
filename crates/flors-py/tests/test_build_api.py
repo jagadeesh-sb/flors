@@ -152,6 +152,27 @@ def test_planted_solution_change_is_caught(scratch):
     assert _solutions(a) != _solutions(b)
 
 
+def _solution_named_twice(fp, ws):
+    """A second solution given the name of the first, which solves model a."""
+    sim = fp.mf6.MFSimulation(sim_name="s", sim_ws=ws, verbosity_level=0)
+    fp.mf6.ModflowTdis(sim)
+    for m in ("a", "b"):
+        fp.mf6.ModflowGwf(sim, modelname=m)
+        fp.mf6.ModflowGwfdis(sim.get_model(m), nlay=1, nrow=1, ncol=2)
+    sim.register_ims_package(fp.mf6.ModflowIms(sim, pname="I", filename="one.ims"), ["a"])
+    sim.register_ims_package(fp.mf6.ModflowIms(sim, pname="o", filename="o.ims"), ["b"])
+    fp.mf6.ModflowIms(sim, pname="i", filename="two.ims", outer_maximum=7)
+    return sim
+
+
+def test_a_solution_given_a_name_already_there_replaces_it(scratch):
+    a, b = _solution_named_twice(flors, scratch / "a"), _solution_named_twice(flopy, scratch / "b")
+    want = _solutions(b)
+    assert want == [("two.ims", ["a"]), ("o.ims", ["b"])]
+    assert _solutions(a) == want
+    assert sorted(p.name for p in (scratch / "a").glob("*.ims")) == ["o.ims", "two.ims"]
+
+
 def test_positional_arguments_bind_as_in_flopy(scratch):
     sim = flors.mf6.MFSimulation("p", "mf6", MF6, scratch)
     tdis = flors.mf6.ModflowTdis(sim, False, "DAYS")

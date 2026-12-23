@@ -77,6 +77,7 @@ def attach(pkg, sim, filename, pname):
         MFPackage.__init__(pkg, sim, None, 1, comp, fname, pname)
         st["tdis"] = pkg
     elif comp.startswith("sln-"):
+        old = _drop_same_name(sim, pname)
         taken = {p.filename for p in st["solutions"]}
         fname = filename or f"{sim.name}.{short}"
         if fname in taken:
@@ -87,8 +88,15 @@ def attach(pkg, sim, filename, pname):
         MFPackage.__init__(pkg, sim, None, 2 + len(st["solutions"]), comp, fname, pname)
         st["solutions"].append(pkg)
         _reorder(sim)
-        free = [m.name for m in sim._models if not _in_group(st, m.name)]
-        register_solution(sim, pkg, free or None)
+        if old is None:
+            free = [m.name for m in sim._models if not _in_group(st, m.name)]
+            register_solution(sim, pkg, free or None)
+        else:
+            # The new solution takes the old one's place in the group and its models.
+            if old in st["group"]:
+                st["group"][st["group"].index(old)] = pkg
+            st["models"][id(pkg)] = st["models"].pop(id(old), [])
+            _push_solutions(sim)
     else:
         etype = pkg._extras.get("exgtype") or (short[:3].upper() + "6-" + short[3:].upper() + "6")
         a, b = pkg._extras.get("exgmnamea"), pkg._extras.get("exgmnameb")
@@ -106,6 +114,18 @@ def attach(pkg, sim, filename, pname):
         pkg.exgtype, pkg.exgmnamea, pkg.exgmnameb = etype, a, b
         st["exchanges"].append(pkg)
     _reorder(sim)
+
+
+def _drop_same_name(sim, pname):
+    """FloPy's register_solution_package: a solution given the name of one already there
+    replaces it. Takes the old one out and returns it, or None."""
+    st = _state(sim)
+    old = next((p for p in st["solutions"] if pname and p.package_name == pname), None)
+    if old is not None:
+        _flors.remove_package(sim._s, None, old._i)
+        st["solutions"].remove(old)
+        _reorder(sim)
+    return old
 
 
 def _unique(fname, taken):
