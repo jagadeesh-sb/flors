@@ -1,0 +1,437 @@
+{
+ "example": "ex-gwf-advtidal",
+ "patches": [],
+ "model": "ex-gwf-advtidal",
+ "flopy": "3.12.0",
+ "zone_sets": [
+  {
+   "pattern": "mod3",
+   "shape": [
+    3,
+    15,
+    10
+   ],
+   "aliases": {},
+   "zon": "BEGIN DIMENSIONS\r\n    NCELLS  450\r\nEND DIMENSIONS\r\n\r\nBEGIN GRIDDATA\r\n  IZONE\r\n  INTERNAL FACTOR 1 IPRN 0\r\n  1  2  3  1  2  3  1  2  3  1  2  3  1  2  3  1  2  3  1  2\r\n  3  1  2  3  1  2  3  1  2  3  1  2  3  1  2  3  1  2  3  1\r\n  2  3  1  2  3  1  2  3  1  2  3  1  2  3  1  2  3  1  2  3\r\n  1  2  3  1  2  3  1  2  3  1  2  3  1  2  3  1  2  3  1  2\r\n  3  1  2  3  1  2  3  1  2  3  1  2  3  1  2  3  1  2  3  1\r\n  2  3  1  2  3  1  2  3  1  2  3  1  2  3  1  2  3  1  2  3\r\n  1  2  3  1  2  3  1  2  3  1  2  3  1  2  3  1  2  3  1  2\r\n  3  1  2  3  1  2  3  1  2  3  1  2  3  1  2  3  1  2  3  1\r\n  2  3  1  2  3  1  2  3  1  2  3  1  2  3  1  2  3  1  2  3\r\n  1  2  3  1  2  3  1  2  3  1  2  3  1  2  3  1  2  3  1  2\r\n  3  1  2  3  1  2  3  1  2  3  1  2  3  1  2  3  1  2  3  1\r\n  2  3  1  2  3  1  2  3  1  2  3  1  2  3  1  2  3  1  2  3\r\n  1  2  3  1  2  3  1  2  3  1  2  3  1  2  3  1  2  3  1  2\r\n  3  1  2  3  1  2  3  1  2  3  1  2  3  1  2  3  1  2  3  1\r\n  2  3  1  2  3  1  2  3  1  2  3  1  2  3  1  2  3  1  2  3\r\n  1  2  3  1  2  3  1  2  3  1  2  3  1  2  3  1  2  3  1  2\r\n  3  1  2  3  1  2  3  1  2  3  1  2  3  1  2  3  1  2  3  1\r\n  2  3  1  2  3  1  2  3  1  2  3  1  2  3  1  2  3  1  2  3\r\n  1  2  3  1  2  3  1  2  3  1  2  3  1  2  3  1  2  3  1  2\r\n  3  1  2  3  1  2  3  1  2  3  1  2  3  1  2  3  1  2  3  1\r\n  2  3  1  2  3  1  2  3  1  2  3  1  2  3  1  2  3  1  2  3\r\n  1  2  3  1  2  3  1  2  3  1  2  3  1  2  3  1  2  3  1  2\r\n  3  1  2  3  1  2  3  1  2  3\r\nEND GRIDDATA\r\n",
+   "nam": "BEGIN ZONEBUDGET\r\n  ZON   zonebud.zon\r\n  BUD   ex-gwf-advtidal.cbc\r\n  GRB   ex-gwf-advtidal.dis.grb\r\nEND ZONEBUDGET\r\n",
+   "csv": {
+    "n": 560780,
+    "hash": "26ff7cfad988f005"
+   },
+   "lst": {
+    "n": 4387297,
+    "hash": "ca5cc31fcef4612f"
+   },
+   "budgets": {
+    "all": {
+     "args": {},
+     "table": {
+      "fields": [
+       "totim",
+       "time_step",
+       "stress_period",
+       "name",
+       "ZONE_1",
+       "ZONE_2",
+       "ZONE_3"
+      ],
+      "n": 10108,
+      "names": {
+       "n": 119129,
+       "hash": "7b601f9a813437f9"
+      },
+      "totim": {
+       "n": 10108,
+       "hash": "66f7035caf307c89"
+      },
+      "time_step": {
+       "n": 10108,
+       "hash": "dff5e2c8dfb78d55"
+      },
+      "stress_period": {
+       "n": 10108,
+       "hash": "e63ce2c8dfb78d55"
+      },
+      "zones": {
+       "ZONE_1": {
+        "n": 10108,
+        "hash": "d8d788f63b1d00ce"
+       },
+       "ZONE_2": {
+        "n": 10108,
+        "hash": "9ed152a754a4b05f"
+       },
+       "ZONE_3": {
+        "n": 10108,
+        "hash": "ac704f5f90ba3de5"
+       }
+      }
+     }
+    },
+    "net": {
+     "args": {
+      "net": true
+     },
+     "table": {
+      "fields": [
+       "totim",
+       "time_step",
+       "stress_period",
+       "name",
+       "ZONE_1",
+       "ZONE_2",
+       "ZONE_3"
+      ],
+      "n": 5054,
+      "names": {
+       "n": 41153,
+       "hash": "8b7b0d28492f17bb"
+      },
+      "totim": {
+       "n": 5054,
+       "hash": "a1c984f04f275457"
+      },
+      "time_step": {
+       "n": 5054,
+       "hash": "9c1b4ae5fd804e9d"
+      },
+      "stress_period": {
+       "n": 5054,
+       "hash": "d2124ae5fd804e9d"
+      },
+      "zones": {
+       "ZONE_1": {
+        "n": 5054,
+        "hash": "f6bad3f564bd738f"
+       },
+       "ZONE_2": {
+        "n": 5054,
+        "hash": "b07ec1f1e98c570f"
+       },
+       "ZONE_3": {
+        "n": 5054,
+        "hash": "0a90b02712966176"
+       }
+      }
+     }
+    },
+    "names": {
+     "args": {
+      "names": [
+       "ZONE_1",
+       "STO_SY_IN"
+      ]
+     },
+     "table": {
+      "fields": [
+       "totim",
+       "time_step",
+       "stress_period",
+       "name",
+       "ZONE_1",
+       "ZONE_2",
+       "ZONE_3"
+      ],
+      "n": 1083,
+      "names": {
+       "n": 11551,
+       "hash": "dfc565c68fafbf9d"
+      },
+      "totim": {
+       "n": 1083,
+       "hash": "17ada262cef89bd4"
+      },
+      "time_step": {
+       "n": 1083,
+       "hash": "919e0aba9dc3b5d7"
+      },
+      "stress_period": {
+       "n": 1083,
+       "hash": "32f00aba9dc3b5d7"
+      },
+      "zones": {
+       "ZONE_1": {
+        "n": 1083,
+        "hash": "4a4643189ef941a7"
+       },
+       "ZONE_2": {
+        "n": 1083,
+        "hash": "d7d3f42a24a5b6bb"
+       },
+       "ZONE_3": {
+        "n": 1083,
+        "hash": "b11e417efc0d82fb"
+       }
+      }
+     }
+    },
+    "names_zones_net": {
+     "args": {
+      "names": [
+       "ZONE_1",
+       "STO_SY_IN"
+      ],
+      "zones": [
+       1,
+       2
+      ],
+      "net": true
+     },
+     "table": {
+      "fields": [
+       "totim",
+       "time_step",
+       "stress_period",
+       "name",
+       "ZONE_1",
+       "ZONE_2"
+      ],
+      "n": 361,
+      "names": {
+       "n": 2526,
+       "hash": "eff3f16ef17f9a2b"
+      },
+      "totim": {
+       "n": 361,
+       "hash": "ccc76306dc40f5fa"
+      },
+      "time_step": {
+       "n": 361,
+       "hash": "dc838e2fe8d3443f"
+      },
+      "stress_period": {
+       "n": 361,
+       "hash": "30980e2fe8d3443f"
+      },
+      "zones": {
+       "ZONE_1": {
+        "n": 361,
+        "hash": "34580e2fe8d3443f"
+       },
+       "ZONE_2": {
+        "n": 361,
+        "hash": "e9f8512497549ee9"
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "pattern": "with0",
+   "shape": [
+    3,
+    15,
+    10
+   ],
+   "aliases": {
+    "1": "north west",
+    "3": "river"
+   },
+   "zon": "BEGIN DIMENSIONS\r\n    NCELLS  450\r\nEND DIMENSIONS\r\n\r\nBEGIN GRIDDATA\r\n  IZONE\r\n  INTERNAL FACTOR 1 IPRN 0\r\n  0  3  2  1  0  3  2  1  0  3  2  1  0  3  2  1  0  3  2  1\r\n  0  3  2  1  0  3  2  1  0  3  2  1  0  3  2  1  0  3  2  1\r\n  0  3  2  1  0  3  2  1  0  3  2  1  0  3  2  1  0  3  2  1\r\n  0  3  2  1  0  3  2  1  0  3  2  1  0  3  2  1  0  3  2  1\r\n  0  3  2  1  0  3  2  1  0  3  2  1  0  3  2  1  0  3  2  1\r\n  0  3  2  1  0  3  2  1  0  3  2  1  0  3  2  1  0  3  2  1\r\n  0  3  2  1  0  3  2  1  0  3  2  1  0  3  2  1  0  3  2  1\r\n  0  3  2  1  0  3  2  1  0  3  2  1  0  3  2  1  0  3  2  1\r\n  0  3  2  1  0  3  2  1  0  3  2  1  0  3  2  1  0  3  2  1\r\n  0  3  2  1  0  3  2  1  0  3  2  1  0  3  2  1  0  3  2  1\r\n  0  3  2  1  0  3  2  1  0  3  2  1  0  3  2  1  0  3  2  1\r\n  0  3  2  1  0  3  2  1  0  3  2  1  0  3  2  1  0  3  2  1\r\n  0  3  2  1  0  3  2  1  0  3  2  1  0  3  2  1  0  3  2  1\r\n  0  3  2  1  0  3  2  1  0  3  2  1  0  3  2  1  0  3  2  1\r\n  0  3  2  1  0  3  2  1  0  3  2  1  0  3  2  1  0  3  2  1\r\n  0  3  2  1  0  3  2  1  0  3  2  1  0  3  2  1  0  3  2  1\r\n  0  3  2  1  0  3  2  1  0  3  2  1  0  3  2  1  0  3  2  1\r\n  0  3  2  1  0  3  2  1  0  3  2  1  0  3  2  1  0  3  2  1\r\n  0  3  2  1  0  3  2  1  0  3  2  1  0  3  2  1  0  3  2  1\r\n  0  3  2  1  0  3  2  1  0  3  2  1  0  3  2  1  0  3  2  1\r\n  0  3  2  1  0  3  2  1  0  3  2  1  0  3  2  1  0  3  2  1\r\n  0  3  2  1  0  3  2  1  0  3  2  1  0  3  2  1  0  3  2  1\r\n  0  3  2  1  0  3  2  1  0  3\r\nEND GRIDDATA\r\n",
+   "nam": "BEGIN ZONEBUDGET\r\n  ZON   zonebud.zon\r\n  BUD   ex-gwf-advtidal.cbc\r\n  GRB   ex-gwf-advtidal.dis.grb\r\nEND ZONEBUDGET\r\n",
+   "csv": {
+    "n": 561088,
+    "hash": "92e8910d91dbd0a5"
+   },
+   "lst": {
+    "n": 4647217,
+    "hash": "cfd5a763979919af"
+   },
+   "budgets": {
+    "all": {
+     "args": {},
+     "table": {
+      "fields": [
+       "totim",
+       "time_step",
+       "stress_period",
+       "name",
+       "north_west",
+       "ZONE_2",
+       "river"
+      ],
+      "n": 10108,
+      "names": {
+       "n": 119129,
+       "hash": "7b601f9a813437f9"
+      },
+      "totim": {
+       "n": 10108,
+       "hash": "66f7035caf307c89"
+      },
+      "time_step": {
+       "n": 10108,
+       "hash": "dff5e2c8dfb78d55"
+      },
+      "stress_period": {
+       "n": 10108,
+       "hash": "e63ce2c8dfb78d55"
+      },
+      "zones": {
+       "north_west": {
+        "n": 10108,
+        "hash": "ca178b90b41873c5"
+       },
+       "ZONE_2": {
+        "n": 10108,
+        "hash": "04cc07c29447dd68"
+       },
+       "river": {
+        "n": 10108,
+        "hash": "be291b1fb9184626"
+       }
+      }
+     }
+    },
+    "net": {
+     "args": {
+      "net": true
+     },
+     "table": {
+      "fields": [
+       "totim",
+       "time_step",
+       "stress_period",
+       "name",
+       "north_west",
+       "ZONE_2",
+       "river"
+      ],
+      "n": 5054,
+      "names": {
+       "n": 41153,
+       "hash": "8b7b0d28492f17bb"
+      },
+      "totim": {
+       "n": 5054,
+       "hash": "a1c984f04f275457"
+      },
+      "time_step": {
+       "n": 5054,
+       "hash": "9c1b4ae5fd804e9d"
+      },
+      "stress_period": {
+       "n": 5054,
+       "hash": "d2124ae5fd804e9d"
+      },
+      "zones": {
+       "north_west": {
+        "n": 5054,
+        "hash": "f98249ff9386505b"
+       },
+       "ZONE_2": {
+        "n": 5054,
+        "hash": "5f18bc727a807d92"
+       },
+       "river": {
+        "n": 5054,
+        "hash": "adf20cfc19ee768d"
+       }
+      }
+     }
+    },
+    "names": {
+     "args": {
+      "names": [
+       "ZONE_1",
+       "STO_SY_IN"
+      ]
+     },
+     "table": {
+      "fields": [
+       "totim",
+       "time_step",
+       "stress_period",
+       "name",
+       "north_west",
+       "ZONE_2",
+       "river"
+      ],
+      "n": 1083,
+      "names": {
+       "n": 11551,
+       "hash": "dfc565c68fafbf9d"
+      },
+      "totim": {
+       "n": 1083,
+       "hash": "17ada262cef89bd4"
+      },
+      "time_step": {
+       "n": 1083,
+       "hash": "919e0aba9dc3b5d7"
+      },
+      "stress_period": {
+       "n": 1083,
+       "hash": "32f00aba9dc3b5d7"
+      },
+      "zones": {
+       "north_west": {
+        "n": 1083,
+        "hash": "044d8202c6bbe41e"
+       },
+       "ZONE_2": {
+        "n": 1083,
+        "hash": "226839689e0c8c70"
+       },
+       "river": {
+        "n": 1083,
+        "hash": "7c00a0c5ca2b5eea"
+       }
+      }
+     }
+    },
+    "names_zones_net": {
+     "args": {
+      "names": [
+       "ZONE_1",
+       "STO_SY_IN"
+      ],
+      "zones": [
+       1,
+       "river"
+      ],
+      "net": true
+     },
+     "table": {
+      "fields": [
+       "totim",
+       "time_step",
+       "stress_period",
+       "name",
+       "north_west",
+       "river"
+      ],
+      "n": 361,
+      "names": {
+       "n": 2526,
+       "hash": "eff3f16ef17f9a2b"
+      },
+      "totim": {
+       "n": 361,
+       "hash": "ccc76306dc40f5fa"
+      },
+      "time_step": {
+       "n": 361,
+       "hash": "dc838e2fe8d3443f"
+      },
+      "stress_period": {
+       "n": 361,
+       "hash": "30980e2fe8d3443f"
+      },
+      "zones": {
+       "north_west": {
+        "n": 361,
+        "hash": "34580e2fe8d3443f"
+       },
+       "river": {
+        "n": 361,
+        "hash": "4ce0eea0bde9a2cf"
+       }
+      }
+     }
+    }
+   }
+  }
+ ]
+}
