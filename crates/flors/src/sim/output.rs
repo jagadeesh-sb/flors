@@ -27,6 +27,9 @@ pub struct ModelOutput {
     pub layer_files: Vec<(String, Option<String>)>,
     /// Files of the OBS packages' continuous blocks, of the model and of its packages.
     pub obs: Vec<String>,
+    /// The binary grid file FloPy's `zonebudget()` names: `<dis file>.grb` for GWF and GWT
+    /// models whose DIS, DISV or DISU leaves NOGRB unset.
+    pub grb: Option<String>,
 }
 
 /// The file a `*_filerecord` names: the word after FILEOUT.
@@ -65,7 +68,17 @@ impl Model {
             budgetcsv: None,
             layer_files: Vec::new(),
             obs: Vec::new(),
+            grb: None,
         };
+        if matches!(self.mtype.as_str(), "gwf" | "gwt") {
+            let dis = self
+                .packages
+                .iter()
+                .find(|p| matches!(p.package_type(), "dis" | "disv" | "disu"));
+            out.grb = dis
+                .filter(|d| d.get("nogrb").is_none())
+                .map(|d| format!("{}.grb", d.fname));
+        }
         if let Some(oc) = self.packages.iter().find(|p| p.package_type() == "oc") {
             out.oc = true;
             for v in oc.spec.top_level("options") {
