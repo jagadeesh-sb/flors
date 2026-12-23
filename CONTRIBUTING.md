@@ -1,7 +1,6 @@
 # Contributing
 
-Bug reports, questions and pull requests are welcome through the issue tracker. The
-repository is private for now.
+Bug reports, questions and pull requests are welcome through the issue tracker.
 
 ## Reporting a problem
 

@@ -3,6 +3,9 @@
 //! Shapely (GEOS) decides "left, right or on the line" exactly. Cell ids for points on cell
 //! edges depend on that decision, so the orientation test here is exact too: a fast
 //! floating-point answer when it is safe, otherwise an error-free expansion sum.
+//!
+//! The segment crossing, the ray-crossing rule and the ring area follow JTS, the library
+//! GEOS was ported from, under its Eclipse Distribution License (see NOTICE).
 
 /// A point in the plane, `[x, y]`.
 pub type Xy = [f64; 2];

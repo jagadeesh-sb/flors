@@ -1,4 +1,4 @@
-# flors status (22 Dec 2026, branch docs/project-files, from integrate/wave-c)
+# flors status (24 Dec 2026, main)
 
 flors = FloPy in Rust, for MODFLOW 6 only. Design: `pm/decisions/0001`. Feature by feature
 against FloPy 3.12.0: `pm/parity.md`. Documentation: `docs/README.md`. Paths below are
@@ -39,7 +39,7 @@ under `crates/flors` unless named. Licence: Apache-2.0.
 - Project files, 22 Dec 2026: `docs/` (inputs, outputs, Python, architecture,
   differences), three Rust examples in `examples/` (each run with MODFLOW 6.8.2),
   `NOTICE`, `CITATION.cff`, `CHANGELOG.md`, `CONTRIBUTING.md`, and a CI workflow
-  `.github/workflows/ci.yml` that has not run yet.
+  `.github/workflows/ci.yml`.
 
 ## Run the tests
 
@@ -76,10 +76,13 @@ Python, and others) are listed in `pm/parity.md`.
 
 ## Open
 
-- CI has not run: the repository has had no GitHub Actions run. The YAML parses, each run
-  block passes `bash -n`, and the golden steps were tried on one example on this machine.
-  Linux has not been tried at all; on Linux, CI installs whatever numpy FloPy 3.12.0 pulls
-  in (2.2 or newer), while every local run used numpy 1.26.4.
+- CI (pull request #6, 24 Dec 2026) passes on ubuntu-latest and windows-latest with
+  MODFLOW 6.8.2, FloPy 3.12.0 and the numpy 2 that FloPy pulls in: format, clippy, the fast
+  Rust tests, the golden subset (three examples), the Rust examples and 212 Python tests.
+  The first runs found that, under numpy 2, flors gave integer arrays as int64 where FloPy
+  gives int32 (fixed), and that rotated grid coordinates differ from the Windows-made
+  fixtures by about one unit in the last place off Windows (that test now allows 4).
+  The full golden run on all 113 examples and the timings were made on Windows only.
 - `tests/review_core.rs` `loaded_and_written_wel_keeps_period_one_in_mf6` still returns
   early and passes when FLORS_MF6 or the examples are missing; it does not use
   `tests/fixtures/need.rs` like the other tests.
