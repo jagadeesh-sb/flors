@@ -59,7 +59,14 @@ def _check(got, want, kind):
         if col in want.dtype.names:
             np.testing.assert_allclose(got[col], want[col], rtol=RTOL)
     if kind != "polygon":
-        assert all(x.equals(y) for x, y in zip(got.ixshapes, want.ixshapes))
+        # FloPy's own cut points move in the last digit between GEOS versions (shapely
+        # 2.0.2 and 2.2.0 give 221.36111110821426 and 221.3611111082143), so compare
+        # the shapes to 1e-9 rather than bit for bit (normalised, since equals ignores
+        # the order of parts and points).
+        assert all(
+            x.equals(y) or x.normalize().equals_exact(y.normalize(), 1e-9)
+            for x, y in zip(got.ixshapes, want.ixshapes)
+        )
 
 
 @pytest.mark.parametrize(("case", "name"), files("grbs")[:3])
