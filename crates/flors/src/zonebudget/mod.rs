@@ -1,17 +1,20 @@
 //! Zone budgets with MODFLOW 6's zbud6 program, as FloPy 3.12.0's `ZoneBudget6`: write
 //! the zone file and the zbud6 name file, run zbud6, and read its CSV output into FloPy's
 //! zone budget table.
+mod direct;
 mod model;
 mod paths;
 mod select;
 mod table;
 mod zonefile;
 
+pub use direct::{compute, ZoneBudgetRun, ZoneRow};
 pub use paths::relpath;
 pub use select::{ZbSelection, Zone};
 pub use table::{ZbRecord, ZoneBudgetTable};
 pub use zonefile::ZoneFile6;
 
+use crate::output::{CellBudgetFile, GrbFile};
 use std::io;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
@@ -265,5 +268,20 @@ impl ZoneBudget6 {
         let names_of_zones = self.zones()?.zone_names();
         let table = self.table.as_ref().expect("read above");
         table.select(&names_of_zones, names, zones, net)
+    }
+
+    /// The zone budget computed by flors from the budget and grid files, without zbud6:
+    /// the numbers zbud6 writes to its CSV file.
+    pub fn compute_budget(&self) -> io::Result<ZoneBudgetRun> {
+        let zon = self.zones()?;
+        let bud = self.bud.as_ref().ok_or_else(|| {
+            io::Error::new(
+                io::ErrorKind::NotFound,
+                "the zone budget has no budget file",
+            )
+        })?;
+        let cbc = CellBudgetFile::open(bud)?;
+        let grb = self.grb.as_ref().map(GrbFile::open).transpose()?;
+        compute(&cbc, grb.as_ref(), &zon.izone)
     }
 }
