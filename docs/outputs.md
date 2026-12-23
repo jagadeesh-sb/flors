@@ -126,7 +126,8 @@ computed without zbud6: 1083 rows of 32 columns
 
 Checked on 24 Dec 2026 on three official examples, `ex-gwf-advtidal` (DIS),
 `ex-gwf-u1disv` (DISV) and `ex-gwf-rad-disu` (DISU), two zone sets each (one with zone 0
-cells and zone names): the zone and name files equal FloPy's text, zbud6's CSV and listing
+cells and zone names): the zone and name files equal FloPy's text, line endings aside
+(FloPy writes CRLF on Windows, flors LF; zbud6 reads both), zbud6's CSV and listing
 files are byte for byte the same for flors' and FloPy's files, and `get_budget` equals
 FloPy's element by element (`tests/zonebudget.rs`; in Python `test_zonbud.py` and
 `test_zonbud_tables.py`, which also compare `get_dataframes` and `get_volumetric_budget`).

@@ -40,9 +40,11 @@ under `crates/flors` unless named. Licence: Apache-2.0.
   `model_output(..).zonebudget(..)`, Python `flors.ZoneBudget6`): the zone and name files
   equal FloPy's, zbud6's output is byte for byte the same, and `get_budget` equals FloPy's
   on the DIS, DISV and DISU examples; a zone budget computed in Rust without zbud6 equals
-  zbud6's CSV to every printed digit (`tests/zonebudget.rs`, `test_zonbud*.py`). On 24 Dec
-  2026 the Rust tests gave 102 passed, 0 failed, 4 filtered out, and the Python tests 304
-  passed under numpy 1.26.4 and under numpy 2.5.5.
+  zbud6's CSV to every printed digit (`tests/zonebudget.rs`, `test_zonbud*.py`). After an
+  independent review (zbud6 made executable in CI on Linux, the program found from the
+  caller's folder and zbud6's lines printed through Python as in FloPy, one test made
+  independent of order), on 24 Dec 2026 the Rust tests gave 103 passed, 0 failed, 4
+  filtered out, and the Python tests 306 passed under numpy 1.26.4 and under numpy 2.5.5.
 - Project files, 22 Dec 2026: `docs/` (inputs, outputs, Python, architecture,
   differences), three Rust examples in `examples/` (each run with MODFLOW 6.8.2),
   `NOTICE`, `CITATION.cff`, `CHANGELOG.md`, `CONTRIBUTING.md`, and a CI workflow

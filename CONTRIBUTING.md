@@ -39,6 +39,7 @@ is listed in [docs/differences.md](docs/differences.md).
 |---|---|---|
 | `FLORS_MF6` | The MODFLOW 6.8.2 program | none: tests that run MODFLOW 6 fail without it |
 | `FLORS_EXAMPLES` | The `examples` folder of the MODFLOW 6.8.2 distribution | the `examples` folder beside `FLORS_MF6`'s `bin` folder |
+| `FLORS_ZBUD6` | `tests/zonebudget.rs`: the MODFLOW 6.8.2 zbud6 program | `zbud6` beside `FLORS_MF6` (the Python tests always use that one) |
 | `FLORS_ALLOW_SKIP=1` | Skip, and print, the tests that cannot run on this machine | unset: such tests fail, so a missing MODFLOW 6 cannot pass as green |
 | `FLORS_EXAMPLES_ONLY=NAME` | `tests/examples.rs`: only examples whose name contains NAME | all 113 |
 | `FLORS_GOLDEN_ONLY=NAME` | `tests/golden.rs`: only examples whose name contains NAME | all 113 |
