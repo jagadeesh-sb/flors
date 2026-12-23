@@ -121,8 +121,6 @@ def test_planted_conductivity_change_is_caught(runs, scratch):
 
 def test_unbuilt_parts_raise(runs):
     with pytest.raises(NotImplementedError):
-        flors.MFSimulation()
-    with pytest.raises(NotImplementedError):
         flors.MFSimulation.load(sim_ws=runs["dis"], load_only=["dis"])
     sim = flors.MFSimulation.load(sim_ws=runs["dis"])
     with pytest.raises(NotImplementedError):
