@@ -8,6 +8,8 @@
 //! `get_budget`, bit for bit, whenever zbud6 wrote the CSV bytes FloPy read.
 #[path = "fixtures/zonbud/checks.rs"]
 mod checks;
+#[path = "fixtures/zonbud/direct.rs"]
+mod direct;
 #[path = "fixtures/need.rs"]
 mod need;
 
@@ -313,4 +315,66 @@ fn zone_file_and_table_rules_follow_flopy() {
     assert_eq!(t.records[0].values, vec![4.0]);
     assert_eq!((t.records[0].time_step, t.records[0].stress_period), (2, 0));
     assert!(ZoneBudgetTable::from_csv_text("totim,kstp\n1,2,3,4\n", &[]).is_err());
+}
+
+/// flors' own zone budget, computed from the budget and grid files without zbud6, gives
+/// every number zbud6 prints, to all its digits, on the three examples and both zone sets.
+#[test]
+fn computed_budget_matches_zbud6() {
+    let (Some(mf6), Some(ex)) = (need::mf6(), need::examples()) else {
+        return;
+    };
+    let Some(zbud6) = zbud6() else {
+        return;
+    };
+    let mut total = 0;
+    for case in ["dis", "disv", "disu"] {
+        let fx = fixture(case);
+        let ws = run_example(&fx, &ex, &mf6, &format!("{case}_direct"));
+        for set in fx["zone_sets"].as_array().unwrap() {
+            let zb = flors_zone_budget(&ws, fx["model"].as_str().unwrap(), set);
+            run(&zbud6, &ws);
+            let csv = std::fs::read_to_string(ws.join("zonebud.csv")).unwrap();
+            let ours = zb.compute_budget().unwrap();
+            total += direct::same_as_zbud6(&ours, &csv).unwrap_or_else(|e| panic!("{case}: {e}"));
+        }
+    }
+    eprintln!("{total} numbers computed by flors equal zbud6's to the digits it prints");
+}
+
+/// Planted faults: a value off by one part in 10^13, a renamed column and a lost row
+/// fail the comparison with zbud6's text.
+#[test]
+fn changed_computed_budget_fails_against_zbud6() {
+    assert!(direct::same_digits(6881.378069183484, "6881.378069183484"));
+    assert!(direct::same_digits(0.0, ".000000000000000"));
+    assert!(direct::same_digits(1.234e-5, "0.1234000000000000E-04"));
+    assert!(!direct::same_digits(
+        6881.378069183484 * (1.0 + 1e-13),
+        "6881.378069183484"
+    ));
+    assert!(!direct::same_digits(-1.0, "1.000000000000000"));
+    let run = flors::zonebudget::ZoneBudgetRun {
+        header: ["totim", "kstp", "kper", "zone", "A-IN"]
+            .map(String::from)
+            .to_vec(),
+        rows: vec![flors::zonebudget::ZoneRow {
+            totim: 1.0,
+            kstp: 1,
+            kper: 1,
+            zone: 2,
+            values: vec![0.5],
+        }],
+    };
+    let csv = "totim,kstp,kper,zone,A-IN\n1.000000000000000,1,1,2,.5000000000000000\n";
+    assert_eq!(direct::same_as_zbud6(&run, csv), Ok(2));
+    let mut off = run.clone();
+    off.rows[0].values[0] = 0.5 * (1.0 + 1e-13);
+    assert!(direct::same_as_zbud6(&off, csv).is_err());
+    let mut renamed = run.clone();
+    renamed.header[4] = "B-IN".into();
+    assert!(direct::same_as_zbud6(&renamed, csv).is_err());
+    let mut lost = run;
+    lost.rows.clear();
+    assert!(direct::same_as_zbud6(&lost, csv).is_err());
 }
