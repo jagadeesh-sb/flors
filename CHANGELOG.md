@@ -26,6 +26,10 @@ First version. Licence: Apache-2.0.
   17,107,776 input numbers equal the original's exactly, 0 differ. Timings in
   `bench/README.md`.
 - An independent review found 36 issues; 35 are fixed (33 with a test that failed first, 2 in doc comments), and 1 is fixed only in part (Python column names for MAW, SFR and LAK; the rest is listed as not built).
+- Zone budgets: FloPy's `ZoneBudget6` and `ZoneFile6` in Rust and Python (zone and name
+  files, zbud6 runs, `get_budget`, and in Python `get_dataframes` and
+  `get_volumetric_budget`), `model.output.zonebudget` in Rust, and a zone budget computed
+  in Rust without zbud6.
 - Documentation (`docs/`), three Rust examples (`examples/`), NOTICE, CITATION.cff,
   CONTRIBUTING.md and a CI workflow for Linux and Windows, which has not run yet.
 

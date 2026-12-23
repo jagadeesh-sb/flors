@@ -79,6 +79,65 @@ listing budget PERCENT_DISCREPANCY, last step: -0
 FloPy 3.12.0 read the same head range, -15.359261767846256 to 129.8623225459396, from
 the head file of the untouched copy written by `examples/load_edit_run.rs`.
 
+## Zone budgets
+
+flors builds FloPy 3.12.0's `ZoneBudget6` for MODFLOW 6's zbud6 program
+(`flors::zonebudget`; in Python `flors.ZoneBudget6` and `flors.ZoneFile6`, also as
+`flors.utils.zonbud`). It writes the zone file and the zbud6 name file as FloPy writes
+them, runs zbud6, and reads zbud6's CSV into FloPy's zone budget table.
+
+- `ZoneFile6::new(izone, shape)`: one zone per cell in C order. FloPy writes one INTERNAL
+  array; `layered = true` writes IZONE LAYERED with one array per layer, which FloPy does
+  not write. zbud6 reads LAYERED only for DIS and DISV grids.
+- `ZoneBudget6::new(name, model_ws, exe_name, extension)`, `add_zone_file`,
+  `add_package("bud" | "cbc" | "grb", file)`, `write_input(line_length)`,
+  `run_model(exe_name, nam_file, silent)`, and `get_budget(f, names, zones, net)`, which
+  picks terms, zones and net IN minus OUT as FloPy's `get_budget` does.
+- `Model::output(ws).zonebudget(izone, shape)`, as FloPy's `model.output.zonebudget`:
+  zones named `zonebud` in the simulation folder with the model's budget file and, for GWF
+  and GWT models, its binary grid file.
+- `compute_budget()`: the zone budget computed in Rust from the budget and grid files,
+  without zbud6, summed in zbud6's order (MODFLOW 6's `utils/zonebudget/src`).
+- In Python, `get_budget` also takes `pivot`, and `get_dataframes` and
+  `get_volumetric_budget` give FloPy's pandas tables; the record arrays have FloPy's
+  dtypes under numpy 1 and numpy 2.
+
+A run on `ex-gwf-advtidal` (DIS, 3 layers of 15 by 10 cells), one zone per layer:
+
+```rust
+let out = sim.model_output(&name).ok_or("no model")?;
+let izone: Vec<i64> = (0..450).map(|i| i / 150 + 1).collect();
+let mut zb = out.zonebudget(izone, vec![3, 15, 10])?.ok_or("no budget file")?;
+zb.write_input(20)?;
+let (ok, _) = zb.run_model(Some(zbud6), None, true)?;
+let t = zb.get_budget(None, Some(&["ZONE_2"]), Some(&[Zone::Num(1), Zone::Num(3)]), true)?;
+let all = zb.get_budget(None, None, None, false)?;
+let run = zb.compute_budget()?;
+```
+
+Run on 24 Dec 2026 with MODFLOW 6.8.2 (printing lines left out here), it printed:
+
+```text
+zbud6 normal termination: true
+net flow with zone 2, first step: ["ZONE_1", "ZONE_3"] [-74876.86871617658, 72112.02171136203]
+10108 records, zones ["ZONE_1", "ZONE_2", "ZONE_3"]
+computed without zbud6: 1083 rows of 32 columns
+```
+
+Checked on 24 Dec 2026 on three official examples, `ex-gwf-advtidal` (DIS),
+`ex-gwf-u1disv` (DISV) and `ex-gwf-rad-disu` (DISU), two zone sets each (one with zone 0
+cells and zone names): the zone and name files equal FloPy's text, zbud6's CSV and listing
+files are byte for byte the same for flors' and FloPy's files, and `get_budget` equals
+FloPy's element by element (`tests/zonebudget.rs`; in Python `test_zonbud.py` and
+`test_zonbud_tables.py`, which also compare `get_dataframes` and `get_volumetric_budget`).
+`compute_budget` gave 65064 numbers on these six runs that equal zbud6's CSV to every digit
+zbud6 prints (16 significant digits); zbud6 writes no more digits, so agreement beyond
+them could not be checked.
+
+Not built yet: `ZoneBudget6.load` and `ZoneFile6.load` (reading zbud6 input back),
+`export` (NetCDF), `pivot` in Rust, the Python `model.output` accessor, and `compute_budget`
+in Python.
+
 ## Errors
 
 The readers return `std::io::Error`. A file that is empty, cut short, or holds a header
@@ -95,8 +154,10 @@ not hold is a `NotFound` error.
 - `MfSimulationList` (the simulation listing file: run time, iterations, memory).
 - Readers for PRT track files. The golden runs compare them byte for byte without
   decoding them.
-- ZoneBudget, `get_specific_discharge`, `get_structured_faceflows` and the other
-  postprocessing functions.
-- DataFrame results (`get_dataframe`, `get_dataframes`).
+- FloPy's `ZoneBudget` class (zone sums in Python from a budget file),
+  `get_specific_discharge`, `get_structured_faceflows` and the other postprocessing
+  functions.
+- DataFrame results (`get_dataframe`, `get_dataframes`) of the readers; zone budgets have
+  `get_dataframes`.
 
 `pm/parity.md` holds the full list.
