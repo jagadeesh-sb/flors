@@ -142,6 +142,15 @@ def _quiet():
         yield
 
 
+def assert_same_file(a, b):
+    """The two files are equal byte for byte. A bare assert on the bytes would make pytest
+    diff whole binary files, which under CI (no truncation) ran for over 40 minutes."""
+    x, y = Path(a).read_bytes(), Path(b).read_bytes()
+    if x != y:
+        at = next((i for i, (p, q) in enumerate(zip(x, y)) if p != q), min(len(x), len(y)))
+        raise AssertionError(f"{Path(a).name} differs: {len(x)} vs {len(y)} bytes, first at {at}")
+
+
 def assert_same(a, b):
     """Exact equality of values, shape and dtype, recursing into lists, tuples and dicts.
     NaN equals NaN; masked arrays must also have the same mask."""

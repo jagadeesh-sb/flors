@@ -35,11 +35,30 @@ under `crates/flors` unless named. Licence: Apache-2.0.
 - Step 6, first pass of the Python package with FloPy's names (`crates/flors-py`); 212
   Python tests passed. `crates/flors-py/README.md` lists what is wrapped and what is not
   wrapped yet.
+- Step 6, building a simulation from nothing in Python with FloPy's classes and
+  arguments (`crates/flors-py/python/flors/_build_*.py`, `crates/flors-py/src/build*.rs`);
+  `crates/flors-py/tests/test_build_*.py`; 257 Python tests passed on 24 Dec 2026 under
+  numpy 1.26.4 and numpy 2.5.5. What is built and not built yet:
+  `docs/python.md`.
 - Review: an independent review found 36 issues; 35 are fixed (33 with a test that failed first, 2 in doc comments), and 1 is fixed only in part (Python column names for MAW, SFR and LAK; the rest is listed as not built) (`tests/review_core.rs` and the `fix(...)` commits of wave C).
+- Zone budgets, 24 Dec 2026: FloPy's `ZoneBudget6` and `ZoneFile6` (`src/zonebudget/`,
+  `model_output(..).zonebudget(..)`, Python `flors.ZoneBudget6`): the zone and name files
+  equal FloPy's, zbud6's output is byte for byte the same, and `get_budget` equals FloPy's
+  on the DIS, DISV and DISU examples; a zone budget computed in Rust without zbud6 equals
+  zbud6's CSV to every printed digit (`tests/zonebudget.rs`, `test_zonbud*.py`). After an
+  independent review (zbud6 made executable in CI on Linux, the program found from the
+  caller's folder and zbud6's lines printed through Python as in FloPy, one test made
+  independent of order), on 24 Dec 2026 the Rust tests gave 103 passed, 0 failed, 4
+  filtered out, and the Python tests 306 passed under numpy 1.26.4 and under numpy 2.5.5.
 - Project files, 22 Dec 2026: `docs/` (inputs, outputs, Python, architecture,
   differences), three Rust examples in `examples/` (each run with MODFLOW 6.8.2),
   `NOTICE`, `CITATION.cff`, `CHANGELOG.md`, `CONTRIBUTING.md`, and a CI workflow
   `.github/workflows/ci.yml`.
+- Release packaging, 24 Dec 2026 (`docs/release.md`): crates.io metadata and an include
+  list (`cargo publish -p flors --dry-run` passes: 181 files, 204.6 KiB compressed), PyPI
+  metadata and abi3 wheels (`cp310-abi3`, Python 3.10 or newer); the Windows wheel and the
+  sdist built, and the 212 Python tests passed on that wheel under numpy 1.26.4 and 2.5.5.
+  `scripts/smoke_wheel.py` and `scripts/release_check.py` each catch their planted faults.
 
 ## Run the tests
 
@@ -70,9 +89,10 @@ are run with `python -m pytest crates/flors-py/tests` after building the wheel
 4. Generated typed structs per package, so wrong names fail at compile time.
 7. Run MODFLOW 6 as a library (libmf6) for fast calibration loops.
 
-The FloPy features not built yet beyond these two steps (postprocessing, zone budgets,
-Gridgen and Triangle wrappers, PRT track readers, building a simulation from nothing in
-Python, and others) are listed in `pm/parity.md`.
+The FloPy features not built yet beyond these two steps (postprocessing, FloPy's
+Python `ZoneBudget` class, Gridgen and Triangle wrappers, PRT track readers, the parts of
+building a simulation from nothing in Python listed in `docs/python.md`, and others) are
+listed in `pm/parity.md`.
 
 ## Open
 
@@ -95,3 +115,7 @@ Python, and others) are listed in `pm/parity.md`.
 - `crates/flors/Cargo.toml` names `README.md` at the repository root as the crate readme;
   the root README was added in wave D.
 - Licence: Apache-2.0, chosen by the owner on 23 Dec 2026, as for aquacrop-rs.
+- Not published yet. The `wheels` and `sdist` jobs of `ci.yml` (Linux, macOS arm64 and
+  x86_64, Windows) and `release.yml` have not run yet; the owner's steps before the first
+  tag are in `docs/release.md`. `Cargo.lock` holds serde 1.0.229, which crates.io marks as
+  yanked (a test-only dependency).

@@ -1,9 +1,11 @@
 # flors for Python
 
 A Python package with FloPy's names on top of flors, the Rust rewrite of FloPy for
-MODFLOW 6. Reading output, building grids, intersecting shapes, and loading, editing,
-writing and running a simulation keep FloPy 3.12.0's class names, argument names, array
-shapes and dtypes, so a MODFLOW 6 script can switch by changing its import. Some arguments
+MODFLOW 6. Reading output, building grids, intersecting shapes, building a simulation
+from nothing, and loading, editing, writing and running a simulation keep FloPy 3.12.0's
+class names, argument names, array shapes and dtypes, so a MODFLOW 6 script can switch by
+changing its import. The build classes and what they cover are in
+[docs/python.md](../../docs/python.md#building-a-simulation-from-nothing). Some arguments
 are accepted but have no effect yet; "Not wrapped yet" below lists them.
 
 The native part (`flors._flors`, built with PyO3 and the `numpy` crate) only moves data
@@ -12,18 +14,21 @@ between flors and numpy. The FloPy-shaped behaviour lives in the pure-Python pac
 
 ## Install
 
-You need Rust (stable), Python with numpy, and maturin. Python 3.12 is the only version
-tested; `pyproject.toml` allows 3.9 or newer.
+There is no release on PyPI yet; build the wheel from the repository. You need Rust
+(stable), Python with numpy, and maturin. Python 3.12 is the only version tested;
+`pyproject.toml` allows 3.10 or newer.
 
 ```bash
 python -m pip install --user maturin
 cd crates/flors-py
 python -m maturin build --release
-python -m pip install --user --force-reinstall ../../target/wheels/flors-0.1.0-cp312-cp312-win_amd64.whl
+python -m pip install --user --force-reinstall ../../target/wheels/flors-0.1.0-cp310-abi3-win_amd64.whl
 ```
 
-The wheel name follows your Python version and platform. Only a CPython 3.12 wheel for
-Windows x64 has been built and tested so far. shapely is optional: with it, point and line
+The wheel uses Python's stable ABI (abi3): one wheel per platform is tagged for CPython
+3.10 and newer, and its name ends in your platform. Only the Windows x64 wheel has been
+built and tested so far, on CPython 3.12. CI builds and smoke-tests wheels for Linux and
+macOS too, but those jobs have not run yet. shapely is optional: with it, point and line
 intersections carry shapely geometries in `ixshapes`.
 
 ## FloPy and flors side by side
@@ -68,6 +73,10 @@ their FloPy modules, for the parts listed below.
   structured and vertex grids), `get_lrc`, `get_node` and `get_cell_vertices`.
 - `GridIntersect` (shapely method, world coordinates): points, lines and polygons,
   `min_area_fraction`, and `points_to_cellids`.
+- Zone budgets: `ZoneBudget6` and `ZoneFile6` (also `flors.utils.zonbud`) with
+  `add_package`, `write_input`, `run_model`, `get_budget` (`names`, `zones`, `net`,
+  `pivot`), `get_dataframes` and `get_volumetric_budget`; `ZoneFile6.layered = True` writes
+  IZONE LAYERED, which FloPy does not write.
 - `MFSimulation.load`, `get_model`, `get_package`, `model_names`, `set_sim_path`,
   `write_simulation`, `run_simulation`; `MFModel` packages by type, name or file name, and
   `modelgrid`; every package variable as a data object with `.array`, `get_data`,
@@ -85,7 +94,8 @@ ex-gwf-rad-disu for DISU, ex-gwt-mt3dms-p01a for GWT, ex-gwe-danckwerts for GWE)
 their output with FloPy 3.12.0 and with flors, and requires equal values, shapes and dtypes.
 Values stored in files compare exactly. GridIntersect lengths and areas are computed
 geometry and compare to a relative 1e-11. Each test file also plants a fault and requires
-the comparison to catch it. `FLORS_EXAMPLES` points at another examples folder.
+the comparison to catch it. `FLORS_EXAMPLES` points at another examples folder. The zone
+budget tests run zbud6 from the folder of `FLORS_MF6`.
 
 ## Speed
 
@@ -103,7 +113,7 @@ The machine was busy, so the times are long and noisy (FloPy's import ranged fro
 
 These are from 22 December 2026 on a busy machine and are kept as a record. The timings
 on a quiet machine (23 December 2026: import median of 30, flors 0.209 s, FloPy 1.572 s,
-numpy alone 0.199 s) are in [docs/performance.md](../../docs/performance.md).
+numpy alone 0.199 s) are in [docs/performance.md](https://github.com/jagadeesh-sb/flors/blob/main/docs/performance.md).
 
 ## Not wrapped yet
 
@@ -111,8 +121,16 @@ Each item is not built yet. Unless marked otherwise, it belongs to a later pass 
 step 6 (this Python package); items marked "out of scope" stay in FloPy for now, as
 `pm/parity.md` records.
 
-- Building a simulation from nothing in Python: `MFSimulation()` raises
-  NotImplementedError. Load an existing simulation instead.
+- Parts of building a simulation from nothing in Python (each raises
+  NotImplementedError): the child packages TAS, ATS, TVK, TVS, NCF, GNC, HPC and the
+  exchange movers MVR, MVT and MVE; child classes such as `ModflowUtlts` made on their own
+  with a package as parent; `ModflowUtllaktab`, `ModflowUtlsfrtab`, `ModflowUtlspc` and
+  `ModflowUtlspca`; arrays given as a dict (FACTOR, IPRN, external files);
+  `loading_package=True`; `model_rel_path`; and simulation-level packages added to a
+  loaded simulation. The build arguments `verbosity_level`, `write_headers`, `use_pandas`
+  and `lazy_io` have no effect yet. `.empty()` templates, `get_package_list` and
+  `MFSimulation.remove_package` are not built yet. After `remove_package`, FloPy writes
+  the other packages of the model name file in reverse order; flors keeps their order.
 - `load_only`, `run_simulation(report=True)` and parallel runs (`processors`) raise
   NotImplementedError.
 - Arguments accepted and ignored: `MFSimulation.load`'s `strict`, `verbosity_level`,
@@ -143,7 +161,9 @@ step 6 (this Python package); items marked "out of scope" stay in FloPy for now,
 - GridIntersect: GeoDataFrame results, `contains_centroid`, `handle_z`, `local=True`, and
   polygon pieces in `ixshapes` (the areas are there; the pieces are None).
 - `VertexGrid` built from `cell1d`.
-- The `output` accessor on models, ZoneBudget, MODPATH, Gridgen and Triangle wrappers.
+- The `output` accessor on models (so `model.output.zonebudget`), `ZoneBudget6.load`,
+  `ZoneFile6.load` and `ZoneBudget6.export`, FloPy's `ZoneBudget` class, MODPATH, Gridgen
+  and Triangle wrappers.
 - Out of scope: plotting (`PlotMapView`, `PlotCrossSection`), export (NetCDF,
   shapefiles, VTK), CRS handling and rasters.
 - MODFLOW 2005 and other pre-MODFLOW 6 models.

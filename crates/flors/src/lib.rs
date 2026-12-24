@@ -13,6 +13,7 @@ pub mod package;
 pub mod sim;
 pub mod time;
 pub mod value;
+pub mod zonebudget;
 
 pub use load::load_simulation;
 pub use model_grid::ModelGrid;
@@ -22,3 +23,4 @@ pub use package::{Error, Package};
 pub use sim::{Model, Simulation};
 pub use time::ModelTime;
 pub use value::{Array, Tok, Value};
+pub use zonebudget::{ZoneBudget6, ZoneFile6};

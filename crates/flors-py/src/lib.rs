@@ -2,6 +2,8 @@
 //! FloPy-shaped methods (names, argument handling, record arrays) live in the pure-Python
 //! package around it, so this layer only moves data between Rust and numpy.
 mod budget;
+mod build;
+mod build_child;
 mod err;
 mod grb;
 mod grid;
@@ -12,6 +14,7 @@ mod sim;
 mod text;
 mod ugrid;
 mod value;
+mod zonbud;
 
 use pyo3::prelude::*;
 
@@ -27,9 +30,14 @@ fn _flors(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_class::<ugrid::UnstructuredGrid>()?;
     m.add_class::<intersect::GridIntersect>()?;
     m.add_class::<sim::Simulation>()?;
+    build::register(m)?;
     m.add_function(wrap_pyfunction!(grid::georef_coords, m)?)?;
     m.add_function(wrap_pyfunction!(raw::head_texts, m)?)?;
     m.add_function(wrap_pyfunction!(raw::budget_texts, m)?)?;
+    m.add_class::<zonbud::ZoneBudgetTable>()?;
+    m.add_function(wrap_pyfunction!(zonbud::zonbud_write_zone, m)?)?;
+    m.add_function(wrap_pyfunction!(zonbud::zonbud_write_input, m)?)?;
+    m.add_function(wrap_pyfunction!(zonbud::zonbud_run, m)?)?;
     m.add("__version__", env!("CARGO_PKG_VERSION"))?;
     Ok(())
 }
