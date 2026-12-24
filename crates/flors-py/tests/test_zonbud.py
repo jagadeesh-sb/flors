@@ -9,7 +9,7 @@ import flopy
 import flors
 import numpy as np
 import pytest
-from conftest import MF6, assert_same
+from conftest import MF6, assert_same, assert_same_file
 
 ZBUD6 = str(Path(MF6).with_name("zbud6" + Path(MF6).suffix))
 PATTERNS = {"mod3": lambda i: i % 3 + 1, "with0": lambda i: (7 * i) % 4}
@@ -69,7 +69,7 @@ def test_zone_and_name_files_match_flopy(pair):
 def test_zbud6_output_matches_flopy_byte_for_byte(pair):
     _, _, _, a, b = pair
     for f in ("zonebud.csv", "zonebud.lst"):
-        assert (b / f).read_bytes() == (a / f).read_bytes(), f
+        assert_same_file(b / f, a / f)
 
 
 SELECTIONS = [

@@ -5,6 +5,7 @@ equal byte for byte. The planted faults are in test_build_check.py and below."""
 import pytest
 import test_build_cases as c1
 import test_build_cases2 as c2
+from conftest import assert_same_file
 from test_build_check import build_pair, compare_inputs, compare_outputs
 
 CASES = {
@@ -47,3 +48,16 @@ def test_planted_fault_is_caught(case, scratch):
     if case not in NOT_RUN:
         with pytest.raises(AssertionError):
             compare_outputs(ws_a, ws_b)
+
+
+def test_file_difference_message_is_short(tmp_path):
+    """Two 2 MB files one byte apart: the failure names the byte and stays one short line,
+    instead of a pytest diff of the whole files (which hung CI)."""
+    a, b = tmp_path / "a.hds", tmp_path / "b.hds"
+    data = bytes(range(256)) * 8192
+    a.write_bytes(data)
+    b.write_bytes(data[:1000] + b"\xff" + data[1001:])
+    with pytest.raises(AssertionError, match="first at 1000") as err:
+        assert_same_file(a, b)
+    assert len(str(err.value)) < 120
+    assert_same_file(a, a)

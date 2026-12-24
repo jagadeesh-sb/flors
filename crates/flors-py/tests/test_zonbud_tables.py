@@ -10,7 +10,7 @@ import flors
 import numpy as np
 import pandas as pd
 import pytest
-from conftest import assert_same
+from conftest import assert_same, assert_same_file
 from pandas.testing import assert_frame_equal
 from test_zonbud import ZBUD6, build_pair, izone_for, text
 
@@ -78,7 +78,7 @@ def test_layered_zone_file_gives_flopys_budget(pair, tmp_path):
     zb.write_input()
     assert "IZONE LAYERED" in text(ws / "zonebud.zon")
     assert zb.run_model(exe_name=ZBUD6, silent=True)[0]
-    assert (ws / "zonebud.csv").read_bytes() == (a / "zonebud.csv").read_bytes()
+    assert_same_file(ws / "zonebud.csv", a / "zonebud.csv")
     assert_same(zb.get_budget(), theirs.get_budget())
 
 

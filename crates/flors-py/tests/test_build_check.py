@@ -23,7 +23,7 @@ import flopy
 import flors
 import numpy as np
 import pytest
-from conftest import MF6
+from conftest import MF6, assert_same_file
 from test_build_cases import data01
 
 
@@ -127,7 +127,7 @@ def compare_outputs(ws_a, ws_b):
     assert out_a == out_b
     files = [f for f in out_a if not f.endswith(".lst")]
     for f in files:
-        assert (Path(ws_a) / f).read_bytes() == (Path(ws_b) / f).read_bytes(), f
+        assert_same_file(Path(ws_a) / f, Path(ws_b) / f)
     heads = budgets = 0
     for f in files:
         ext = Path(f).suffix.lower()
