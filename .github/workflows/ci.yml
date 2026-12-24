@@ -27,6 +27,7 @@ jobs:
             mf6_dist: mf6.8.2_win64
             mf6_exe: mf6.exe
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
     defaults:
       run:
         shell: bash
@@ -104,7 +105,10 @@ jobs:
           python -m pip install --no-index --find-links dist flors
 
       - name: Python tests
-        run: python -m pytest crates/flors-py/tests -q
+        timeout-minutes: 20
+        env:
+          PYTHONUNBUFFERED: "1"
+        run: python -m pytest crates/flors-py/tests -v -o faulthandler_timeout=180
 
   # The wheels and sdist jobs were added on 24 Dec 2026 and have not run yet: they were
   # checked with a YAML parser and actionlint only. release.yml calls this workflow, so a
