@@ -18,6 +18,7 @@ contact:
     given-names: Sai Jagadeesh
     email: jagadeesh@smartbhujal.com
 version: 0.1.0
+date-released: "2026-12-25"
 repository-code: "https://github.com/jagadeesh-sb/flors"
 keywords:
   - MODFLOW 6
