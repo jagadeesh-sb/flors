@@ -9,7 +9,7 @@ only, and only part of what FloPy does ([pm/parity.md](pm/parity.md) lists it
 feature by feature).
 
 flors is not an official USGS product, and it is not part of FloPy or MODFLOW 6.
-It is tested against both. Version 0.1.0 is not released yet.
+It is tested against both.
 
 ## At a glance
 
@@ -84,12 +84,10 @@ its three `--only` filters pick, and the Python tests (212 passed on Linux on 23
 
 ### Rust
 
-flors is not on crates.io yet ([docs/release.md](docs/release.md) has the release
-steps), so add it as a git dependency:
+Add flors from crates.io:
 
-```toml
-[dependencies]
-flors = { git = "https://github.com/jagadeesh-sb/flors" }
+```bash
+cargo add flors
 ```
 
 Load an official example, double the hydraulic conductivity, write, run and read
@@ -126,18 +124,16 @@ output file (`cargo run --release --example build_and_run`).
 
 ### Python
 
-There is no release on PyPI yet. Build the wheel with Rust (stable), numpy and
-maturin:
+Install from PyPI (CPython 3.10 or newer):
 
 ```bash
-python -m pip install maturin
-cd crates/flors-py
-python -m maturin build --release
-python -m pip install --force-reinstall ../../target/wheels/flors-0.1.0-cp310-abi3-win_amd64.whl
+python -m pip install flors
 ```
 
-The wheel uses Python's stable ABI (abi3), so one wheel per platform is tagged for
-CPython 3.10 and newer; its name ends in your platform, `win_amd64` on Windows x64.
+Wheels are built for Linux x86_64, macOS (arm64 and x86_64) and Windows x64. On other
+platforms pip builds from the source release, which needs Rust (stable).
+[crates/flors-py/README.md](crates/flors-py/README.md) has the steps to build the wheel
+from this repository.
 
 Then a FloPy script runs with one line changed:
 
@@ -171,14 +167,13 @@ Linux x86_64 and macOS arm64 and x86_64 too, but those jobs have not run yet.
   against the definition files, not when it compiles.
 - Running MODFLOW 6 as a library (libmf6) in the same process. Every run starts
   a new `mf6` process.
-- Building a simulation from nothing in Python: `MFSimulation()` raises
-  `NotImplementedError`. Load one, or build it in Rust.
+- Parts of building a simulation from nothing in Python, listed in
+  [docs/python.md](docs/python.md#building-a-simulation-from-nothing).
 - Postprocessing, FloPy's Python `ZoneBudget` class (zone budgets with zbud6,
   `ZoneBudget6`, are built), MODPATH, Gridgen and Triangle wrappers, PRT track
   readers, external and binary array writing, and the model `output` accessor in
   Python. [pm/parity.md](pm/parity.md) and
   [crates/flors-py/README.md](crates/flors-py/README.md) have the full lists.
-- A release on crates.io or PyPI.
 
 Out of scope: plotting, export (NetCDF, shapefiles, VTK), and models other than
 MODFLOW 6 (MODFLOW-2005, MODFLOW-USG, MT3D, SEAWAT). FloPy does these.

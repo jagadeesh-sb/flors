@@ -14,9 +14,17 @@ between flors and numpy. The FloPy-shaped behaviour lives in the pure-Python pac
 
 ## Install
 
-There is no release on PyPI yet; build the wheel from the repository. You need Rust
-(stable), Python with numpy, and maturin. Python 3.12 is the only version tested;
-`pyproject.toml` allows 3.10 or newer.
+```bash
+python -m pip install flors
+```
+
+CPython 3.10 or newer. The full tests run on Python 3.12; each wheel is smoke-tested on
+3.10 and 3.15. Wheels are built for Linux x86_64,
+macOS (arm64 and x86_64) and Windows x64; elsewhere pip builds from the source release,
+which needs Rust (stable).
+
+To build the wheel from the repository instead, you need Rust (stable), Python with
+numpy, and maturin:
 
 ```bash
 python -m pip install --user maturin
@@ -26,9 +34,8 @@ python -m pip install --user --force-reinstall ../../target/wheels/flors-0.1.0-c
 ```
 
 The wheel uses Python's stable ABI (abi3): one wheel per platform is tagged for CPython
-3.10 and newer, and its name ends in your platform. Only the Windows x64 wheel has been
-built and tested so far, on CPython 3.12. CI builds and smoke-tests wheels for Linux and
-macOS too, but those jobs have not run yet. shapely is optional: with it, point and line
+3.10 and newer, and its name ends in your platform. CI builds and smoke-tests the Linux,
+macOS and Windows wheels; the full test suite runs on Linux and Windows. shapely is optional: with it, point and line
 intersections carry shapely geometries in `ixshapes`.
 
 ## FloPy and flors side by side
